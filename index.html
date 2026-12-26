@@ -568,6 +568,95 @@ details.ref .tblbox{border:0;border-top:1px solid var(--line);border-radius:0}
 .af-box .af-tbl thead tr:first-child th:first-child{background:#13315C}
 .af-box .af-tbl th.af-mh{border-left-color:#3E6A9A}
 .af-box .af-tbl{font-size:11.5px}.af-box .af-tbl th{font-size:9.5px;padding:6px 6px;letter-spacing:.04em}.af-box .af-tbl td{padding:5px 6px;line-height:1.3}.af-box .af-tbl td.af-q{font-size:10.5px;min-width:130px}.af-box .af-tbl td.af-at{min-width:110px;font-size:11.5px}.af-box .af-tbl .lvl{font-size:9.5px;padding:2px 7px}.af-box .af-tbl .af-yes{font-size:13px}.af-box .af-tbl th.af-mh{min-width:130px}.af-box .af-tbl .af-gh .btn-sm{min-height:28px;font-size:11.5px;padding:0 9px}.af-box .af-tbl .af-gh,.af-box .af-tbl .af-gh b{font-size:12px}.af-box .af-tbl .st,.af-box .af-tbl .badge{font-size:10.5px}.af-box .af-tbl .af-ata .act{width:24px;height:24px}
+
+/* Inventário HRN: navegador de atividades + detalhe */
+:root{--iv-l0:#7FB069;--iv-l1:#E9CF5C;--iv-l2:#E00000;--iv-l3:#111}
+.iv{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:16px;align-items:start}
+.iv-nav{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.iv-navh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid var(--line);background:#F7FAFD}
+.iv-navb{overflow:auto;padding:6px}
+.iv-est{border-radius:10px}.iv-est+.iv-est{margin-top:2px}
+.iv-esth{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+.iv-esth:hover{background:var(--sky-2)}.iv-esth:focus-visible{outline:2px solid var(--blue)}
+.iv-car{display:inline-block;transition:transform .15s;color:var(--muted);font-size:16px;line-height:1}.iv-est.on .iv-car{transform:rotate(90deg)}
+.iv-estn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-cnt{font-size:11px;font-weight:700;color:var(--navy);background:var(--sky-2);border-radius:20px;padding:1px 8px}
+.iv-estb{padding:0 4px 8px 14px}.iv-cov{padding:0 6px 6px}
+.iv-set{margin-top:6px}.iv-seth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:4px 6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}.iv-seth .small{text-transform:none;letter-spacing:0;font-weight:500}
+.iv-pend{display:flex;gap:6px;align-items:center;padding:4px 6px}
+.iv-at{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--ink)}
+.iv-at:hover{background:#F3F7FB}.iv-at:focus-visible{outline:2px solid var(--blue)}
+.iv-at.on{background:#E8F1FC;box-shadow:inset 3px 0 0 #1F6FD1;font-weight:600}
+.iv-atn{flex:1;min-width:0;line-height:1.3}
+.iv-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+.iv-det{border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0;overflow:hidden}
+.iv-dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.iv-dt{min-width:0}.iv-crumb{font-size:12px;font-weight:600;color:var(--muted)}.iv-dt h3{margin:2px 0 8px;font-size:20px;line-height:1.25}
+.iv-meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px}.iv-meta i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.iv-acts{display:flex;gap:8px;flex-wrap:wrap}.iv-del{color:var(--danger)}
+.iv-dist{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 18px;background:#F7FAFD;border-bottom:1px solid var(--line)}
+.iv-distl{font-size:12px;font-weight:600;color:var(--muted)}
+.iv-bar{display:flex;flex:1 1 180px;height:10px;border-radius:6px;overflow:hidden;background:#E2E8F0;gap:2px}.iv-bar span{display:block}
+.iv-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.iv-leg span{display:inline-flex;align-items:center;gap:5px}.iv-leg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.iv-tw{overflow-x:auto}
+.iv-t{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}.iv-t col.k1{width:27%}.iv-t col.k2{width:136px}.iv-t col.k4{width:205px}
+.iv-t th{background:#fff;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-t td{padding:10px 10px;border-bottom:1px solid #EDF2F7;vertical-align:middle}.iv-t tr:last-child td{border-bottom:0}.iv-t tbody tr:hover{background:#FAFCFE}
+.iv-t .c{text-align:center}
+.iv-pg{overflow-wrap:anywhere}.iv-pg b{display:block;font-size:14px}.iv-pg span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.iv-fat{display:inline-flex;gap:3px}.iv-fat span{min-width:26px;padding:3px 4px;border-radius:6px;background:#F3F7FB;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+.iv-lv{display:flex;align-items:center;gap:6px;white-space:nowrap}.iv-lv b{min-width:30px;text-align:right}
+.iv-ctls{width:38%}.iv-rr{display:flex;align-items:center;gap:8px;padding:2px 0}.iv-rr i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);width:56px}.iv-rr+.iv-rr{border-top:1px dashed #E2E8F0}.iv-ctl{display:block;font-size:12px;line-height:1.35;color:var(--muted);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-ctl b{display:inline-block;font-size:11px;font-weight:700;color:var(--blue);background:#EAF2FC;border-radius:5px;padding:1px 6px;margin-right:4px}
+.iv-empty{display:flex;flex-direction:column;gap:4px;padding:28px 18px}
+@media(max-width:1250px){.iv{grid-template-columns:1fr}.iv-nav{position:static;max-height:340px}}
+@media(max-width:640px){.iv-t thead,.iv-t colgroup{display:none}.iv-t{table-layout:auto}.iv-t,.iv-t tbody,.iv-t tr,.iv-t td{display:block;width:auto}.iv-t tr{padding:10px 12px;border-bottom:1px solid #EDF2F7}.iv-t td{border:0;padding:4px 0;text-align:left}.iv-t .c{text-align:left}.iv-t td:not(.iv-pg)::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}.iv-ctl{max-width:none;white-space:normal}}
+
+/* Inventário HRN: formulário de atividade (lista de perigos + editor) */
+.ivf{display:flex;flex-direction:column;gap:16px}
+.ivf-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(11,37,69,.06)}
+.ivf-bt h3{margin:1px 0 0;font-size:19px}.ivf-ba{display:flex;gap:8px;flex-wrap:wrap}
+.ivf-sec{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.ivf-sh{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#F7FAFD;border-bottom:1px solid var(--line)}.ivf-sh b{display:block;font-size:15px}.ivf-sh .small{display:block}
+.ivf-n{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
+.ivf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px;padding:16px}
+.ivf-grid>.ivf-f{grid-column:span 2}.ivf-grid>.ivf-w2{grid-column:span 4}.ivf-grid>.ivf-w1{grid-column:span 2}
+@media(max-width:900px){.ivf-grid{grid-template-columns:1fr 1fr}.ivf-grid>.ivf-f,.ivf-grid>.ivf-w1{grid-column:span 1}.ivf-grid>.ivf-w2{grid-column:span 2}}
+@media(max-width:560px){.ivf-grid{grid-template-columns:1fr}.ivf-grid>.ivf-f,.ivf-grid>.ivf-w1,.ivf-grid>.ivf-w2{grid-column:auto}}
+.ivf-f{display:flex;flex-direction:column;gap:5px;min-width:0}.ivf-f label,.ivf-lb{font-size:13px;font-weight:600;color:var(--ink)}.ivf-f abbr{text-decoration:none}
+.ivf-exp{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:10px;background:var(--sky-2)}.ivf-exp b{font-size:20px}
+.ivf-pw{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);min-height:420px}
+.ivf-pl{display:flex;flex-direction:column;gap:2px;padding:8px;border-right:1px solid var(--line);background:#FBFCFE;max-height:760px;overflow:auto}
+.ivf-pi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border-radius:9px;cursor:pointer}
+.ivf-pi:hover{background:#F0F5FB}.ivf-pi:focus-visible,.ivf-add:focus-visible{outline:2px solid var(--blue)}
+.ivf-pi.on{background:#E8F1FC;box-shadow:inset 3px 0 0 #1F6FD1}.ivf-pi.bad{box-shadow:inset 3px 0 0 var(--danger);background:#FEF2F2}
+.ivf-pin{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#E2E8F0;font-size:11px;font-weight:700;color:var(--navy)}.ivf-pi.on .ivf-pin{background:var(--navy);color:#fff}
+.ivf-pit{flex:1;min-width:0;display:flex;flex-direction:column}.ivf-pit b{font-size:13.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ivf-pit .small{font-size:11.5px}
+.ivf-add{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:9px;border:1.5px dashed #B9C8DA;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;color:var(--blue)}.ivf-add:hover{background:#F0F5FB}.ivf-add svg{width:16px;height:16px}
+.ivf-ed{min-width:0;display:flex;flex-direction:column}
+.ivf-eh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid #EDF2F7}.ivf-et{display:block;font-size:17px;margin-top:1px}
+.ivf-blk{padding:14px 18px;border-bottom:1px solid #EDF2F7}.ivf-blk h4{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--blue)}.ivf-blk h4 small{font-weight:500;color:var(--muted);margin-left:6px}
+.ivf-g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 14px}
+.ivf-est{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
+.ivf-calc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px;padding:8px 12px;border-radius:10px;background:var(--sky-2)}.ivf-calc b{font-size:20px}
+.ivf-cl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ivf-ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.ivf-cc{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff}.ivf-cc.on{border-color:#1F6FD1;background:#F5F9FE}.ivf-cc.bad{border-color:var(--danger)}
+.ivf-ck{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;font-weight:600;min-height:26px}.ivf-ck input{width:18px;height:18px;margin:0;flex:none}.ivf-ckt{flex:1;line-height:1.3}
+.ivf-pct{font-size:11px;font-weight:700;color:var(--navy);background:var(--sky-2);border-radius:20px;padding:2px 8px}
+.ivf-q{display:flex;flex-direction:column;gap:4px}.ivf-q .ivf-lb{font-size:12px;color:var(--muted)}
+.ivf-res{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:#F7FAFD;margin-top:auto}
+.ivf-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.ivf-flow b{font-size:17px}.ivf-arr{color:var(--muted);margin:0 4px}.ivf-nav{display:flex;gap:8px}
+.ivf-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:860px){.ivf-pw{grid-template-columns:1fr}.ivf-pl{border-right:0;border-bottom:1px solid var(--line);max-height:260px}.ivf-est{grid-template-columns:1fr}}
+
+/* Empresas › Cadastro: tabela compacta, sem rolagem lateral */
+.emp-box{overflow-x:visible}.emp-tbl{table-layout:fixed}.emp-tbl th,.emp-tbl td{padding:10px 10px;overflow-wrap:break-word;white-space:normal}.emp-tbl th{white-space:normal;line-height:1.25}
+.emp-tbl .ec-e{width:30%}.emp-tbl .ec-c{width:19%}.emp-tbl .ec-a{width:21%}.emp-tbl .ec-g{width:12%}.emp-tbl .ec-s{width:10%}.emp-tbl .ec-x{width:108px}
+.emp-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.emp-n b{font-weight:600}.emp-tbl .emp-ramo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.emp-acts{text-align:right;white-space:nowrap}.emp-tbl td.child{padding-left:30px}.emp-tbl td.child::before{left:12px}
+@media(max-width:1150px){.emp-tbl,.emp-tbl tbody,.emp-tbl tr,.emp-tbl td{display:block;width:auto}.emp-tbl colgroup,.emp-tbl thead{display:none}.emp-tbl tr{display:grid;grid-template-columns:max-content minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) auto;gap:8px 14px;padding:12px 14px;border-bottom:1px solid var(--line)}.emp-tbl td{padding:0;border:0}.emp-tbl td:first-child{grid-column:1 / 5;grid-row:1}.emp-tbl td.child{padding-left:16px;border-left:2px solid #C5D5E6}.emp-tbl td.child::before{display:none}.emp-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--muted)}.emp-acts{grid-column:5;grid-row:1 / span 2;align-self:start}}
+@media(max-width:600px){.emp-tbl tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.emp-tbl td:first-child{grid-column:1 / 3}.emp-tbl td.emp-cnpj{grid-column:1 / 3}.emp-acts{grid-column:3}}
+.emp-tbl .emp-cnpj .num{white-space:nowrap}
 </style>
 
 <div id="app" class="app"></div>
@@ -614,7 +703,7 @@ const TABS = [
   { id: 'tfcsa', code: 'TFCSA', short: 'Incidentes', title: 'TFCSA / Incidentes', subs: ['Indicadores', 'Registro de HHT', 'Registro de Incidentes', 'Investigações de Incidentes', 'Planos de Ação', 'Parâmetros de Classificação de Ocorrências'] },
   { id: 'planos', code: 'PA', short: 'Planos de Ação', title: 'Planos de Ação · todas as abas', subs: ['Planos de Ação'] },
   { id: 'treinamentos', code: 'TREIN', short: 'Treinamentos', label: 'Treinamentos', title: 'Treinamentos', subs: ['Indicadores', 'Matriz de Treinamentos', 'Gestão de Treinamentos/Vencimento', 'Catálogo de Treinamentos'] },
-  { id: 'nr01', code: 'NR-01', short: 'GRO / PGR / OS', title: 'Disposições Gerais e Gerenciamento de Riscos Ocupacionais', subs: ['Indicadores', 'Inventário de Riscos HRN', 'Ordens de Serviço', 'Planos de Ação', 'Parâmetros HRN'] },
+  { id: 'nr01', code: 'NR-01', short: 'GRO / PGR / OS', title: 'Disposições Gerais e Gerenciamento de Riscos Ocupacionais', subs: ['Indicadores', 'Inventário de Riscos HRN', 'Ordens de Serviço', 'Planos de Ação', 'PGR', 'Parâmetros HRN'] },
   { id: 'nr04', code: 'NR-04', short: 'SESMT', title: 'Serviços Especializados em Segurança e Medicina do Trabalho', subs: ['Indicadores', 'Profissionais', 'Parâmetros - Tabela Anexo II'] },
   { id: 'nr05', code: 'NR-05', short: 'CIPA', title: 'Comissão Interna de Prevenção de Acidentes e de Assédio', subs: ['Indicadores', 'Composição', 'Reuniões e Atas', 'SIPAT', 'Planos de Ação', 'Parâmetros do Quadro I - Dimensionamento da CIPA'] },
   { id: 'nr06', code: 'NR-06', short: 'EPI', title: 'Equipamentos de Proteção Individual', subs: ['Catálogo de EPIs e CA', 'Entregas', 'Fichas de EPI'] },
@@ -1216,7 +1305,7 @@ const normRisk = (r) => Object.assign(blankRisk(), r, { medidas: Array.isArray(r
 /* =================== estado =================== */
 const S = {
   tab: 'empresas', sub: 0, menu: false, flash: '', flashKind: 'ok',
-  empresas: [], riscos: [], usuarios: [], cipa: [], empregados: [], reunioes: [], hht: [], incidentes: [], investigacoes: [], cadris: [], mtrs: [], afp: [], epis: [], treinamentos: [], entregas: [], trExec: [], pxRiscos: [], osEmit: [], vasos: [], qrcodes: [], pcmsos: [], asos: [], nr10eng: [], nr10aut: [], nr10anu: [], nr10inv: [], nr10docs: [], nr11eq: [], nr11ac: [], nr12maq: [], nr12ar: [], nr33ec: [], nr33ar: [], nr33aut: [], nr33res: [], nr33eqp: [], x33Tipo: '', x33Papel: '', x33Cat: '', x33Confirm: null, nr35loc: [], nr35ar: [], nr35aut: [], nr35res: [], nr20loc: [], nr20prod: [], nr20aut: [], nr15med: [], nr15laudo: [], nr16ava: [], nr16laudo: [], nr01pa: [], nr11op: [], nr23edif: [], nr23brig: [], nr23rec: [], nr23avcb: [], x23Confirm: null, x11Confirm: null, x01Cba: '', x01Sit: '', paMatriz: '', paFilial: '', paOrig: '', paResp: '', paSit: 'abertos', paShow: 200, pnMatriz: '', pnFilial: '', pnNorma: '', tmMatriz: '', tmFilial: '', tmFunc: '', tmTrein: '', x16Confirm: null, x16Ag: '', x16Org: '', x16Edit: null, x15Ag: '', x15Setor: '', x15Confirm: null, x15Edit: null, x20Loc: '', x20Confirm: null, x35Tipo: '', x35Papel: '', x35Confirm: null, x12Tipo: '', x12Confirm: null, x11Tipo: '', x10Matriz: '', x10Filial: '', x10Emp: '', x10Cat: '', x10Niv: '', x10Form: null, x10Err: {}, x10Busy: false, x10Hist: '', x10Sec: '', x10AnuAut: '', x10AnuHist: '', anSigEmp: { sigFull: '', sigJpg: '' }, anSigEng: { sigFull: '', sigJpg: '' }, n7Matriz: '', n7Filial: '', n7Emp: '', p7Form: null, p7Err: {}, p7Hist: '', p7Busy: false, a7Form: null, a7Err: {}, a7Hist: '', a7Busy: false, a7Sit: '', qrMatriz: '', qrFilial: '', qrEmp: '', tgEmp: '', gestores: [], meOk: false, simula: '', gForm: null, gErr: {}, gConfirm: null, gContaQ: '', gContaHits: [], gQ: '', loaded: { nr23edif: false, nr23brig: false, nr23rec: false, nr23avcb: false, nr11op: false, nr01pa: false, nr16laudo: false, nr16ava: false, nr15med: false, nr15laudo: false, nr20loc: false, nr20prod: false, nr20aut: false, nr35loc: false, nr35ar: false, nr35aut: false, nr35res: false, nr33ec: false, nr33ar: false, nr33aut: false, nr33res: false, nr33eqp: false, nr12maq: false, nr12ar: false, nr11eq: false, nr11ac: false, nr10eng: false, nr10aut: false, nr10anu: false, nr10inv: false, nr10docs: false, pcmsos: false, asos: false, qrcodes: false, gestores: false, vasos: false, osEmit: false, pxRiscos: false, trExec: false, entregas: false, treinamentos: false, epis: false, afp: false, cadris: false, mtrs: false, hht: false, incidentes: false, investigacoes: false, empresas: false, riscos: false, usuarios: false, cipa: false, empregados: false, reunioes: false },
+  empresas: [], riscos: [], usuarios: [], cipa: [], empregados: [], reunioes: [], hht: [], incidentes: [], investigacoes: [], cadris: [], mtrs: [], afp: [], epis: [], treinamentos: [], entregas: [], trExec: [], pxRiscos: [], osEmit: [], vasos: [], qrcodes: [], pcmsos: [], asos: [], nr10eng: [], nr10aut: [], nr10anu: [], nr10inv: [], nr10docs: [], nr11eq: [], nr11ac: [], nr12maq: [], nr12ar: [], nr33ec: [], nr33ar: [], nr33aut: [], nr33res: [], nr33eqp: [], x33Tipo: '', x33Papel: '', x33Cat: '', x33Confirm: null, nr35loc: [], nr35ar: [], nr35aut: [], nr35res: [], nr20loc: [], nr20prod: [], nr20aut: [], nr15med: [], nr15laudo: [], nr16ava: [], nr16laudo: [], nr01pa: [], nr11op: [], nr23edif: [], nr23brig: [], nr23rec: [], nr23avcb: [], nr01pgr: [], x01PgrHist: '', x01PgrConf: '', x23Confirm: null, x11Confirm: null, x01Cba: '', x01Sit: '', paMatriz: '', paFilial: '', paOrig: '', paResp: '', paSit: 'abertos', paShow: 200, pnMatriz: '', pnFilial: '', pnNorma: '', tmMatriz: '', tmFilial: '', tmFunc: '', tmTrein: '', x16Confirm: null, x16Ag: '', x16Org: '', x16Edit: null, x15Ag: '', x15Setor: '', x15Confirm: null, x15Edit: null, x20Loc: '', x20Confirm: null, x35Tipo: '', x35Papel: '', x35Confirm: null, x12Tipo: '', x12Confirm: null, x11Tipo: '', x10Matriz: '', x10Filial: '', x10Emp: '', x10Cat: '', x10Niv: '', x10Form: null, x10Err: {}, x10Busy: false, x10Hist: '', x10Sec: '', x10AnuAut: '', x10AnuHist: '', anSigEmp: { sigFull: '', sigJpg: '' }, anSigEng: { sigFull: '', sigJpg: '' }, n7Matriz: '', n7Filial: '', n7Emp: '', p7Form: null, p7Err: {}, p7Hist: '', p7Busy: false, a7Form: null, a7Err: {}, a7Hist: '', a7Busy: false, a7Sit: '', qrMatriz: '', qrFilial: '', qrEmp: '', tgEmp: '', gestores: [], meOk: false, simula: '', gForm: null, gErr: {}, gConfirm: null, gContaQ: '', gContaHits: [], gQ: '', loaded: { nr01pgr: false, nr23edif: false, nr23brig: false, nr23rec: false, nr23avcb: false, nr11op: false, nr01pa: false, nr16laudo: false, nr16ava: false, nr15med: false, nr15laudo: false, nr20loc: false, nr20prod: false, nr20aut: false, nr35loc: false, nr35ar: false, nr35aut: false, nr35res: false, nr33ec: false, nr33ar: false, nr33aut: false, nr33res: false, nr33eqp: false, nr12maq: false, nr12ar: false, nr11eq: false, nr11ac: false, nr10eng: false, nr10aut: false, nr10anu: false, nr10inv: false, nr10docs: false, pcmsos: false, asos: false, qrcodes: false, gestores: false, vasos: false, osEmit: false, pxRiscos: false, trExec: false, entregas: false, treinamentos: false, epis: false, afp: false, cadris: false, mtrs: false, hht: false, incidentes: false, investigacoes: false, empresas: false, riscos: false, usuarios: false, cipa: false, empregados: false, reunioes: false },
   sync: 'connecting', syncErr: '', saving: 0, savedAt: null,
   empView: 'list', form: blankForm(), errors: {}, editId: null, query: '', confirmId: null,
   novoSetor: '', setorMsg: '', atvSetor: '', atvNome: '', atvDesc: '', atvMsg: '',
@@ -1314,6 +1403,31 @@ function profName(uid) {
   }
   return '';
 }
+/* Inventário de Riscos HRN: leitura por estabelecimento (até 1.000 perigos em cada um), sem assinatura contínua
+   (o banco permite no máximo 64 assinaturas por página); recarrega a cada 45 s e após cada gravação */
+let afpLoading = false, afpMut = 0, afpTimer = null, afpIdsSig = '';
+function afpMarcar() { afpMut = Date.now(); clearTimeout(afpTimer); afpTimer = setTimeout(afpCarregar, 2500); }
+async function afpCarregar() {
+  if (!DB || afpLoading) return;
+  const ids = (RAW.empresas || S.empresas || []).map((e) => e.id);
+  afpLoading = true; const ini = Date.now(); const docs = [];
+  try {
+    for (const id of ids) {
+      let snap = null;
+      try { snap = await DB.collection('afp').where('empresaId', '==', id).limit(1000).get(); }
+      catch (err) { await new Promise((r) => setTimeout(r, 800)); try { snap = await DB.collection('afp').where('empresaId', '==', id).limit(1000).get(); } catch (e2) { afpLoading = false; if (!S.loaded.afp) set({ loaded: Object.assign({}, S.loaded, { afp: true }) }); return; } }
+      snap.docs.forEach((d) => docs.push({ exists: d.exists, id: d.id, data: () => Object.assign({ id: d.id }, d.data()) }));
+    }
+  } finally { afpLoading = false; }
+  if (afpMut > ini) { clearTimeout(afpTimer); afpTimer = setTimeout(afpCarregar, 1500); return; }
+  onRemote('afp', { docs });
+}
+function afpAssinar() {
+  const sig = (RAW.empresas || []).map((e) => e.id).sort().join(',');
+  if (sig === afpIdsSig) return;
+  afpIdsSig = sig; afpCarregar();
+}
+setInterval(() => { if (document.visibilityState === 'visible') afpCarregar(); }, 45000);
 const firstSnap = { empresas: true, riscos: true, usuarios: true };
 /* ---------- Cadastro de Afiliados: cada gestor de cliente vê só as empresas liberadas para ele ---------- */
 const RAW = {};
@@ -1378,7 +1492,7 @@ async function connect() {
   for (let i = 0; i < 50 && !(window.claude && typeof window.claude.use === 'function'); i++) await sleep(100);
   let db = null;
   try { db = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('db') : null; } catch (err) { db = null; }
-  if (!db) { set({ sync: 'local', loaded: { empresas: true, riscos: true, usuarios: true, config: true, cipa: true, empregados: true, reunioes: true, hht: true, incidentes: true, investigacoes: true, cadris: true, mtrs: true, afp: true, epis: true, treinamentos: true, entregas: true, trExec: true, pxRiscos: true, osEmit: true, vasos: true, gestores: true, qrcodes: true, pcmsos: true, asos: true, nr10eng: true, nr10aut: true, nr10anu: true, nr10inv: true, nr10docs: true, nr11eq: true, nr11ac: true, nr12maq: true, nr12ar: true, nr33ec: true, nr33ar: true, nr33aut: true, nr33res: true, nr33eqp: true, nr35loc: true, nr35ar: true, nr35aut: true, nr35res: true, nr20loc: true, nr20prod: true, nr20aut: true, nr15med: true, nr15laudo: true, nr16ava: true, nr16laudo: true, nr01pa: true, nr11op: true, nr23edif: true, nr23brig: true, nr23rec: true, nr23avcb: true }, meOk: true }); return; }
+  if (!db) { set({ sync: 'local', loaded: { empresas: true, riscos: true, usuarios: true, config: true, cipa: true, empregados: true, reunioes: true, hht: true, incidentes: true, investigacoes: true, cadris: true, mtrs: true, afp: true, epis: true, treinamentos: true, entregas: true, trExec: true, pxRiscos: true, osEmit: true, vasos: true, gestores: true, qrcodes: true, pcmsos: true, asos: true, nr10eng: true, nr10aut: true, nr10anu: true, nr10inv: true, nr10docs: true, nr11eq: true, nr11ac: true, nr12maq: true, nr12ar: true, nr33ec: true, nr33ar: true, nr33aut: true, nr33res: true, nr33eqp: true, nr35loc: true, nr35ar: true, nr35aut: true, nr35res: true, nr20loc: true, nr20prod: true, nr20aut: true, nr15med: true, nr15laudo: true, nr16ava: true, nr16laudo: true, nr01pa: true, nr11op: true, nr23edif: true, nr23brig: true, nr23rec: true, nr23avcb: true, nr01pgr: true }, meOk: true }); return; }
   DB = db;
   Promise.resolve().then(() => window.claude.use('user')).then(async (u) => {
     USER = u || null;
@@ -1387,7 +1501,7 @@ async function connect() {
   }).then((me) => { S.isOwner = !!me.isOwner; if (S.isOwner) setTimeout(purgeRiscos, 600); S.myId = me.id || ''; S.myName = me.name || ''; S.myEmail = String(me.email || '').toLowerCase(); if (S.myId && S.myName) PROF[S.myId] = S.myName; S.meOk = true; assinarGestores(); rescopeAll(); sincAoAbrir(); render(); }, () => { S.isOwner = false; S.meOk = true; assinarGestores(); rescopeAll(); render(); });
   Promise.resolve().then(() => window.claude.use('assets')).then((a) => { ASSETS = a || null; render(); }, () => { ASSETS = null; });
   const fail = (key) => (err) => set({ sync: 'error', syncErr: (err && err.code) || 'unavailable', loaded: Object.assign({}, S.loaded, { [key]: true }) });
-  try { db.collection('empresas').limit(1000).onSnapshot((snap) => onRemote('empresas', snap), fail('empresas')); }
+  try { db.collection('empresas').limit(1000).onSnapshot((snap) => { onRemote('empresas', snap); afpAssinar(); }, fail('empresas')); }
   catch (err) { fail('empresas')({ code: 'invalid_argument' }); }
   try { db.collection('config').limit(50).onSnapshot((snap) => onConfig(snap), fail('config')); }
   catch (err) { fail('config')({ code: 'invalid_argument' }); }
@@ -1397,15 +1511,14 @@ async function connect() {
   catch (err) { fail('incidentes')({ code: 'invalid_argument' }); }
   try { db.collection('investigacoes').limit(1000).onSnapshot((snap) => onRemote('investigacoes', snap), fail('investigacoes')); }
   catch (err) { fail('investigacoes')({ code: 'invalid_argument' }); }
-  try { db.collection('afp').limit(1000).onSnapshot((snap) => onRemote('afp', snap), fail('afp')); }
-  catch (err) { fail('afp')({ code: 'invalid_argument' }); }
+  /* Inventário HRN: lido por estabelecimento (até 1.000 perigos em cada um), ver afpAssinar() */
   try { db.collection('cadris').limit(1000).onSnapshot((snap) => onRemote('cadris', snap), fail('cadris')); }
   catch (err) { fail('cadris')({ code: 'invalid_argument' }); }
   try { db.collection('mtrs').limit(1000).onSnapshot((snap) => onRemote('mtrs', snap), fail('mtrs')); }
   catch (err) { fail('mtrs')({ code: 'invalid_argument' }); }
   try { db.collection('epis').limit(1000).onSnapshot((snap) => onRemote('epis', snap), fail('epis')); }
   catch (err) { fail('epis')({ code: 'invalid_argument' }); }
-  ['nr10eng', 'nr10aut', 'nr10anu', 'nr10inv', 'nr10docs', 'nr11eq', 'nr11ac', 'nr12maq', 'nr12ar', 'nr33ec', 'nr33ar', 'nr33aut', 'nr33res', 'nr33eqp', 'nr35loc', 'nr35ar', 'nr35aut', 'nr35res', 'nr20loc', 'nr20prod', 'nr20aut', 'nr15med', 'nr15laudo', 'nr16ava', 'nr16laudo', 'nr01pa', 'nr11op', 'nr23edif', 'nr23brig', 'nr23rec', 'nr23avcb'].forEach((c) => { try { db.collection(c).limit(1000).onSnapshot((snap) => onRemote(c, snap), fail(c)); } catch (err) { fail(c)({ code: 'invalid_argument' }); } });
+  ['nr10eng', 'nr10aut', 'nr10anu', 'nr10inv', 'nr10docs', 'nr11eq', 'nr11ac', 'nr12maq', 'nr12ar', 'nr33ec', 'nr33ar', 'nr33aut', 'nr33res', 'nr33eqp', 'nr35loc', 'nr35ar', 'nr35aut', 'nr35res', 'nr20loc', 'nr20prod', 'nr20aut', 'nr15med', 'nr15laudo', 'nr16ava', 'nr16laudo', 'nr01pa', 'nr11op', 'nr23edif', 'nr23brig', 'nr23rec', 'nr23avcb', 'nr01pgr'].forEach((c) => { try { db.collection(c).limit(1000).onSnapshot((snap) => onRemote(c, snap), fail(c)); } catch (err) { fail(c)({ code: 'invalid_argument' }); } });
   try { db.collection('pcmsos').limit(1000).onSnapshot((snap) => onRemote('pcmsos', snap), fail('pcmsos')); }
   catch (err) { fail('pcmsos')({ code: 'invalid_argument' }); }
   try { db.collection('asos').limit(1000).onSnapshot((snap) => onRemote('asos', snap), fail('asos')); }
@@ -1567,6 +1680,7 @@ function writeDoc(key, rec, retry) {
   if (!body._ord) body._ord = Date.now();
   if (key === 'riscos') body._b = bucketOf(rec.id);
   S.saving++;
+  if (key === 'afp') afpMarcar();
   render();
   DB.collection(key).doc(String(rec.id)).set(body).then(
     () => { S.saving = Math.max(0, S.saving - 1); S.savedAt = new Date(); S.sync = 'cloud'; S.syncErr = ''; render(); },
@@ -1579,6 +1693,7 @@ function writeDoc(key, rec, retry) {
 }
 function deleteDoc(key, id) {
   if (!DB) { set({ sync: 'local' }); return; }
+  if (key === 'afp') afpMarcar();
   DB.collection(key).doc(String(id)).delete().then(
     () => { S.savedAt = new Date(); render(); },
     (err) => set({ sync: 'error', syncErr: (err && err.code) || 'unavailable' })
@@ -1601,10 +1716,10 @@ function remove(key, id) {
 
 /* =================== ações =================== */
 function set(patch) { Object.assign(S, patch); render(); }
-function showFlash(msg, kind, ms) {
+function showFlash(msg, kind) {
   clearTimeout(flashTimer);
   S.flash = msg; S.flashKind = kind || 'ok';
-  flashTimer = setTimeout(() => set({ flash: '' }), ms || 4000);
+  flashTimer = setTimeout(() => set({ flash: '' }), 4000);
 }
 const resetSetorUI = () => ({ novoSetor: '', setorMsg: '', atvSetor: '', atvNome: '', atvDesc: '', atvMsg: '' });
 
@@ -1709,9 +1824,8 @@ function abasFieldset(u, ue) {
     '<div class="group"><h3>Geral</h3><div class="ugrid">' + TABS.filter((t) => !t.code && !t.admin).map(card).join('') + '</div></div>' +
     '<div class="group"><h3>Gestão Normativa</h3><div class="ugrid">' + TABS.filter((t) => t.code).map(card).join('') + '</div></div></fieldset>';
 }
-async function saveUser() {
+function saveUser() {
   const u = S.uform;
-  if (S.uSalvando) return;
   const err = {};
   if (!String(u.nome).trim()) err.nome = 'Selecione o empregado.';
   else if (u.empregadoId && S.usuarios.some((x) => x.id !== S.uEditId && x.empregadoId === u.empregadoId)) err.nome = 'Este empregado já é usuário do sistema.';
@@ -1723,21 +1837,8 @@ async function saveUser() {
   if (u.telefone && u.telefone.replace(/\D/g, '').length < 10) err.telefone = 'Telefone incompleto.';
   if (!userEmpIds(u).length) err.empresas = 'Selecione pelo menos uma empresa sob responsabilidade deste usuário.';
   if (Array.isArray(u.abas) && !u.abas.length) err.abas = 'Marque ao menos uma aba.';
-  const novaSenha = String(u._senha || '').trim();
-  let loginNovo = null;
-  if (!u.contaId && novaSenha && loginProprio()) {
-    if (!em) err.email = 'Informe o e-mail: ele será o login da pessoa.';
-    if (novaSenha.length < 8) err.conta = 'A senha inicial precisa ter pelo menos 8 caracteres.';
-    if (!Object.keys(err).length) {
-      S.uSalvando = true;
-      const r = await criarLogin(String(u.nome).trim(), em, novaSenha);
-      S.uSalvando = false;
-      if (r.erro) err.conta = r.erro;
-      else { u.contaId = r.id; PROF[r.id] = String(u.nome).trim(); loginNovo = r.criada ? { email: em, senha: novaSenha } : { email: em, senha: '' }; }
-    }
-  }
   if (Object.keys(err).length) { set({ uErrors: err }); return; }
-  const rec = clone(u); delete rec._senha;
+  const rec = clone(u);
   rec.nome = rec.nome.trim(); rec.email = em; rec.registro = String(rec.registro || '').trim();
   if (!(funcOf(rec.funcao) || {}).reg) rec.registro = '';
   rec.empresas = userEmpIds(rec);
@@ -1746,9 +1847,7 @@ async function saveUser() {
   const msg = S.uEditId ? 'Usuário atualizado.' : 'Usuário cadastrado.';
   upsert('usuarios', rec);
   Object.assign(S, { uView: 'list', uform: blankUser(), uErrors: {}, uEditId: null });
-  if (loginNovo && loginNovo.senha) showFlash(msg + ' Login: ' + loginNovo.email + ' · senha inicial: ' + loginNovo.senha + ' (envie para a pessoa).', 'ok', 20000);
-  else if (loginNovo) showFlash(msg + ' Vinculado ao login já existente de ' + loginNovo.email + '.', 'ok', 8000);
-  else showFlash(msg);
+  showFlash(msg);
   render();
 }
 
@@ -2630,7 +2729,7 @@ function saveA2() {
 }
 
 function backupText() {
-  return JSON.stringify({ app: 'mysafety', versao: 1, exportadoEm: new Date().toISOString(), empresas: S.empresas, usuarios: S.usuarios, cipa: S.cipa, empregados: S.empregados, reunioes: S.reunioes, hht: S.hht, incidentes: S.incidentes, investigacoes: S.investigacoes, cadris: S.cadris, mtrs: S.mtrs, afp: S.afp, epis: S.epis, treinamentos: S.treinamentos, entregas: S.entregas, trExec: S.trExec, pxRiscos: S.pxRiscos, osEmit: S.osEmit, vasos: S.vasos, qrcodes: S.qrcodes, pcmsos: S.pcmsos, asos: S.asos, nr10eng: S.nr10eng, nr10aut: S.nr10aut, nr10anu: S.nr10anu, nr10inv: S.nr10inv, nr10docs: S.nr10docs, nr11eq: S.nr11eq, nr11ac: S.nr11ac, nr12maq: S.nr12maq, nr12ar: S.nr12ar, nr33ec: S.nr33ec, nr33ar: S.nr33ar, nr33aut: S.nr33aut, nr33res: S.nr33res, nr33eqp: S.nr33eqp, nr35loc: S.nr35loc, nr35ar: S.nr35ar, nr35aut: S.nr35aut, nr35res: S.nr35res, nr20loc: S.nr20loc, nr20prod: S.nr20prod, nr20aut: S.nr20aut, nr15med: S.nr15med, nr15laudo: S.nr15laudo, nr16ava: S.nr16ava, nr16laudo: S.nr16laudo, nr01pa: S.nr01pa, nr11op: S.nr11op, nr23edif: S.nr23edif, nr23brig: S.nr23brig, nr23rec: S.nr23rec, nr23avcb: S.nr23avcb, gestores: S.isOwner ? S.gestores : undefined, anexo2: A2, quadro1: Q1, hrn: HRN, classif: CLS });
+  return JSON.stringify({ app: 'mysafety', versao: 1, exportadoEm: new Date().toISOString(), empresas: S.empresas, usuarios: S.usuarios, cipa: S.cipa, empregados: S.empregados, reunioes: S.reunioes, hht: S.hht, incidentes: S.incidentes, investigacoes: S.investigacoes, cadris: S.cadris, mtrs: S.mtrs, afp: S.afp, epis: S.epis, treinamentos: S.treinamentos, entregas: S.entregas, trExec: S.trExec, pxRiscos: S.pxRiscos, osEmit: S.osEmit, vasos: S.vasos, qrcodes: S.qrcodes, pcmsos: S.pcmsos, asos: S.asos, nr10eng: S.nr10eng, nr10aut: S.nr10aut, nr10anu: S.nr10anu, nr10inv: S.nr10inv, nr10docs: S.nr10docs, nr11eq: S.nr11eq, nr11ac: S.nr11ac, nr12maq: S.nr12maq, nr12ar: S.nr12ar, nr33ec: S.nr33ec, nr33ar: S.nr33ar, nr33aut: S.nr33aut, nr33res: S.nr33res, nr33eqp: S.nr33eqp, nr35loc: S.nr35loc, nr35ar: S.nr35ar, nr35aut: S.nr35aut, nr35res: S.nr35res, nr20loc: S.nr20loc, nr20prod: S.nr20prod, nr20aut: S.nr20aut, nr15med: S.nr15med, nr15laudo: S.nr15laudo, nr16ava: S.nr16ava, nr16laudo: S.nr16laudo, nr01pa: S.nr01pa, nr11op: S.nr11op, nr23edif: S.nr23edif, nr23brig: S.nr23brig, nr23rec: S.nr23rec, nr23avcb: S.nr23avcb, nr01pgr: S.nr01pgr, gestores: S.isOwner ? S.gestores : undefined, anexo2: A2, quadro1: Q1, hrn: HRN, classif: CLS });
 }
 function applyBackup(d) {
   const emps = (Array.isArray(d.empresas) ? d.empresas : []).filter((e) => e && e.id).map(normEmp);
@@ -2645,7 +2744,7 @@ function applyBackup(d) {
   if (d.quadro1 && d.quadro1.cells) { const t = clone(d.quadro1); t.id = 'quadro1'; Q1 = normQ1(t); writeDoc('config', t); }
   if (d.classif && d.classif.padrao) { CLS = normCls(d.classif); writeDoc('config', clone(CLS)); }
   if (d.anexo2 && d.anexo2.cells) { const t = clone(d.anexo2); t.id = 'anexo2'; A2 = normA2(t); writeDoc('config', t); }
-  [['empregados', normEmpregado], ['reunioes', normReuniao], ['hht', normHht], ['incidentes', normIncidente], ['investigacoes', normInv], ['cadris', normCadri], ['mtrs', normMtr], ['afp', normAfp], ['epis', normEpi], ['treinamentos', normTrein], ['entregas', normEntrega], ['trExec', normTrExec], ['pxRiscos', normPx], ['osEmit', normOsEmit], ['vasos', normVaso], ['qrcodes', normQr], ['pcmsos', normPcmso], ['asos', normAso], ['nr10eng', normN10], ['nr10aut', normN10], ['nr10anu', normN10], ['nr10inv', normN10], ['nr10docs', normN10], ['nr11eq', normN10], ['nr11ac', normN10], ['nr12maq', normN10], ['nr12ar', normN10], ['nr33ec', normN10], ['nr33ar', normN10], ['nr33aut', normN10], ['nr33res', normN10], ['nr33eqp', normN10], ['nr35loc', normN10], ['nr35ar', normN10], ['nr35aut', normN10], ['nr35res', normN10], ['nr20loc', normN10], ['nr20prod', normN10], ['nr20aut', normN10], ['nr15med', normN10], ['nr15laudo', normN10], ['nr16ava', normN10], ['nr16laudo', normN10], ['nr01pa', normN10], ['nr11op', normN10], ['nr23edif', normN10], ['nr23brig', normN10], ['nr23rec', normN10], ['nr23avcb', normN10]].forEach(([k, nf]) => {
+  [['empregados', normEmpregado], ['reunioes', normReuniao], ['hht', normHht], ['incidentes', normIncidente], ['investigacoes', normInv], ['cadris', normCadri], ['mtrs', normMtr], ['afp', normAfp], ['epis', normEpi], ['treinamentos', normTrein], ['entregas', normEntrega], ['trExec', normTrExec], ['pxRiscos', normPx], ['osEmit', normOsEmit], ['vasos', normVaso], ['qrcodes', normQr], ['pcmsos', normPcmso], ['asos', normAso], ['nr10eng', normN10], ['nr10aut', normN10], ['nr10anu', normN10], ['nr10inv', normN10], ['nr10docs', normN10], ['nr11eq', normN10], ['nr11ac', normN10], ['nr12maq', normN10], ['nr12ar', normN10], ['nr33ec', normN10], ['nr33ar', normN10], ['nr33aut', normN10], ['nr33res', normN10], ['nr33eqp', normN10], ['nr35loc', normN10], ['nr35ar', normN10], ['nr35aut', normN10], ['nr35res', normN10], ['nr20loc', normN10], ['nr20prod', normN10], ['nr20aut', normN10], ['nr15med', normN10], ['nr15laudo', normN10], ['nr16ava', normN10], ['nr16laudo', normN10], ['nr01pa', normN10], ['nr11op', normN10], ['nr23edif', normN10], ['nr23brig', normN10], ['nr23rec', normN10], ['nr23avcb', normN10], ['nr01pgr', normN10]].forEach(([k, nf]) => {
     if (!Array.isArray(d[k])) return;
     const xs = d[k].filter((x) => x && x.id).map(nf);
     const keep = new Set(xs.map((x) => x.id));
@@ -2690,7 +2789,7 @@ const ACT = {
     if (S.riscos.some((r) => (r.filialId || r.matrizId) === e.id)) { showFlash('Esta empresa tem riscos avaliados na NR-01. Exclua as avaliações antes.', 'warn'); render(); return; }
     set({ confirmId: e.id });
   },
-  cancelDel: () => set({ afConfirm: null, mtConfirm: null, cdConfirm: null, rgConfirm: null, clsAsk: '', ivConfirm: null, hConfirm: null, pConfirm: null, mConfirm: null, confirmId: null, rConfirmId: null, uConfirmId: null, a2Ask: '', q1Ask: '', cConfirm: null, hpAsk: '', x12Confirm: null, x33Confirm: null, x35Confirm: null, x20Confirm: null, x15Confirm: null, x16Confirm: null, x11Confirm: null, x23Confirm: null }),
+  cancelDel: () => set({ afConfirm: null, mtConfirm: null, cdConfirm: null, rgConfirm: null, clsAsk: '', ivConfirm: null, hConfirm: null, pConfirm: null, mConfirm: null, confirmId: null, rConfirmId: null, uConfirmId: null, a2Ask: '', q1Ask: '', cConfirm: null, hpAsk: '', x12Confirm: null, x33Confirm: null, x35Confirm: null, x20Confirm: null, x15Confirm: null, x16Confirm: null, x11Confirm: null, x23Confirm: null, x01PgrConf: '' }),
   doDelEmp: (d) => { remove('empresas', d.id); S.confirmId = null; showFlash('Empresa excluída.'); render(); },
   cancelEmp: () => set(Object.assign({ empView: 'list', form: blankForm(), editId: null, errors: {} }, resetSetorUI())),
   saveEmp: () => saveEmpresa(),
@@ -2789,15 +2888,18 @@ const ACT = {
   afClear: () => { Object.assign(S, { afMatriz: '', afFilial: '', afSetor: '', afRisco: '', afAtv: '' }); afSyncForm(); render(); },
   afEmp: (d) => { S.afEmp = d.id; if (!S.afEditKey) S.afForm = Object.assign(blankAfp(), { empresaId: d.id }); S.afErr = {}; render(); },
   afFill: (d) => { S.afOpen = true; S.afEditKey = null; S.afForm = Object.assign(blankAfp(), { empresaId: d.e, setor: d.s, rows: [Object.assign(blankAfRow(), { np: npSugerido(expostosDe(d.e, d.s)) })] }); S.afErr = {}; render(); window.scrollTo(0, 0); const el = document.getElementById('af-atividade'); if (el) el.focus({ preventScroll: true }); },
-  afSave: () => saveAfp(),
+  afSave: () => { saveAfp(); const ks = Object.keys(S.afErr || {}); if (S.afOpen && S.afForm && ks.length && !ks.some((x) => S.afRowSel && x.indexOf(S.afRowSel) === 0)) { const r = S.afForm.rows.find((p) => ks.some((x) => x.indexOf(p.key) === 0)); if (r) { S.afRowSel = r.key; render(); } } },
+  afRowSel: (d) => { set({ afRowSel: d.k }); const el = document.querySelector('.ivf-ed'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   afCancel: () => { set({ afOpen: false, afEditKey: null, afErr: {}, afForm: Object.assign(blankAfp(), { empresaId: S.afEmp }) }); window.scrollTo(0, 0); },
   afNew: () => { S.afEditKey = null; S.afConfirm = null; S.afEmp = S.afFilial || S.afEmp; afFormDoFiltro(); S.afOpen = true; render(); window.scrollTo(0, 0); const el = document.getElementById('af-atividade'); if (el) el.focus({ preventScroll: true }); },
   afCtlDel: (d) => { const p = S.afForm && S.afForm.rows.find((x) => x.key === d.k); if (!p) return; if (d.m === 'epi') p.epis = (p.epis || []).filter((x) => x !== d.v); else if (d.m === 'adm') p.treins = (p.treins || []).filter((x) => x !== d.v); else { const k = AF_CTL_TXT[d.m]; p[k] = ctlItens(p[k]).filter((x) => x !== d.v).join('; '); } render(); },
   afEpiDel: (d) => { const p = S.afForm && S.afForm.rows.find((x) => x.key === d.k); if (p) p.epis = (p.epis || []).filter((x) => x !== d.id); render(); },
-  afAddRow: () => { const f = S.afForm; f.rows.push(Object.assign(blankAfRow(), { np: npSugerido(expostosDe(f.empresaId, f.setor)) })); render(); const el = document.getElementById('afp-' + f.rows[f.rows.length - 1].key + '-perigo'); if (el) el.focus(); },
+  afAddRow: () => { const f = S.afForm; f.rows.push(Object.assign(blankAfRow(), { np: npSugerido(expostosDe(f.empresaId, f.setor)) })); S.afRowSel = f.rows[f.rows.length - 1].key; render(); const el = document.getElementById('afp-' + f.rows[f.rows.length - 1].key + '-perigo'); if (el) el.focus(); },
   afDelRow: (d) => { S.afForm.rows = S.afForm.rows.filter((p) => p.key !== d.k); render(); },
   afEdit: (d) => { const rs = afRowsDe(d.id); if (!rs.length) return; S.afOpen = true; S.afEditKey = d.id; S.afForm = { empresaId: rs[0].empresaId, setor: rs[0].setor, atividade: rs[0].atividade, funcao: rs[0].funcao || '', rows: rs.map((r) => ({ key: uid(), docId: r.id, perigo: r.perigo, natureza: r.natureza, risco: r.risco || '', consequencia: r.consequencia || '', dph: r.dph || '', po: r.po || '', fe: r.fe || '', np: r.np || '', medidas: (r.medidas || []).slice(), epis: (r.epis || []).slice(), treins: (r.treins || []).slice(), engpTxt: r.engpTxt || '', engaTxt: r.engaTxt || '', subsTxt: r.subsTxt || '', elimTxt: r.elimTxt || '' })) }; S.afErr = {}; render(); window.scrollTo(0, 0); const el = document.getElementById('af-atividade'); if (el) el.focus({ preventScroll: true }); },
   afAskDel: (d) => set({ afConfirm: d.id }),
+  afPick: (d) => { set({ afSel: d.id, afConfirm: null }); if (window.innerWidth <= 1250) { const el = document.querySelector('.iv-det'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+  afNavEst: (d) => set({ afNavOpen: d.id, afSel: S.afSel && S.afSel.indexOf(d.id + '|') === 0 ? S.afSel : 'first:' + d.id, afConfirm: null }),
   afDoDel: (d) => { const rs = afRowsDe(d.id); rs.forEach((r) => remove('afp', r.id)); S.afConfirm = null; if (S.afEditKey === d.id) { S.afEditKey = null; S.afForm = Object.assign(blankAfp(), { empresaId: S.afEmp }); } showFlash('Atividade excluída (' + plural(rs.length, 'perigo', 'perigos') + ').'); render(); },
   n25Ver: () => set({ sub: 1, cdEmp: S.n25Emp }),
   mtMore: () => set({ mtShow: S.mtShow + 100 }),
@@ -2898,7 +3000,7 @@ const ACT = {
     showFlash('Plano de ação concluído.');
     render();
   },
-  goHrn: () => set({ afOpen: false, tab: 'nr01', sub: 4 }),
+  goHrn: () => set({ afOpen: false, tab: 'nr01', sub: 5 }),
   hpAddRow: (d) => { hpStart(); S.hpEdit[d.k].push(['', '', '']); render(); },
   hpDelRow: (d) => { hpStart(); S.hpEdit[d.k].splice(Number(d.i), 1); render(); },
   hpRecalc: () => render(),
@@ -3003,8 +3105,6 @@ const ACT = {
   gDoDel: (d) => { if (!S.isOwner) return; remove('gestores', d.id); S.gConfirm = null; showFlash('Gestor excluído. O acesso dele foi removido.'); render(); },
   gContaSet: (d) => { const hit = S.gContaHits.find((x) => x.id === d.id); if (hit) { PROF[hit.id] = hit.name; if (!String(S.gForm.nome || '').trim()) S.gForm.nome = hit.name; } S.gForm.contaId = d.id; S.gContaQ = ''; S.gContaHits = []; delete S.gErr.contaId; render(); },
   gContaClear: () => { S.gForm.contaId = ''; render(); },
-  gGerarSenha: () => { S.gForm._senha = genSenha(); delete S.gErr.contaId; render(); },
-  uGerarSenha: () => { S.uform._senha = genSenha(); delete S.uErrors.conta; render(); },
   gSim: (d) => { if (!S.isOwner) return; S.simula = d.id; rescopeAll(); set({ tab: 'empresas', sub: 0, gForm: null }); window.scrollTo(0, 0); },
   gSimSair: () => { S.simula = ''; rescopeAll(); set({ tab: 'afiliados', sub: 0 }); window.scrollTo(0, 0); },
   clearV: () => set({ vMatriz: '', vFilial: '', vQ: '' }),
@@ -3174,9 +3274,10 @@ const ACT = {
   x33CAdd: () => { const f = S.x10Form; if (f) { f.cenarios = (f.cenarios || []).concat([n33Cen()]); render(); } },
   x33CDel: (d) => { const f = S.x10Form; if (f) { f.cenarios = (f.cenarios || []).filter((c) => c.id !== d.id); render(); } },
   x33Ir: (d) => { const tb = TABS.find((t) => t.id === 'nr33'); set({ sub: tb.subs.indexOf(d.id === 'trein' ? 'Treinamentos' : N33_SUB[d.id]), x10Form: null }); window.scrollTo(0, 0); },
-  x12FnDel: (d) => { const f = S.x10Form; if (f) { f.funcoes = (f.funcoes || []).filter((x) => x !== d.id); render(); } },
-  x12ArNew: (d) => { const m = n12Maqs().find((y) => y.id === d.id); if (!m) return; const ult = n12Ar(m.id); let f; if (ult) { f = Object.assign(blankN12Ar(), clone(ult), { _kind: 'n12:ar', id: undefined, criadoEm: undefined, criadoPor: undefined, atualizadoEm: undefined, data: todayIso(), revisao: (Number(ult.revisao) || 0) + 1, arquivo: '', arquivoNome: '', proxRev: '' }); delete f.id; delete f.criadoEm; delete f.criadoPor; delete f.atualizadoEm; f.perigos = (f.perigos || []).map((p) => Object.assign(n12Perigo(), p, { id: uid() })); if (!f.perigos.length) f.perigos = [n12Perigo()]; } else { f = blankN12Ar(); f.maquinaId = m.id; f.empresaId = m.empresaId; } set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0); },
-  x12ArEdit: (d) => { const a = n10L('nr12ar').find((y) => y.id === d.id); if (!a) return; const f = Object.assign(blankN12Ar(), clone(a), { _kind: 'n12:ar' }); f.perigos = (f.perigos || []).map((p) => Object.assign(n12Perigo(), p)); if (!f.perigos.length) f.perigos = [n12Perigo()]; f.req = Object.assign({}, f.req); f.reqObs = Object.assign({}, f.reqObs); f.fases = Object.assign({}, f.fases); set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0); },
+  x12FnDel: (d) => { const f = S.x10Form; if (f) { const o = f.mq || f; o.funcoes = (o.funcoes || []).filter((x) => x !== d.id); render(); } },
+  x12MqArqDel: () => { const f = S.x10Form; if (f && f.mq) { f.mq.arquivo = ''; f.mq.arquivoNome = ''; render(); } },
+  x12ArNew: (d) => { const m = n12Maqs().find((y) => y.id === d.id); if (!m) return; const ult = n12Ar(m.id); let f; if (ult) { f = Object.assign(blankN12Ar(), clone(ult), { _kind: 'n12:ar', id: undefined, criadoEm: undefined, criadoPor: undefined, atualizadoEm: undefined, data: todayIso(), revisao: (Number(ult.revisao) || 0) + 1, arquivo: '', arquivoNome: '', proxRev: '' }); delete f.id; delete f.criadoEm; delete f.criadoPor; delete f.atualizadoEm; f.perigos = (f.perigos || []).map((p) => Object.assign(n12Perigo(), p, { id: uid() })); if (!f.perigos.length) f.perigos = [n12Perigo()]; } else { f = blankN12Ar(); f.maquinaId = m.id; f.empresaId = m.empresaId; } f.mq = n12MqDe(m); f.mqs = Object.assign({}, m.sistemas || {}); set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0); },
+  x12ArEdit: (d) => { const a = n10L('nr12ar').find((y) => y.id === d.id); if (!a) return; const f = Object.assign(blankN12Ar(), clone(a), { _kind: 'n12:ar' }); f.perigos = (f.perigos || []).map((p) => Object.assign(n12Perigo(), p)); if (!f.perigos.length) f.perigos = [n12Perigo()]; f.req = Object.assign({}, f.req); f.reqObs = Object.assign({}, f.reqObs); f.fases = Object.assign({}, f.fases); const mq0 = n12Maqs().find((y) => y.id === a.maquinaId); if (mq0) { f.mq = n12MqDe(mq0); f.mqs = Object.assign({}, mq0.sistemas || {}); } set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0); },
   x12ArPdf: (d) => n12ArPdf(d.id),
   x12PAdd: () => { const f = S.x10Form; if (f) { f.perigos = (f.perigos || []).concat([n12Perigo()]); render(); } },
   x12PDel: (d) => { const f = S.x10Form; if (f) { f.perigos = (f.perigos || []).filter((p) => p.id !== d.id); render(); } },
@@ -3187,6 +3288,11 @@ const ACT = {
   x11OpNew: () => { const f = blankN11Op(), e0 = empById(S.x10Filial || S.x10Matriz) || (S.empresas.length === 1 ? S.empresas[0] : null); if (e0) f.empresaId = e0.id; set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0); },
   x11OpEd: (d) => n11OpAbrir(d.id),
   x11OpAsk: (d) => set({ x11Confirm: d.id }),
+  x01PgrNew: (d) => n01PgrAbrir(d.id),
+  x01PgrPdf: (d) => n01PgrPdf(d.id),
+  x01PgrAsk: (d) => set({ x01PgrConf: d.id }),
+  x01PgrDel: (d) => { const r = (S.nr01pgr || []).find((x) => x.id === d.id); if (r) remove('nr01pgr', r.id); set({ x01PgrConf: '' }); showFlash(r ? 'PGR rev. ' + r.revisao + ' excluído. Guarde uma cópia do PDF: a NR-01 exige manter o histórico das atualizações do inventário por 20 anos (1.5.7.3.3.1).' : 'PGR excluído.', 'warn'); },
+  x01PgrHist: (d) => set({ x01PgrHist: S.x01PgrHist === d.id ? '' : d.id }),
   x23Edif: (d) => { const tb = TABS.find((t) => t.id === 'nr23'); S.sub = tb.subs.indexOf(N23_SUB.ind); n23EdifAbrir(d.id); },
   x23Sel: (d) => n23SelAbrir(d.id),
   x23Ask: (d) => set({ x23Confirm: d.id }),
@@ -3202,7 +3308,7 @@ const ACT = {
   x11OpRenov: (d) => n11OpRenovar(d.id),
   x11OpEqDel: (d) => { const f = S.x10Form; if (f) { f.equipamentos = (f.equipamentos || []).filter((x) => x !== d.id); render(); } },
   x11OpIr: () => { const tb = TABS.find((t) => t.id === 'nr11'); set({ sub: tb.subs.indexOf(N11_SUB.op), x10Form: null }); window.scrollTo(0, 0); },
-  x11OpDel: (d) => { const f = S.x10Form; if (f) { f.operadores = (f.operadores || []).filter((x) => x !== d.id); render(); } },
+  x11OpDel: (d) => { const f = S.x10Form; if (f) { const o = f._kind === 'n12:ar' && f.mq ? f.mq : f; o.operadores = (o.operadores || []).filter((x) => x !== d.id); render(); } },
   x11FotoDel: () => { if (S.x10Form) { S.x10Form.foto = ''; render(); } },
   x11Ir: (d) => { const tb = TABS.find((t) => t.id === 'nr11'); set({ sub: tb.subs.indexOf(d.id === 'trein' ? 'Treinamentos' : N11_SUB[d.id] || N11_SUB.eq), x10Form: null }); window.scrollTo(0, 0); },
   x10New: (d) => n10Open(d.k, d),
@@ -3320,21 +3426,18 @@ function viewEmpList() {
   } else if (!rows.length) {
     h += '<p class="p" style="padding:24px 0;text-align:center">Nenhuma empresa encontrada para esta busca.</p>';
   } else {
-    h += '<div class="tblbox"><table class="tbl"><thead><tr><th>Empresa</th><th>Tipo</th><th>CNPJ</th><th>Cidade / UF</th><th>Atividade</th><th>Grau de risco</th><th>Empregados</th><th>Setores</th><th style="text-align:right">Ações</th></tr></thead><tbody>';
+    h += '<div class="tblbox emp-box"><table class="tbl emp-tbl"><colgroup><col class="ec-e"><col class="ec-c"><col class="ec-a"><col class="ec-g"><col class="ec-s"><col class="ec-x"></colgroup><thead><tr><th>Empresa</th><th>CNPJ · local</th><th>Atividade (CNAE)</th><th>Risco · empregados</th><th>Setores</th><th style="text-align:right">Ações</th></tr></thead><tbody>';
     rows.forEach((e) => {
       const sa = estabSA(e.id);
       const ns = sa.setores;
       const na = sa.atividades;
       const sub = isFilial(e) ? 'Filial de ' + ((empById(e.matrizId) || {}).razao || '—') : (e.fantasia || '');
-      h += '<tr><td class="' + (isFilial(e) ? 'child' : '') + '" style="min-width:240px"><div style="font-weight:600">' + esc(e.razao) + '</div><div class="small">' + esc(sub) + '</div></td>' +
-        '<td><span class="badge ' + (isFilial(e) ? 't-f' : 't-m') + '">' + (isFilial(e) ? 'Filial' : 'Matriz') + '</span></td>' +
-        '<td class="num" style="white-space:nowrap">' + esc(e.cnpj) + '</td>' +
-        '<td style="white-space:nowrap">' + esc(e.cidade ? e.cidade + (e.uf ? ' / ' + e.uf : '') : (e.uf || '—')) + '</td>' +
-        '<td style="min-width:180px"><div class="num">' + esc(e.cnae || '—') + '</div><div class="small">' + esc(e.ramo || '') + '</div></td>' +
-        '<td><span class="badge g' + esc(e.grau || '0') + '">' + (e.grau ? 'Grau ' + esc(e.grau) : '—') + '</span></td>' +
-        '<td class="num">' + esc(e.empregados || '—') + '</td>' +
-        '<td style="white-space:nowrap"><div class="num">' + (ns ? plural(ns, 'setor', 'setores') : '—') + '</div><div class="small">' + (ns ? plural(na, 'atividade', 'atividades') : '') + '</div></td>' +
-        '<td style="text-align:right;white-space:nowrap">' + (S.confirmId === e.id ? confirmBox('doDelEmp', e.id) :
+      h += '<tr><td class="' + (isFilial(e) ? 'child' : '') + '"><div class="emp-n"><span class="badge ' + (isFilial(e) ? 't-f' : 't-m') + '">' + (isFilial(e) ? 'Filial' : 'Matriz') + '</span><b>' + esc(e.razao) + '</b></div><div class="small">' + esc(sub) + '</div></td>' +
+        '<td class="emp-cnpj" data-l="CNPJ · local"><div class="num">' + esc(e.cnpj) + '</div><div class="small">' + esc(e.cidade ? e.cidade + (e.uf ? ' / ' + e.uf : '') : (e.uf || '—')) + '</div></td>' +
+        '<td data-l="Atividade"><div class="num">' + esc(e.cnae || '—') + '</div><div class="small emp-ramo">' + esc(e.ramo || '') + '</div></td>' +
+        '<td data-l="Risco · empregados"><span class="badge g' + esc(e.grau || '0') + '">' + (e.grau ? 'Grau ' + esc(e.grau) : '—') + '</span><div class="small">' + (e.empregados ? plural(Number(e.empregados) || 0, 'empregado', 'empregados') : '—') + '</div></td>' +
+        '<td data-l="Setores"><div class="num">' + (ns ? plural(ns, 'setor', 'setores') : '—') + '</div><div class="small">' + (ns ? plural(na, 'atividade', 'atividades') : '') + '</div></td>' +
+        '<td class="emp-acts">' + (S.confirmId === e.id ? confirmBox('doDelEmp', e.id) :
           '<button class="act" aria-label="Editar ' + esc(e.razao) + '" data-act="editEmp" data-id="' + esc(e.id) + '">' + I.edit + '</button><button class="act del" aria-label="Excluir ' + esc(e.razao) + '" data-act="askDelEmp" data-id="' + esc(e.id) + '">' + I.trash + '</button>') + '</td></tr>';
     });
     h += '</tbody></table></div>';
@@ -3770,9 +3873,7 @@ function viewUserForm() {
     F({ id: 'email', label: 'E-mail', type: 'email', inputmode: 'email', ph: 'nome@empresa.com.br' }) +
     F({ id: 'telefone', label: 'Telefone', mask: 'tel', inputmode: 'tel', ph: '(00) 00000-0000' }) +
     F({ id: 'situacao', label: 'Situação' }, [{ v: 'ativo', t: 'Ativo' }, { v: 'inativo', t: 'Inativo' }]) +
-    (loginProprio() && !u.contaId
-      ? '<div class="field wide"><label for="u-senha">Login no sistema</label>' + loginCampo('u', u, (S.uErrors || {}).conta, false) + '</div>'
-      : '<div class="field wide"><label for="u-conta">' + (loginProprio() ? 'Login no sistema' : 'Conta de acesso vinculada') + '</label>' + contaPicker(u) + '<span class="small">' + (loginProprio() ? 'É com este login que a pessoa entra no sistema. Para trocar a senha ou bloquear, use o botão com o seu nome › Contas de acesso.' : 'A conta Claude com que esta pessoa entra no sistema. Usada para liberar as fotos do depois nos planos de ação em que ela é a responsável pela execução.') + '</span></div>') +
+    '<div class="field wide"><label for="u-conta">Conta de acesso vinculada</label>' + contaPicker(u) + '<span class="small">A conta Claude com que esta pessoa entra no sistema. Usada para liberar as fotos do depois nos planos de ação em que ela é a responsável pela execução.</span></div>' +
     '</div></fieldset>';
 
   const sel = userEmpIds(u);
@@ -3806,7 +3907,7 @@ function backupHtml() {
   const txt = backupText();
   const d = JSON.parse(txt);
   const agora = new Date();
-  const nomes = { empresas: 'Empresas (matrizes e filiais)', empregados: 'Empregados', usuarios: 'Usuários', riscos: 'Avaliações de risco (antigas)', afp: 'Inventário de riscos HRN', cipa: 'Gestões da CIPA', reunioes: 'Reuniões da CIPA', hht: 'Horas-homem trabalhadas', incidentes: 'Incidentes', investigacoes: 'Investigações', cadris: 'CADRIs', mtrs: 'MTRs', epis: 'EPIs', entregas: 'Entregas de EPI', treinamentos: 'Treinamentos', trExec: 'Treinamentos realizados', pxRiscos: 'Parâmetros de exames (NR-07)', osEmit: 'Ordens de Serviço emitidas', vasos: 'Vasos de pressão', qrcodes: 'QR Codes de empregados', pcmsos: 'Emissões do PCMSO', asos: 'ASOs', nr10eng: 'NR-10 · engenheiros responsáveis', nr10aut: 'NR-10 · profissionais autorizados', nr10anu: 'NR-10 · anuências assinadas', nr10inv: 'NR-10 · inventário de isolados', nr10docs: 'NR-10 · RTI, SPDA, ATPV, ensaios, conselho e sistemas', nr11eq: 'NR-11 · equipamentos de movimentação', nr11ac: 'NR-11 · acessórios de movimentação', nr12maq: 'NR-12 · inventário de máquinas', nr12ar: 'NR-12 · análises de risco', nr33ec: 'NR-33 · análise de enquadramento', nr33ar: 'NR-33 · análises de riscos EC', nr33aut: 'NR-33 · trabalhadores autorizados', nr33res: 'NR-33 · equipe de resgate', nr33eqp: 'NR-33 · equipamentos de trabalho e resgate', nr35loc: 'NR-35 · inventário de trabalho em altura', nr35ar: 'NR-35 · análises de riscos', nr35aut: 'NR-35 · trabalhadores autorizados', nr35res: 'NR-35 · equipe de resgate', nr20loc: 'NR-20 · locais de armazenamento', nr20prod: 'NR-20 · produtos armazenados', nr20aut: 'NR-20 · trabalhadores autorizados', nr15med: 'NR-15 · medições e avaliações', nr15laudo: 'NR-15 · laudos', nr16ava: 'NR-16 · conclusões de periculosidade', nr16laudo: 'NR-16 · laudos', nr01pa: 'NR-01 · planos de ação', nr11op: 'NR-11 · operadores autorizados', nr23edif: 'NR-23 · dados das edificações', nr23brig: 'NR-23 · brigada de incêndio', nr23rec: 'NR-23 · recursos de combate e emergência', nr23avcb: 'NR-23 · AVCB / CLCB', gestores: 'Gestores de clientes' };
+  const nomes = { empresas: 'Empresas (matrizes e filiais)', empregados: 'Empregados', usuarios: 'Usuários', riscos: 'Avaliações de risco (antigas)', afp: 'Inventário de riscos HRN', cipa: 'Gestões da CIPA', reunioes: 'Reuniões da CIPA', hht: 'Horas-homem trabalhadas', incidentes: 'Incidentes', investigacoes: 'Investigações', cadris: 'CADRIs', mtrs: 'MTRs', epis: 'EPIs', entregas: 'Entregas de EPI', treinamentos: 'Treinamentos', trExec: 'Treinamentos realizados', pxRiscos: 'Parâmetros de exames (NR-07)', osEmit: 'Ordens de Serviço emitidas', vasos: 'Vasos de pressão', qrcodes: 'QR Codes de empregados', pcmsos: 'Emissões do PCMSO', asos: 'ASOs', nr10eng: 'NR-10 · engenheiros responsáveis', nr10aut: 'NR-10 · profissionais autorizados', nr10anu: 'NR-10 · anuências assinadas', nr10inv: 'NR-10 · inventário de isolados', nr10docs: 'NR-10 · RTI, SPDA, ATPV, ensaios, conselho e sistemas', nr11eq: 'NR-11 · equipamentos de movimentação', nr11ac: 'NR-11 · acessórios de movimentação', nr12maq: 'NR-12 · inventário de máquinas', nr12ar: 'NR-12 · análises de risco', nr33ec: 'NR-33 · análise de enquadramento', nr33ar: 'NR-33 · análises de riscos EC', nr33aut: 'NR-33 · trabalhadores autorizados', nr33res: 'NR-33 · equipe de resgate', nr33eqp: 'NR-33 · equipamentos de trabalho e resgate', nr35loc: 'NR-35 · inventário de trabalho em altura', nr35ar: 'NR-35 · análises de riscos', nr35aut: 'NR-35 · trabalhadores autorizados', nr35res: 'NR-35 · equipe de resgate', nr20loc: 'NR-20 · locais de armazenamento', nr20prod: 'NR-20 · produtos armazenados', nr20aut: 'NR-20 · trabalhadores autorizados', nr15med: 'NR-15 · medições e avaliações', nr15laudo: 'NR-15 · laudos', nr16ava: 'NR-16 · conclusões de periculosidade', nr16laudo: 'NR-16 · laudos', nr01pa: 'NR-01 · planos de ação', nr11op: 'NR-11 · operadores autorizados', nr23edif: 'NR-23 · dados das edificações', nr23brig: 'NR-23 · brigada de incêndio', nr23rec: 'NR-23 · recursos de combate e emergência', nr23avcb: 'NR-23 · AVCB / CLCB', nr01pgr: 'NR-01 · PGR emitidos (revisões)', gestores: 'Gestores de clientes' };
   const linhas = Object.keys(nomes).filter((k) => Array.isArray(d[k])).map((k) => '<tr><td>' + esc(nomes[k]) + '</td><td style="text-align:right">' + d[k].length + '</td></tr>').join('');
   const emps = (d.empresas || []).map((e) => '<li>' + esc(estabName(e)) + (e.cnpj ? ' <span style="color:#4A5D75">· ' + esc(e.cnpj) + '</span>' : '') + (e.tipo === 'filial' ? ' <span style="color:#4A5D75">(filial)</span>' : '') + '</li>').join('');
   const dados = txt.replace(/</g, '\\u003c');
@@ -3865,7 +3966,7 @@ function viewPerfis() {
       '<td style="text-align:right;white-space:nowrap">' + (S.gConfirm === g.id ? confirmBox('gDoDel', g.id, 'Excluir este gestor?') : '<button class="btn btn-ghost btn-sm" data-act="gSim" data-id="' + esc(g.id) + '">Ver como</button><button class="act" aria-label="Editar ' + esc(g.nome) + '" data-act="gEdit" data-id="' + esc(g.id) + '">' + I.edit + '</button><button class="act del" aria-label="Excluir ' + esc(g.nome) + '" data-act="gAskDel" data-id="' + esc(g.id) + '">' + I.trash + '</button>') + '</td></tr>').join('') + '</tbody></table></div>';
   return h + gComo() + '</div>';
 }
-const gComo = () => '<details class="ref"><summary>Como liberar o acesso de um cliente</summary><div style="padding:0 16px 14px"><ol class="p" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Aqui em Cadastro de Afiliados, cadastre o gestor com o <b>e-mail</b> dele, marque a(s) matriz(es) do cliente e, em <b>Login no sistema</b>, clique em <b>Gerar senha</b>.</li><li>Salve e envie à pessoa o endereço do sistema, o e-mail e a senha inicial. Ela troca a senha no botão com o nome dela.</li><li>Use <b>Ver como</b> para conferir o que ela vai enxergar. Ao abrir o app, ela verá somente as empresas liberadas; as matrizes e filiais que ela mesma cadastrar entram automaticamente no acesso dela.</li><li>Quando o contrato acabar, informe a data de validade ou mude a situação para Inativo: o acesso é bloqueado.</li></ol></div></details>';
+const gComo = () => '<details class="ref"><summary>Como liberar o acesso de um cliente</summary><div style="padding:0 16px 14px"><ol class="p" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>No menu <b>Compartilhar</b> deste app, convide o e-mail da pessoa. Para ela conseguir cadastrar e salvar dados, o convite precisa ser como <b>Editor</b>; como Leitor ela só consegue consultar.</li><li>Aqui em Cadastro de Afiliados, cadastre o gestor, marque a(s) matriz(es) do cliente e, em <b>Conta de acesso</b>, busque a pessoa pelo nome e vincule a conta dela.</li><li>Use <b>Ver como</b> para conferir o que ela vai enxergar. Ao abrir o app, ela verá somente as empresas liberadas; as matrizes e filiais que ela mesma cadastrar entram automaticamente no acesso dela.</li><li>Quando o contrato acabar, informe a data de validade ou mude a situação para Inativo: o acesso é bloqueado.</li></ol></div></details>';
 function viewGestorForm() {
   const g = S.gForm, er = S.gErr;
   const F = (d, options) => field(Object.assign({ kind: options ? 'select' : 'input' }, d, { domId: 'g-' + d.id, bind: 'gForm.' + d.id, value: g[d.id], error: er[d.id], options: options }));
@@ -3875,12 +3976,10 @@ function viewGestorForm() {
   h += '<fieldset><legend>Dados do gestor</legend><div class="fgrid">' +
     F({ id: 'nome', label: 'Nome completo', required: true, wide: true }) + F({ id: 'cargo', label: 'Cargo / função na empresa', ph: 'Ex.: Coordenador de SST' }) +
     F({ id: 'email', label: 'E-mail', type: 'email', inputmode: 'email', ph: 'nome@empresa.com.br' }) + F({ id: 'telefone', label: 'Telefone', mask: 'tel', inputmode: 'tel', ph: '(00) 00000-0000' }) +
-    (loginProprio()
-      ? '<div class="field wide"><label for="g-senha">Login no sistema<span class="req"> *</span></label>' + (g.contaId ? '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="badge g1" style="font-size:13px">' + esc(nomeConta) + '</span><button class="btn btn-ghost btn-sm" data-act="gContaClear">Desvincular</button></div><span class="small">Login criado. Para trocar a senha ou bloquear o login, use o botão com o seu nome › Contas de acesso.</span>' : loginCampo('g', g, er.contaId, true)) + '</div></div></fieldset>'
-      : '<div class="field wide"><label for="g-conta">Conta de acesso (Claude)<span class="req"> *</span></label><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+    '<div class="field wide"><label for="g-conta">Conta de acesso (Claude)<span class="req"> *</span></label><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
     (g.contaId ? '<span class="badge g1" style="font-size:13px">' + esc(nomeConta) + '</span><button class="btn btn-ghost btn-sm" data-act="gContaClear">Desvincular</button>' : (!USER || typeof USER.search !== 'function' ? '<span class="small">Busca de contas indisponível nesta visualização.</span>' : '<input id="g-conta" class="inp' + (er.contaId ? ' err' : '') + '" style="flex:1 1 240px" placeholder="Digite o nome da pessoa (ela precisa ter sido convidada no Compartilhar)" value="' + esc(S.gContaQ) + '" data-gconta="1" autocomplete="off">')) + '</div>' +
     (!g.contaId && S.gContaHits.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + S.gContaHits.map((p) => '<button class="btn btn-ghost btn-sm" data-act="gContaSet" data-id="' + esc(p.id) + '">' + esc(p.name) + (p.guest ? ' (convidado)' : '') + '</button>').join('') + '</div>' : '') +
-    (er.contaId ? '<span class="ferr">' + esc(er.contaId) + '</span>' : '<span class="small">É por esta conta que o sistema reconhece o gestor quando ele abre o app. Sem conta vinculada, ele não entra.</span>') + '</div></div></fieldset>');
+    (er.contaId ? '<span class="ferr">' + esc(er.contaId) + '</span>' : '<span class="small">É por esta conta que o sistema reconhece o gestor quando ele abre o app. Sem conta vinculada, ele não entra.</span>') + '</div></div></fieldset>';
   const mats = S.empresas.filter((e) => !isFilial(e)).sort((a, b) => estabName(a).localeCompare(estabName(b), 'pt-BR'));
   h += '<fieldset><legend>Empresas liberadas <span class="req">*</span></legend><p class="small" style="margin:0">Marque a matriz do cliente: ela e todas as suas filiais (inclusive as cadastradas depois) ficam visíveis para este gestor. Nenhuma outra empresa aparece para ele.</p>' + (er.matrizes ? '<span class="ferr" role="alert">' + esc(er.matrizes) + '</span>' : '') +
     (mats.length ? '<div class="ugrid">' + mats.map((m) => { const on = g.matrizes.indexOf(m.id) >= 0; const nf = S.empresas.filter((e) => isFilial(e) && e.matrizId === m.id).length; const outro = S.gestores.filter((x) => x.id !== g.id && x.matrizes.indexOf(m.id) >= 0).map((x) => x.nome); return '<label class="mcard' + (on ? ' on' : '') + '"><input type="checkbox" data-gmat="' + esc(m.id) + '"' + (on ? ' checked' : '') + '><span class="t"><span style="font-size:14px;font-weight:600">' + esc(estabName(m)) + '</span><span class="small">' + (m.cnpj ? esc(m.cnpj) + ' · ' : '') + (nf ? '+ ' + plural(nf, 'filial', 'filiais') : 'sem filiais') + '</span>' + (outro.length ? '<span class="small">Também liberada para: ' + esc(outro.join(', ')) + '</span>' : '') + '</span></label>'; }).join('') + '</div>' : '<div class="msg">Nenhuma matriz cadastrada. Cadastre a empresa do cliente na aba Empresas, ou deixe que o próprio gestor a cadastre depois de entrar.</div>') + '</fieldset>';
@@ -3889,43 +3988,24 @@ function viewGestorForm() {
   h += '<div class="formbar"><button class="btn btn-ghost" data-act="gBack">Cancelar</button><button class="btn btn-azul" data-act="gSave">Salvar gestor</button></div></div>';
   return h;
 }
-async function saveGestor() {
-  if (!S.isOwner || S.gSalvando) return;
+function saveGestor() {
+  if (!S.isOwner) return;
   const g = S.gForm, er = {};
   g.nome = String(g.nome || '').trim();
   if (!g.nome) er.nome = 'Informe o nome.';
-  const novaSenha = String(g._senha || '').trim();
-  let loginNovo = null;
-  if (!g.contaId && loginProprio()) {
-    const em0 = String(g.email || '').trim();
-    if (!em0) er.email = 'Informe o e-mail: ele será o login da pessoa.';
-    if (novaSenha.length < 8) er.contaId = 'Defina a senha inicial (mínimo 8 caracteres) ou clique em Gerar senha.';
-    const okResto = g.matrizes.length && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em0) && !(g.inicio && g.validade && g.validade < g.inicio);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em0) && em0) er.email = 'E-mail inválido.';
-    if (okResto && !er.email && !er.contaId && !er.nome) {
-      S.gSalvando = true;
-      const r = await criarLogin(g.nome, em0, novaSenha);
-      S.gSalvando = false;
-      if (r.erro) er.contaId = r.erro;
-      else { g.contaId = r.id; PROF[r.id] = g.nome; loginNovo = r.criada ? { email: em0.toLowerCase(), senha: novaSenha } : { email: em0.toLowerCase(), senha: '' }; }
-    }
-  } else if (!g.contaId) er.contaId = 'Vincule a conta de acesso da pessoa.';
+  if (!g.contaId) er.contaId = 'Vincule a conta de acesso da pessoa.';
   else if (S.gestores.some((x) => x.id !== g.id && x.contaId === g.contaId)) er.contaId = 'Esta conta já está vinculada a outro gestor.';
   if (!g.matrizes.length) er.matrizes = 'Marque ao menos uma matriz.';
   const em = String(g.email || '').trim(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) er.email = 'E-mail inválido.';
   if (g.inicio && g.validade && g.validade < g.inicio) er.validade = 'A validade é anterior ao início.';
   if (Object.keys(er).length) { set({ gErr: er }); return; }
-  const rec = normGestor(clone(g)); rec.email = em; delete rec._senha;
+  const rec = normGestor(clone(g)); rec.email = em;
   const antigo = rec.id;
   rec.id = rec.contaId; /* o documento leva o id da conta: só o próprio gestor (e o administrador) conseguem lê-lo */
   if (!rec.criadoEm) rec.criadoEm = new Date().toISOString();
   if (antigo && antigo !== rec.id) remove('gestores', antigo);
   upsert('gestores', rec);
-  set({ gForm: null, gErr: {}, gContaQ: '', gContaHits: [] });
-  if (loginNovo && loginNovo.senha) showFlash('Gestor ' + rec.nome + ' salvo. Login: ' + loginNovo.email + ' · senha inicial: ' + loginNovo.senha + ' (envie para a pessoa).', 'ok', 20000);
-  else if (loginNovo) showFlash('Gestor ' + rec.nome + ' salvo e vinculado ao login já existente de ' + loginNovo.email + '.', 'ok', 8000);
-  else showFlash('Gestor ' + rec.nome + ' salvo. Ele verá somente as empresas liberadas.');
-  window.scrollTo(0, 0);
+  set({ gForm: null, gErr: {}, gContaQ: '', gContaHits: [] }); showFlash('Gestor ' + rec.nome + ' salvo. Ele verá somente as empresas liberadas.'); window.scrollTo(0, 0);
 }
 function viewBloqueado() {
   const g = (RAW.gestores || [])[0];
@@ -5997,11 +6077,11 @@ function n10ArqField() {
   const f = S.x10Form;
   return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (S.x10Busy ? '<span class="small">Enviando arquivo…</span>' : (ASSETS ? '<span class="ph-up btn btn-ghost btn-sm">' + I.plus + (f.arquivo ? 'Trocar arquivo' : 'Anexar documento (PDF ou imagem)') + '<input type="file" accept="application/pdf,image/*" data-xarq="1" aria-label="Anexar documento"></span>' : '<span class="small">Anexar arquivos não está disponível nesta visualização.</span>')) + (f.arquivo ? '<span class="small">' + esc(f.arquivoNome || 'arquivo anexado') + '</span>' + n10Arq(f) + '<button class="btn btn-ghost btn-sm" data-act="x10ArqDel">Remover</button>' : '') + '</div>';
 }
-async function n10Upload(file) {
+async function n10Upload(file, tgt) {
   if (!ASSETS || !S.x10Form) return;
   if (!/^(application\/pdf|image\/)/.test(file.type)) { showFlash('Envie um arquivo PDF ou imagem.', 'warn'); render(); return; }
   S.x10Busy = true; render();
-  try { const res = await ASSETS.upload(file); ASSET_URLS[res.id] = res.url; if (S.x10Form) { S.x10Form.arquivo = res.id; S.x10Form.arquivoNome = file.name; } showFlash('Arquivo anexado. Salve o registro para gravá-lo.'); }
+  try { const res = await ASSETS.upload(file); ASSET_URLS[res.id] = res.url; if (S.x10Form) { const o = tgt === 'mq' && S.x10Form.mq ? S.x10Form.mq : S.x10Form; o.arquivo = res.id; o.arquivoNome = file.name; } showFlash('Arquivo anexado. Salve o registro para gravá-lo.'); }
   catch (err) { showFlash('O arquivo não pôde ser enviado (até 20 MB, PDF ou imagem).', 'warn'); }
   S.x10Busy = false; render();
 }
@@ -6355,7 +6435,7 @@ function n10Edit(k, id) {
   const f = Object.assign(base, clone(x), { _kind: k }); if (k === 'eng') { f.unidades = engUnidades(x).slice(); delete f.abrangeFiliais; } if (k === 'aut') { f.tensao = Object.assign({ bt: false, at: false, sep: false }, x.tensao || {}); f.atividades = Array.isArray(x.atividades) ? x.atividades.slice() : []; }
   set({ x10Form: f, x10Err: {} }); window.scrollTo(0, 0);
 }
-function n10Save() { const k = S.x10Form && S.x10Form._kind; if (k === 'n23:edif') return saveN23Edif(); if (k === 'n23:sel') return saveN23Sel(); if (k === 'n23:rec') return saveN23Rec(); if (k === 'n23:avcb') return saveN23Avcb(); if (k === 'n12:maq') return saveN12Maq(); if (k === 'n12:ar') return saveN12Ar(); if (k === 'n33:ec') return saveN33(); if (k === 'n33:ar') return saveN33Ar(); if (k === 'n33:aut') return saveN33Aut(); if (k === 'n33:lote') return saveN33Lote(); if (k === 'n33:res') return saveN33Res(); if (k === 'n33:sim') return saveN33Sim(); if (k === 'n33:eqp') return saveN33Eqp(); if (k === 'n35:loc') return saveN35(); if (k === 'n35:ar') return saveN35Ar(); if (k === 'n35:aut') return saveN35Aut(); if (k === 'n35:lote') return saveN35Lote(); if (k === 'n35:res') return saveN35Res(); if (k === 'n20:loc') return saveN20Loc(); if (k === 'n20:prod') return saveN20Prod(); if (k === 'n20:prods') return saveN20Prods(); if (k === 'n20:aut') return saveN20Aut(); if (k === 'n20:lote') return saveN20Lote(); if (k === 'n15:med') return saveN15Med(); if (k === 'n15:laudo') return saveN15Laudo(); if (k === 'n16:laudo') return saveN16Laudo(); if (k === 'n01:pa') return saveN01Pa(); if (k === 'n35:sim') return saveN35Sim(); if (k === 'n11:op') return saveN11Op(); if (k && k.indexOf('n11:') === 0) return saveN11(k.split(':')[1]); if (k === 'cons') return saveN10Cons(); if (k === 'sis') return saveN10Sis(); if (k === 'eng') saveN10Eng(); else if (k === 'aut') saveN10Aut(); else if (k === 'inv') saveN10Inv(); else if (k === 'ens') saveN10Ens(); else if (k && k.indexOf('doc:') === 0) saveN10Doc(k.split(':')[1]); }
+function n10Save() { const k = S.x10Form && S.x10Form._kind; if (k === 'n01:pgr') return saveN01Pgr(); if (k === 'n23:edif') return saveN23Edif(); if (k === 'n23:sel') return saveN23Sel(); if (k === 'n23:rec') return saveN23Rec(); if (k === 'n23:avcb') return saveN23Avcb(); if (k === 'n12:maq') return saveN12Maq(); if (k === 'n12:ar') return saveN12Ar(); if (k === 'n33:ec') return saveN33(); if (k === 'n33:ar') return saveN33Ar(); if (k === 'n33:aut') return saveN33Aut(); if (k === 'n33:lote') return saveN33Lote(); if (k === 'n33:res') return saveN33Res(); if (k === 'n33:sim') return saveN33Sim(); if (k === 'n33:eqp') return saveN33Eqp(); if (k === 'n35:loc') return saveN35(); if (k === 'n35:ar') return saveN35Ar(); if (k === 'n35:aut') return saveN35Aut(); if (k === 'n35:lote') return saveN35Lote(); if (k === 'n35:res') return saveN35Res(); if (k === 'n20:loc') return saveN20Loc(); if (k === 'n20:prod') return saveN20Prod(); if (k === 'n20:prods') return saveN20Prods(); if (k === 'n20:aut') return saveN20Aut(); if (k === 'n20:lote') return saveN20Lote(); if (k === 'n15:med') return saveN15Med(); if (k === 'n15:laudo') return saveN15Laudo(); if (k === 'n16:laudo') return saveN16Laudo(); if (k === 'n01:pa') return saveN01Pa(); if (k === 'n35:sim') return saveN35Sim(); if (k === 'n11:op') return saveN11Op(); if (k && k.indexOf('n11:') === 0) return saveN11(k.split(':')[1]); if (k === 'cons') return saveN10Cons(); if (k === 'sis') return saveN10Sis(); if (k === 'eng') saveN10Eng(); else if (k === 'aut') saveN10Aut(); else if (k === 'inv') saveN10Inv(); else if (k === 'ens') saveN10Ens(); else if (k && k.indexOf('doc:') === 0) saveN10Doc(k.split(':')[1]); }
 function n10Change(el) {
   const f = S.x10Form; if (!f) return false;
   if (el.dataset.xf) {
@@ -6414,7 +6494,7 @@ function n10Change(el) {
     render(); return true;
   }
   if (el.dataset.x11opeq) { if (el.value) { f.equipamentos = Array.from(new Set((f.equipamentos || []).concat([el.value]))); if (S.x10Err) delete S.x10Err.equipamentos; } render(); return true; }
-  if (el.dataset.x11op) { if (el.value) f.operadores = (f.operadores || []).concat([el.value]); if (S.x10Err) delete S.x10Err.treinId; render(); return true; }
+  if (el.dataset.x11op) { const o = f._kind === 'n12:ar' && f.mq ? f.mq : f; if (el.value) o.operadores = (o.operadores || []).concat([el.value]); if (S.x10Err) delete S.x10Err.treinId; render(); return true; }
   if (el.dataset.x20sel) { const alvo = el.dataset.x20sel, it = alvo === '__f' ? f : (f.itens || []).find((x) => x.id === alvo); if (!it) return true; const v = el.value;
     if (v === '__outro') { it._outro = true; it.produto = ''; } else { it._outro = false; it.produto = v; const o = n20ProdOpts().find((x) => keyOf(x.nome) === keyOf(v)); if (o) { it.ptipo = o.ptipo || it.ptipo; it.onu = o.onu || ''; } }
     if (S.x10Err) { delete S.x10Err[alvo === '__f' ? 'produto' : 'i.' + alvo + '.produto']; } render(); if (v === '__outro') { const n = document.getElementById('xs-' + alvo + '-n'); if (n) n.focus(); } return true; }
@@ -6426,7 +6506,7 @@ function n10Change(el) {
 
 
   if (el.dataset.x33c) { const [cid, campo] = el.dataset.x33c.split('|'); const c = (f.cenarios || []).find((x) => x.id === cid); if (c) { c[campo] = el.value; if (campo === 'resposta') c.respAuto = false; } if (S.x10Err) delete S.x10Err['c.' + cid + '.' + campo]; if (el.tagName === 'SELECT' || el.type === 'date') render(); return true; }
-  if (el.dataset.x12fn) { if (el.value && (f.funcoes || []).indexOf(el.value) < 0) f.funcoes = (f.funcoes || []).concat([el.value]); render(); return true; }
+  if (el.dataset.x12fn) { const o = f.mq || f; if (el.value && (o.funcoes || []).indexOf(el.value) < 0) o.funcoes = (o.funcoes || []).concat([el.value]); render(); return true; }
   if (el.dataset.x12p) { const [pid, campo] = el.dataset.x12p.split('|'); const pr = (f.perigos || []).find((x) => x.id === pid); if (pr) pr[campo] = el.value; if (S.x10Err) { delete S.x10Err['p.' + pid + '.' + campo]; } render(); return true; }
   if (el.dataset.x11foto) { const fl = (el.files || [])[0]; el.value = ''; if (fl) n11Foto(fl); return true; }
   if (el.dataset.xpn) { if (el.value) { f.paineis = (f.paineis || []).concat([el.value]); } render(); return true; }
@@ -6434,7 +6514,7 @@ function n10Change(el) {
   if (el.dataset.xun) { const id = el.dataset.xun, cur = engUnidades(f).slice(); f.unidades = el.checked ? (cur.indexOf(id) >= 0 ? cur : cur.concat([id])) : cur.filter((x) => x !== id); if (S.x10Err) delete S.x10Err.unidades; render(); return true; }
   if (el.dataset.xatv) { const k = el.dataset.xatv; f.atividades = el.checked ? f.atividades.concat([k]) : f.atividades.filter((x) => x !== k); if (S.x10Err) delete S.x10Err.atividades; render(); return true; }
   if (el.dataset.xit) { f.itens[el.dataset.xit] = el.checked; if (S.x10Err) delete S.x10Err.itens; render(); return true; }
-  if (el.dataset.xarq) { const fl = (el.files || [])[0]; el.value = ''; if (fl) n10Upload(fl); return true; }
+  if (el.dataset.xarq) { const fl = (el.files || [])[0], tg = el.dataset.xarq; el.value = ''; if (fl) n10Upload(fl, tg); return true; }
   return false;
 }
 const N10_DESC = { cons: 'Nº do registro, validade e carteira dos autorizados com formação na área elétrica (10.8.2)', sis: 'Equipamentos, painéis, sistemas e circuitos, com diagrama unifilar (10.2.3)', eng: 'Profissional legalmente habilitado responsável pelas instalações (10.8.2)', aut: 'Empregados autorizados a intervir em instalações elétricas e nível de autorização (10.8.4)', anu: 'Termo de anuência assinado pelo autorizado e pelo engenheiro responsável', rti: 'Relatório técnico das inspeções, recomendações e cronograma (10.2.4 g)', inv: 'Ferramentas, equipamentos, EPIs e EPCs isolados (10.2.4 c)', ens: 'Ensaios periódicos de isolamento dos itens do inventário (10.2.4 e)', spda: 'Inspeções e medições do SPDA e aterramentos (10.2.4 b)', atpv: 'Estudo de energia incidente e ATPV das vestimentas (10.2.9.2)' };
@@ -6815,7 +6895,7 @@ function viewN12Maqs() {
   const AR = at.map((m) => n12ArSt(m)), TR = at.map((m) => n12TreinSt(m, OB));
   let h = '<div class="pane lg">' + n12Filtros('x12m');
   h += '<div class="kpis c5-kpis">' + n10Tile('Máquinas', at.length, 'cadastradas e não desativadas') + n10Tile('Em operação', at.filter((m) => m.situacao === 'ativo').length, 'no filtro') + n10Tile('Sem análise de risco', AR.filter((s) => s.k === 'pend').length, 'obrigatória para cada máquina', AR.some((s) => s.k === 'pend') ? 'bad' : 'ok') + n10Tile('Interditadas', at.filter((m) => m.situacao === 'interditada').length, 'ou inaptas na análise', at.some((m) => m.situacao === 'interditada') ? 'bad' : '') + n10Tile('Operadores sem treinamento válido', TR.reduce((s, t) => s + t.pend, 0), 'de ' + TR.reduce((s, t) => s + t.tot, 0) + ' autorizados (12.16)', TR.some((t) => t.pend) ? 'bad' : 'ok') + '</div>';
-  h += '<div class="toolbar"><span class="small" style="flex:1 1 300px">Relação atualizada das máquinas e equipamentos (NR-12, 12.18.1). Indique as funções e/ou os empregados autorizados a operar cada máquina: todos passam a ser controlados nos Treinamentos desta aba e em TREIN (12.16.1). Cada máquina exige uma Análise de Risco.</span>' + (L.length ? '<button class="btn btn-ghost" data-act="x12Pdf">Imprimir relatório PDF</button>' : '') + '<button class="btn btn-azul" data-act="x12New">' + I.plus + 'Cadastrar máquina</button></div>';
+  h += '<div class="toolbar"><span class="small" style="flex:1 1 300px">Relação atualizada das máquinas e equipamentos (NR-12, 12.18.1). Aqui ficam só os dados de identificação. Características técnicas, sistemas de segurança e autorizados a operar são preenchidos na Análise de Risco de cada máquina (obrigatória); os autorizados passam a ser controlados nos Treinamentos desta aba e em TREIN (12.16.1).</span>' + (L.length ? '<button class="btn btn-ghost" data-act="x12Pdf">Imprimir relatório PDF</button>' : '') + '<button class="btn btn-azul" data-act="x12New">' + I.plus + 'Cadastrar máquina</button></div>';
   if (!L.length) return h + '<div class="empty"><h2>' + (n12Maqs().length ? 'Nenhuma máquina no filtro' : 'Nenhuma máquina cadastrada') + '</h2><p>Clique em "Cadastrar máquina" para montar o inventário.</p></div></div>';
   h += '<div class="tblbox af-box"><table class="tbl sx-tbl cp-tbl"><thead><tr><th class="ep-ph"></th><th>TAG</th><th>Tipo / descrição</th><th>Estabelecimento / setor</th><th>Energia / capacidade</th><th>Autorizados a operar</th><th>Treinamento</th><th>Análise de risco</th><th>Situação</th><th></th></tr></thead><tbody>' +
     L.map((m) => { const ar = n12ArSt(m), tr = n12TreinSt(m, OB), en = (N12_ENERGIA.find((x) => x[0] === m.energia) || ['', ''])[1];
@@ -6834,18 +6914,7 @@ function viewN12MaqForm() {
   h += '<fieldset><legend>Identificação</legend><div class="fgrid">' + n10EmpSel('empresaId', 'Estabelecimento', true) + n10Inp('tipo', 'Tipo de máquina', { req: true, sel: N12_TIPOS.map((t) => [t, t]) }) + n10Inp('tag', 'TAG / nº patrimônio', { req: true, ph: 'Ex.: PR-01' }) + n10Inp('descricao', 'Descrição / aplicação', { wide: true, ph: 'Ex.: prensa excêntrica de engate por chaveta – estampagem' }) +
     n10Inp('fabricante', 'Fabricante') + n10Inp('modelo', 'Modelo') + n10Inp('numSerie', 'Nº de série') + n10Inp('anoFab', 'Ano de fabricação', { num: true }) +
     n10Inp('setor', 'Setor', { sel: [['', sets.length ? 'Selecione' : (e0 ? 'Sem setores' : 'Escolha o estabelecimento')]].concat(sets.map((x) => [x, x])) }) + n10Inp('local', 'Local / posição na planta') + n10Inp('situacao', 'Situação', { sel: N12_SIT }) + '</div></fieldset>';
-  h += '<fieldset><legend>Características técnicas</legend><div class="fgrid">' + n10Inp('energia', 'Fonte de energia', { sel: N12_ENERGIA }) + n10Inp('tensao', 'Tensão / pressão de alimentação', { ph: 'Ex.: 380 V trifásico · 6 bar' }) + n10Inp('potencia', 'Potência', { ph: 'Ex.: 7,5 kW' }) + n10Inp('capacidade', 'Capacidade / produção', { ph: 'Ex.: 60 t · 40 golpes/min' }) + '</div>' +
-    '<span class="lbl">Sistemas de segurança existentes</span><div class="mgrid">' + N12_SISTEMAS.map(([k, t]) => ck('sistemas.' + k, t)).join('') + '</div>' +
-    '<span class="lbl">Documentação</span><div class="mgrid">' + ck('placa', 'Identificação do fabricante visível (12.12.7)') + ck('manual', 'Manual de instruções em língua portuguesa (12.13.1 e 12.13.2 a)') + '</div>' + n10ArqField() + '<span class="small">Anexe o manual de instruções ou outro documento técnico da máquina (PDF ou imagem).</span></fieldset>';
-  const fns = cargosEmpregados().filter((c) => (f.funcoes || []).indexOf(c) < 0), ops = f.operadores || [];
-  const disp = S.empregados.filter((p) => p.situacao !== 'inativo' && p.empresaId === f.empresaId && ops.indexOf(p.id) < 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const efet = n12Ops(f), trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const er = S.x10Err || {};
-  h += '<fieldset><legend>Autorizados a operar</legend><p class="small" style="margin:0">Indique as funções e/ou os empregados autorizados. Todos os empregados ativos do estabelecimento que ocupam uma função indicada também passam a ser autorizados.</p>' +
-    '<div class="fgrid"><div class="field wide"><label for="xf-fn">Funções autorizadas</label>' + ((f.funcoes || []).length ? '<div class="af-chips">' + f.funcoes.map((c) => '<span class="af-chip">' + esc(c) + '<button type="button" aria-label="Remover função ' + esc(c) + '" data-act="x12FnDel" data-id="' + esc(c) + '">×</button></span>').join('') + '</div>' : '') + '<select id="xf-fn" class="inp" data-x12fn="1"><option value="">' + (fns.length ? 'Adicionar função (do Cadastro de Empregados)' : 'Nenhuma outra função cadastrada') + '</option>' + fns.map((c) => '<option>' + esc(c) + '</option>').join('') + '</select></div>' +
-    '<div class="field wide"><label for="xf-op">Empregados autorizados (do CNPJ)</label>' + (ops.length ? '<div class="af-chips">' + ops.map((id) => { const pe = pessoaById(id); return '<span class="af-chip">' + esc(pe ? pe.nome : '(removido)') + '<button type="button" aria-label="Remover" data-act="x11OpDel" data-id="' + esc(id) + '">×</button></span>'; }).join('') + '</div>' : '') + '<select id="xf-op" class="inp" data-x11op="1"><option value="">' + (f.empresaId ? (disp.length ? 'Adicionar empregado' : 'Nenhum outro empregado ativo neste CNPJ') : 'Escolha o estabelecimento') + '</option>' + disp.map((p) => '<option value="' + p.id + '">' + esc(p.nome + (p.matricula ? ' · ' + p.matricula : '') + (p.cargo ? ' · ' + p.cargo : '')) + '</option>').join('') + '</select></div>' +
-    n10Inp('treinId', 'Treinamento obrigatório para operar', { req: efet.length > 0, wide: true, sel: [['', trs.length ? 'Selecione' : 'Nenhum treinamento no catálogo']].concat(trs.map((t) => [t.id, t.nome + (t.norma ? ' · ' + t.norma : '')])), hint: 'Exigido de todos os autorizados (12.16.1 e 12.16.2). Controlado na subpasta Treinamentos desta aba e em TREIN. Se não existir, cadastre-o em TREIN › Catálogo de Treinamentos.' }) + '</div>' +
-    '<p class="small" style="margin:0"><b>' + plural(efet.length, 'empregado autorizado', 'empregados autorizados') + '</b>' + (efet.length ? ': ' + esc(efet.map((id) => (pessoaById(id) || {}).nome).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR')).join(', ')) : '') + '</p>' + (er.operadores ? '<span class="ferr">' + esc(er.operadores) + '</span>' : '') + '</fieldset>';
+  h += '<p class="small" style="margin:0">Características técnicas, sistemas de segurança, documentação e autorizados a operar são preenchidos na Análise de Risco desta máquina.</p>';
   h += '<fieldset><legend>Observações</legend>' + n10Inp('obs', 'Observações', { ta: true }) + '</fieldset>';
   return h + n10Formbar('Salvar máquina') + '</div>';
 }
@@ -6854,7 +6923,6 @@ function saveN12Maq() {
   if (!f.empresaId) er.empresaId = 'Selecione o estabelecimento.';
   if (!String(f.tag).trim()) er.tag = 'Informe a TAG.'; else if (n12Maqs().some((x) => x.id !== f.id && x.empresaId === f.empresaId && keyOf(x.tag) === keyOf(f.tag))) er.tag = 'TAG já cadastrada neste estabelecimento.';
   if (f.anoFab && !/^\d{4}$/.test(String(f.anoFab).trim())) er.anoFab = 'Use 4 dígitos.';
-  if (n12Ops(f).length && !f.treinId) er.treinId = 'Todo empregado autorizado deve ser treinado: selecione o treinamento.';
   if (Object.keys(er).length) { set({ x10Err: er }); return; }
   const novo = !f.id, r = n10Rec('nr12maq', f);
   set({ x10Form: null, x10Err: {} }); showFlash('Máquina ' + r.tag + ' salva no inventário.' + (novo || !n12Ar(r.id) ? ' Realize a Análise de Risco desta máquina (obrigatória).' : '')); window.scrollTo(0, 0);
@@ -6889,6 +6957,8 @@ function viewN12Ars() {
   return h + '</div>';
 }
 const n12RespNome = (a) => (a.respTipo === 'externo' ? a.respNome : ((pessoaById(a.respId) || {}).nome || a.respNome || '')) || '—';
+const n12MqArq = () => { const q = S.x10Form.mq; return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (S.x10Busy ? '<span class="small">Enviando arquivo…</span>' : (ASSETS ? '<span class="ph-up btn btn-ghost btn-sm">' + I.plus + (q.arquivo ? 'Trocar manual' : 'Anexar manual / documento técnico') + '<input type="file" accept="application/pdf,image/*" data-xarq="mq" aria-label="Anexar manual da máquina"></span>' : '<span class="small">Anexar arquivos não está disponível nesta visualização.</span>')) + (q.arquivo ? '<span class="small">' + esc(q.arquivoNome || 'arquivo anexado') + '</span>' + n10Arq(q) + '<button class="btn btn-ghost btn-sm" data-act="x12MqArqDel">Remover</button>' : '') + '</div>'; };
+const n12MqDe = (m) => ({ energia: m.energia || 'eletrica', tensao: m.tensao || '', potencia: m.potencia || '', capacidade: m.capacidade || '', placa: !!m.placa, manual: !!m.manual, arquivo: m.arquivo || '', arquivoNome: m.arquivoNome || '', funcoes: (m.funcoes || []).slice(), operadores: (m.operadores || []).slice(), treinId: m.treinId || n12TreinSug() });
 function viewN12ArForm() {
   const f = S.x10Form, m = n12Maqs().find((x) => x.id === f.maquinaId) || {}, er = S.x10Err || {};
   const opt = (L, ph) => [['', ph || '—']].concat(L.map((r) => [r[0], fmtN(Number(r[0])) + ' – ' + r[1]]));
@@ -6900,6 +6970,20 @@ function viewN12ArForm() {
   h += '<fieldset><legend>Identificação da análise</legend><div class="fgrid">' + n10Inp('data', 'Data da análise', { type: 'date', req: true }) + n10Inp('respTipo', 'Responsável técnico', { sel: [['interno', 'Empregado cadastrado'], ['externo', 'Profissional externo']] }) +
     (f.respTipo === 'externo' ? n10Inp('respNome', 'Nome do profissional externo', { req: true }) : n10Inp('respId', 'Empregado responsável', { req: true, sel: [['', 'Selecione']].concat(emps.map((p) => [p.id, p.nome + (p.cargo ? ' · ' + p.cargo : '')])) })) +
     n10Inp('respRegistro', 'Registro profissional (CREA)') + n10Inp('art', 'Nº da ART') + n10Inp('proxRev', 'Próxima revisão', { type: 'date', hint: 'Revise também sempre que houver modificação na máquina, acidente ou mudança no processo.' }) + n10Inp('metodo', 'Método de estimativa', { wide: true }) + '</div></fieldset>';
+  if (f.mq) {
+  const ck = (kk, t) => '<label class="ep-chk"><input type="checkbox" data-xf="' + kk + '"' + (kk.split('.').reduce((a, p) => (a == null ? '' : a[p]), f) ? ' checked' : '') + '>' + t + '</label>';
+  h += '<fieldset><legend>Características técnicas da máquina</legend><div class="fgrid">' + n10Inp('mq.energia', 'Fonte de energia', { sel: N12_ENERGIA }) + n10Inp('mq.tensao', 'Tensão / pressão de alimentação', { ph: 'Ex.: 380 V trifásico · 6 bar' }) + n10Inp('mq.potencia', 'Potência', { ph: 'Ex.: 7,5 kW' }) + n10Inp('mq.capacidade', 'Capacidade / produção', { ph: 'Ex.: 60 t · 40 golpes/min' }) + '</div>' +
+    '<span class="lbl">Sistemas de segurança existentes</span><div class="mgrid">' + N12_SISTEMAS.map(([k, t]) => ck('mqs.' + k, t)).join('') + '</div>' +
+    '<span class="lbl">Documentação</span><div class="mgrid">' + ck('mq.placa', 'Identificação do fabricante visível (12.12.7)') + ck('mq.manual', 'Manual de instruções em língua portuguesa (12.13.1 e 12.13.2 a)') + '</div>' + n12MqArq() + '<span class="small">Anexe o manual de instruções ou outro documento técnico da máquina (PDF ou imagem).</span></fieldset>';
+  const q = f.mq, fns = cargosEmpregados().filter((c) => (q.funcoes || []).indexOf(c) < 0), ops = q.operadores || [];
+  const disp = S.empregados.filter((p) => p.situacao !== 'inativo' && p.empresaId === m.empresaId && ops.indexOf(p.id) < 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const efet = n12Ops(Object.assign({}, q, { empresaId: m.empresaId })), trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    h += '<fieldset><legend>Autorizados a operar</legend><p class="small" style="margin:0">Indique as funções e/ou os empregados autorizados. Todos os empregados ativos do estabelecimento que ocupam uma função indicada também passam a ser autorizados.</p>' +
+    '<div class="fgrid"><div class="field wide"><label for="xf-fn">Funções autorizadas</label>' + ((q.funcoes || []).length ? '<div class="af-chips">' + q.funcoes.map((c) => '<span class="af-chip">' + esc(c) + '<button type="button" aria-label="Remover função ' + esc(c) + '" data-act="x12FnDel" data-id="' + esc(c) + '">×</button></span>').join('') + '</div>' : '') + '<select id="xf-fn" class="inp" data-x12fn="1"><option value="">' + (fns.length ? 'Adicionar função (do Cadastro de Empregados)' : 'Nenhuma outra função cadastrada') + '</option>' + fns.map((c) => '<option>' + esc(c) + '</option>').join('') + '</select></div>' +
+    '<div class="field wide"><label for="xf-op">Empregados autorizados (do CNPJ)</label>' + (ops.length ? '<div class="af-chips">' + ops.map((id) => { const pe = pessoaById(id); return '<span class="af-chip">' + esc(pe ? pe.nome : '(removido)') + '<button type="button" aria-label="Remover" data-act="x11OpDel" data-id="' + esc(id) + '">×</button></span>'; }).join('') + '</div>' : '') + '<select id="xf-op" class="inp" data-x11op="1"><option value="">' + (m.empresaId ? (disp.length ? 'Adicionar empregado' : 'Nenhum outro empregado ativo neste CNPJ') : 'Escolha o estabelecimento') + '</option>' + disp.map((p) => '<option value="' + p.id + '">' + esc(p.nome + (p.matricula ? ' · ' + p.matricula : '') + (p.cargo ? ' · ' + p.cargo : '')) + '</option>').join('') + '</select></div>' +
+    n10Inp('mq.treinId', 'Treinamento obrigatório para operar', { req: efet.length > 0, wide: true, sel: [['', trs.length ? 'Selecione' : 'Nenhum treinamento no catálogo']].concat(trs.map((t) => [t.id, t.nome + (t.norma ? ' · ' + t.norma : '')])), hint: 'Exigido de todos os autorizados (12.16.1 e 12.16.2). Controlado na subpasta Treinamentos desta aba e em TREIN. Se não existir, cadastre-o em TREIN › Catálogo de Treinamentos.' }) + '</div>' +
+    '<p class="small" style="margin:0"><b>' + plural(efet.length, 'empregado autorizado', 'empregados autorizados') + '</b>' + (efet.length ? ': ' + esc(efet.map((id) => (pessoaById(id) || {}).nome).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR')).join(', ')) : '') + '</p>' + (er['mq.operadores'] ? '<span class="ferr">' + esc(er['mq.operadores']) + '</span>' : '') + '</fieldset>';
+  }
   h += '<fieldset><legend>Limites da máquina (ABNT NBR ISO 12100, 5.3)</legend><div class="fgrid">' + n10Inp('uso', 'Uso previsto', { ta: true, ph: 'Função, materiais processados, capacidade, perfil dos operadores' }) + n10Inp('mauUso', 'Mau uso razoavelmente previsível', { ta: true, ph: 'Ex.: retirar a proteção para ganhar produtividade, operar com duas pessoas' }) + n10Inp('modos', 'Modos de operação', { wide: true, ph: 'Ex.: automático, manual, ajuste com velocidade reduzida' }) + '</div>' +
     '<span class="lbl">Fases do ciclo de vida consideradas</span><div class="mgrid">' + N12_FASES.map(([k, t]) => '<label class="ep-chk"><input type="checkbox" data-xf="fases.' + k + '"' + (f.fases && f.fases[k] ? ' checked' : '') + '>' + t + '</label>').join('') + '</div></fieldset>';
   const fases = N12_FASES.filter(([k]) => f.fases && f.fases[k]);
@@ -6931,13 +7015,17 @@ function saveN12Ar() {
   if (!ok.length) er.perigos = 'Identifique ao menos um perigo com GPD, PO, FE e NP.';
   f.perigos.forEach((p) => { if ((p.perigo || p.zona || p.descricao) && n12Hrn(p) == null) { ['dph', 'po', 'fe', 'np'].forEach((k) => { if (!p[k]) er['p.' + p.id + '.' + k] = 'x'; }); er.perigos = er.perigos || 'Complete GPD, PO, FE e NP de cada perigo.'; } if (!p.perigo && n12Hrn(p) != null) { er['p.' + p.id + '.perigo'] = 'x'; er.perigos = er.perigos || 'Selecione o tipo de cada perigo.'; } });
   if (N12_REQ.some(([k]) => !(f.req || {})[k])) er.req = 'Responda todos os requisitos (conforme, não conforme ou não se aplica).';
+  const m0 = n12Maqs().find((x) => x.id === f.maquinaId);
+  if (f.mq && m0 && n12Ops(Object.assign({}, f.mq, { empresaId: m0.empresaId })).length && !f.mq.treinId) er['mq.treinId'] = 'Todo empregado autorizado deve ser treinado: selecione o treinamento.';
   if (!f.conclusao) er.conclusao = 'Selecione a conclusão.';
   else if (f.conclusao === 'apta' && n12ArNc(f)) er.conclusao = 'Há não conformidades: conclua como apta com restrições ou inapta.';
   if ((f.conclusao === 'restricao' || f.conclusao === 'inapta') && !String(f.plano).trim()) er.plano = 'Descreva o plano de ação.';
   if (Object.keys(er).length) { set({ x10Err: er }); return; }
   f.perigos = f.perigos.filter((p) => p.perigo || p.zona || p.descricao || n12Hrn(p) != null);
   if (f.respTipo !== 'externo') { const pe = pessoaById(f.respId); f.respNome = pe ? pe.nome : ''; }
-  const m = n12Maqs().find((x) => x.id === f.maquinaId); if (m) f.empresaId = m.empresaId;
+  let m = n12Maqs().find((x) => x.id === f.maquinaId); if (m) f.empresaId = m.empresaId;
+  const mq = f.mq, mqs = f.mqs; delete f.mq; delete f.mqs;
+  if (m && mq) { m = n10Rec('nr12maq', Object.assign(clone(m), mq, { sistemas: Object.assign({}, mqs || {}) })); }
   const r = n10Rec('nr12ar', f);
   let msg = 'Análise de risco de ' + (m ? m.tag : '') + ' salva.';
   if (m && r.conclusao === 'inapta' && m.situacao === 'ativo') { upsert('nr12maq', Object.assign(clone(m), { situacao: 'interditada', atualizadoEm: new Date().toISOString() })); msg += ' A máquina foi marcada como interditada.'; }
@@ -8488,6 +8576,177 @@ function viewNr20(nome) {
   return viewN20Auts();
 }
 /* ---------- NR-15: insalubridade — exposições, laudos e medições, parâmetros ---------- */
+/* ---------- NR-01 › PGR: emissão do Programa de Gerenciamento de Riscos a partir do Inventário de Riscos HRN ----------
+   NR-01: 1.5.3.1 (PGR por estabelecimento), 1.5.7.1 (PGR = inventário de riscos + plano de ação), 1.5.7.2 (datados e assinados),
+   1.5.7.2.1 (disponíveis aos trabalhadores e à Inspeção), 1.5.7.3.2 a–g (conteúdo mínimo do inventário), 1.5.7.3.3 e 1.5.7.3.3.1
+   (inventário atualizado; histórico das atualizações por 20 anos), 1.5.5.2.2 (cronograma, acompanhamento e aferição do plano),
+   1.5.4.4.6 (revisão da avaliação a cada 2 anos ou nas situações previstas), 1.5.6 (preparação para emergências). */
+const PGR_MOTIVOS = [['inicial', 'Emissão inicial'], ['bienal', 'Revisão periódica (1.5.4.4.6)'], ['medidas', 'Implementação de medidas de prevenção (1.5.4.4.6 a)'], ['mudanca', 'Mudança em tecnologia, ambiente, processo ou organização (1.5.4.4.6 b)'], ['requisitos', 'Mudança nos requisitos legais ou normativos'], ['acidente', 'Ocorrência de acidente ou doença relacionada ao trabalho (1.5.4.4.6 d)'], ['falha', 'Medidas de prevenção inexistentes ou inadequadas (1.5.4.4.6 c)'], ['outro', 'Outro motivo']];
+const pgrDe = (eid) => (S.nr01pgr || []).filter((r) => r.empresaId === eid).sort((a, b) => (Number(b.revisao) || 0) - (Number(a.revisao) || 0));
+/* pessoas para assinatura: empregados e profissionais do Cadastro de Usuários e Responsáveis */
+function pgrPessoas() {
+  const L = S.usuarios.filter((u) => u.situacao !== 'inativo').map((u) => ['u:' + u.id, u.nome + (u.funcao ? ' · ' + u.funcao : '') + ' (responsável)', u.nome, u.funcao || '', u.registro || ''])
+    .concat(S.empregados.filter((p) => p.situacao !== 'inativo').map((p) => ['e:' + p.id, p.nome + (p.cargo ? ' · ' + p.cargo : '') + ' (empregado)', p.nome, p.cargo || '', '']));
+  return L.sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+}
+const pgrPessoa = (v) => pgrPessoas().find((x) => x[0] === v) || null;
+/* situação do PGR do estabelecimento: vigência da última emissão */
+function pgrSt(e) {
+  const r = pgrDe(e.id)[0];
+  if (!r) return { c: 'st-bad', t: 'PGR não emitido', k: 'pend' };
+  const s = n10St(r.vigencia); return Object.assign({}, s, { t: 'Rev. ' + r.revisao + ' · ' + (s.c === 'st-bad' ? 'revisão vencida em ' + fmtD(r.vigencia) : s.c === 'st-warn' ? 'revisar até ' + fmtD(r.vigencia) : 'vigente até ' + fmtD(r.vigencia)) });
+}
+/* conferência do conteúdo mínimo (1.5.7.3.2) antes da emissão */
+function pgrConferencia(e) {
+  const rows = S.afp.filter((r) => r.empresaId === e.id), sets = e.setores.map((x) => x.nome).filter(Boolean);
+  const feitos = sets.filter((n) => rows.some((r) => keyOf(r.setor) === keyOf(n)));
+  const incomp = rows.filter((r) => pureOf(r) == null || !r.perigo || !r.risco || !r.consequencia).length;
+  const semFn = rows.filter((r) => !String(r.funcao || '').trim()).length;
+  const semCtl = rows.filter((r) => !(r.medidas || []).length).length;
+  const pend = n01Pendencias().filter((x) => x.r.empresaId === e.id && x.cba >= 1 && !x.pl);
+  const it = (ok, warn, item, t, d) => ({ c: ok ? 'st-ok' : (warn ? 'st-warn' : 'st-bad'), item, t, d });
+  return [
+    it(sets.length && feitos.length === sets.length, feitos.length > 0, '1.5.7.3.2 a', 'Processos e ambientes de trabalho caracterizados', feitos.length + ' de ' + sets.length + ' setores com atividades mapeadas'),
+    it(rows.length && !semFn, rows.length > 0, '1.5.7.3.2 b', 'Atividades caracterizadas, com a função dos executantes', rows.length ? (semFn ? semFn + ' perigo(s) sem função informada' : 'todas com função') : 'nenhuma atividade no inventário'),
+    it(rows.length && !incomp, rows.length > 0, '1.5.7.3.2 c', 'Perigos, possíveis lesões ou agravos e riscos descritos', rows.length ? (incomp ? incomp + ' perigo(s) incompleto(s)' : rows.length + ' perigos completos') : 'nenhum perigo'),
+    it(rows.length && !semCtl, true, '1.5.7.3.2 c', 'Medidas de prevenção implementadas descritas', rows.length ? (semCtl ? semCtl + ' perigo(s) sem controle existente' : 'todos com controle informado') : '—'),
+    it(!pend.length, false, '1.5.5.2 e 1.5.5.2.2', 'Plano de ação com cronograma para os riscos acima do apetite', pend.length ? pend.length + ' risco(s) sem plano de ação (NR-01 › Planos de Ação)' : 'todos com plano ou toleráveis')
+  ];
+}
+
+function viewN01Pgr() {
+  if (!S.loaded.empresas || !S.loaded.afp || !S.loaded.empregados || !S.loaded.nr01pgr || !S.loaded.nr01pa) return '<div class="pane">' + loadingBox() + '</div>';
+  if (S.x10Form && S.x10Form._kind === 'n01:pgr') return viewN01PgrForm();
+  const E = n10Estabs();
+  let h = '<div class="pane lg">' + n10Filtros('x01g');
+  const st = E.map((e) => ({ e, s: pgrSt(e), cf: pgrConferencia(e), ult: pgrDe(e.id)[0] }));
+  const n = (c) => st.filter((x) => x.s.c === c).length;
+  h += '<div class="kpis c5-kpis">' + n10Tile('Estabelecimentos', E.length, 'no filtro') + n10Tile('PGR vigente', n('st-ok'), '', 'ok') + n10Tile('Revisar em até 30 dias', n('st-warn'), '', n('st-warn') ? 'warn' : 'ok') + n10Tile('Vencido ou não emitido', n('st-bad'), 'revisão a cada 2 anos (1.5.4.4.6)', n('st-bad') ? 'bad' : 'ok') + '</div>';
+  h += '<div class="toolbar"><span class="small" style="flex:1 1 300px">O PGR de cada estabelecimento é montado com o <b>Inventário de Riscos HRN</b> e os <b>Planos de Ação</b> desta aba (NR-01, 1.5.7.1). Cada emissão fica guardada como revisão, com a fotografia do inventário naquela data, para manter o histórico exigido (1.5.7.3.3.1). O documento sai em PDF, pronto para datar e assinar (1.5.7.2).</span></div>';
+  if (!E.length) return h + '<div class="empty"><h2>Nenhum estabelecimento no filtro</h2><p>Cadastre empresas em Empresas › Cadastro.</p></div></div>';
+  h += '<div class="tblbox af-box"><table class="tbl sx-tbl cp-tbl"><thead><tr><th>Estabelecimento</th><th>Conteúdo do inventário</th><th>Última emissão</th><th>Situação</th><th></th></tr></thead><tbody>' +
+    st.map(({ e, s, cf, ult }) => { const bad = cf.filter((x) => x.c === 'st-bad').length, warn = cf.filter((x) => x.c === 'st-warn').length, revs = pgrDe(e.id);
+      return '<tr><td><b>' + esc(estabName(e)) + '</b><div class="small">' + esc(e.cnpj || '') + '</div></td>' +
+        '<td>' + n33Chip(bad ? { c: 'st-bad', t: plural(bad, 'item a completar', 'itens a completar') } : warn ? { c: 'st-warn', t: plural(warn, 'ponto de atenção', 'pontos de atenção') } : { c: 'st-ok', t: 'Pronto para emitir' }) + '</td>' +
+        '<td>' + (ult ? 'Rev. ' + ult.revisao + ' · ' + fmtD(ult.dataEmissao) + '<div class="small">' + esc((PGR_MOTIVOS.find((m) => m[0] === ult.motivo) || ['', ''])[1]) + '</div>' : '—') + '</td>' +
+        '<td>' + n33Chip(s) + '</td>' +
+        '<td><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">' + (ult && S.x01PgrConf === ult.id ? confirmBox('x01PgrDel', ult.id, 'Excluir o PGR rev. ' + ult.revisao + '?') + ' ' : '') + (ult ? '<button class="btn btn-ghost btn-sm" data-act="x01PgrPdf" data-id="' + ult.id + '">PDF rev. ' + ult.revisao + '</button> ' + (S.x01PgrConf === ult.id ? '' : '<button class="act del" aria-label="Excluir PGR rev. ' + ult.revisao + '" title="Excluir PGR emitido" data-act="x01PgrAsk" data-id="' + ult.id + '">' + I.trash + '</button> ') : '') + (revs.length ? '<button class="btn btn-ghost btn-sm" data-act="x01PgrHist" data-id="' + e.id + '">Histórico</button> ' : '') + '<button class="btn btn-azul btn-sm" data-act="x01PgrNew" data-id="' + e.id + '">' + (ult ? 'Emitir revisão' : 'Emitir PGR') + '</button></div></td></tr>' +
+        (S.x01PgrHist === e.id ? '<tr><td colspan="5" style="background:#F7FAFD"><b>Histórico de revisões</b> <span class="small">(guarde por, no mínimo, 20 anos · 1.5.7.3.3.1)</span><ul class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.9">' + revs.map((r) => '<li>Rev. ' + r.revisao + ' · emitida em ' + fmtD(r.dataEmissao) + ' · ' + esc((PGR_MOTIVOS.find((m) => m[0] === r.motivo) || ['', ''])[1]) + ' · elaborado por ' + esc(r.elabNome || '—') + ' <button class="btn btn-ghost btn-sm" data-act="x01PgrPdf" data-id="' + r.id + '">PDF</button>' + (S.x01PgrConf === r.id ? ' ' + confirmBox('x01PgrDel', r.id, 'Excluir a rev. ' + r.revisao + '?') : ' <button class="act del" aria-label="Excluir PGR rev. ' + r.revisao + '" title="Excluir esta revisão" data-act="x01PgrAsk" data-id="' + r.id + '">' + I.trash + '</button>') + '</li>').join('') + '</ul></td></tr>' : ''); }).join('') + '</tbody></table></div>';
+  return h + '</div>';
+}
+function viewN01PgrForm() {
+  const f = S.x10Form, e = empById(f.empresaId) || {}, cf = pgrConferencia(e), sets = e.setores.map((x) => x.nome).filter(Boolean), P = pgrPessoas();
+  const pessoaSel = (k, label, hint) => n10Inp(k, label, { req: true, wide: true, sel: [['', 'Selecione']].concat(P.map((x) => [x[0], x[1]])), hint });
+  let h = '<div class="pane lg">' + n10Back('Emitir PGR · revisão ' + f.revisao, esc(estabName(e)) + ' · CNPJ ' + esc(e.cnpj || '')) + n10ErrBox();
+  h += '<section class="panel"><div class="panel-h"><h3>Conferência do conteúdo mínimo (NR-01, 1.5.7.3.2)</h3></div><div class="tblbox"><table class="tbl sx-tbl"><tbody>' +
+    cf.map((x) => '<tr><td class="num" style="white-space:nowrap">' + esc(x.item) + '</td><td>' + esc(x.t) + '</td><td>' + n33Chip({ c: x.c, t: x.d }) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="small" style="margin:8px 0 0">Itens em vermelho podem ser emitidos assim mesmo, mas o PGR ficará incompleto. Complete em Inventário de Riscos HRN e Planos de Ação para um documento conforme.</p></section>';
+  h += '<fieldset><legend>Emissão</legend><div class="fgrid">' + n10Inp('dataEmissao', 'Data de emissão', { type: 'date', req: true }) + n10Inp('vigencia', 'Próxima revisão', { type: 'date', req: true, hint: 'A avaliação de riscos deve ser revista a cada 2 anos, ou 3 anos para organizações com certificação em sistema de gestão de SST (1.5.4.4.6 e 1.5.4.4.6.1), ou antes, nas situações previstas.' }) +
+    n10Inp('motivo', 'Motivo da emissão', { req: true, wide: true, sel: PGR_MOTIVOS }) + '</div></fieldset>';
+  h += '<fieldset><legend>Responsáveis (1.5.7.2: datado e assinado)</legend><div class="fgrid">' + pessoaSel('elab', 'Responsável pela elaboração', 'Profissional que elaborou o inventário e o plano de ação.') + n10Inp('elabRegistro', 'Registro profissional do elaborador', { ph: 'Ex.: CREA-SP 000000 / Reg. MTE 0000' }) +
+    pessoaSel('resp', 'Responsável pela organização', 'Representante legal ou preposto que assina pela organização (o PGR é elaborado sob a responsabilidade da organização).') + n10Inp('respCargo', 'Cargo do responsável pela organização') + '</div></fieldset>';
+  h += '<fieldset><legend>Caracterização dos processos e ambientes de trabalho (1.5.7.3.2 a)</legend>' + n10Inp('carGeral', 'Descrição geral do estabelecimento e dos processos', { ta: true, hint: 'Ex.: atividade econômica, principais processos produtivos, turnos, jornada, área construída, edificações. O sistema completa com CNAE, grau de risco, setores e expostos.' }) +
+    sets.map((s) => '<div class="field"><label for="xf-set-' + esc(keyOf(s).replace(/[^a-z0-9]/g, '')) + '">Setor ' + esc(s) + ': ambiente e processo</label><textarea id="xf-set-' + esc(keyOf(s).replace(/[^a-z0-9]/g, '')) + '" class="inp" data-xf="setDesc.' + esc(keyOf(s).replace(/[^a-z0-9]/g, '_')) + '" placeholder="Ex.: galpão de alvenaria, ventilação natural, iluminação artificial, máquinas instaladas…">' + esc(((f.setDesc || {})[keyOf(s).replace(/[^a-z0-9]/g, '_')]) || '') + '</textarea></div>').join('') + '</fieldset>';
+  h += '<fieldset><legend>Complementos</legend>' + n10Inp('exposicao', 'Análise preliminar ou monitoramento das exposições (1.5.7.3.2 d)', { ta: true, hint: 'As medições registradas em NR-15 › Laudos e Medições entram automaticamente. Use este campo para avaliações qualitativas, AEP / AET (NR-17) e programações de monitoramento.' }) +
+    n10Inp('emergencia', 'Preparação para emergências (1.5.6)', { ta: true, hint: 'A brigada (NR-23), o AVCB/CLCB e os recursos de emergência cadastrados entram automaticamente. Descreva aqui o plano de resposta, rotas de fuga e contatos.' }) +
+    n10Inp('obs', 'Observações finais', { ta: true }) + '</fieldset>';
+  return h + n10Formbar('Emitir PGR e baixar PDF') + '</div>';
+}
+function n01PgrAbrir(eid) {
+  const e = empById(eid); if (!e) return; const ult = pgrDe(eid)[0], hoje = todayIso();
+  set({ x10Form: { _kind: 'n01:pgr', empresaId: eid, revisao: ult ? (Number(ult.revisao) || 0) + 1 : 0, dataEmissao: hoje, vigencia: addMesesIso(hoje, 24), motivo: ult ? 'bienal' : 'inicial',
+    elab: ult ? ult.elab || '' : '', elabRegistro: ult ? ult.elabRegistro || '' : '', resp: ult ? ult.resp || '' : '', respCargo: ult ? ult.respCargo || '' : '',
+    carGeral: ult ? ult.carGeral || '' : '', setDesc: ult ? Object.assign({}, ult.setDesc || {}) : {}, exposicao: ult ? ult.exposicao || '' : '', emergencia: ult ? ult.emergencia || '' : '', obs: '' }, x10Err: {}, x01PgrHist: '' });
+  window.scrollTo(0, 0);
+}
+/* fotografia do inventário e do plano na data da emissão (histórico de 20 anos: 1.5.7.3.3.1) */
+function pgrFoto(e) {
+  const rows = S.afp.filter((r) => r.empresaId === e.id);
+  const lista = (ids, by, fn) => ids.map((id) => { const x = by(id); return x ? fn(x) : ''; }).filter(Boolean).join(', ');
+  const inv = rows.map((p) => { const v = pureOf(p), res = v == null ? null : residualOf(p, v), lp = v == null ? null : LEVELS[levelOf(v)], lr = res == null ? null : LEVELS[levelOf(res)];
+    const ctl = MEASURES.filter((m) => (p.medidas || []).indexOf(m.id) >= 0).map((m) => { const q = m.id === 'epi' ? lista(p.epis || [], epiById, (x) => x.nome + ' (CA ' + x.ca + ')') : (m.id === 'adm' ? lista(p.treins || [], trById, (x) => x.nome) : (p[AF_CTL_TXT[m.id]] || '')); return (AF_CTL_CURTO[m.id] || m.label) + ' (-' + m.pct + '%)' + (q ? ': ' + q : ''); });
+    return { setor: p.setor || '', atividade: p.atividade || '', funcao: p.funcao || '', perigo: p.perigo || '', natureza: p.natureza || '', risco: p.risco || '', consequencia: p.consequencia || '', dph: p.dph, po: p.po, fe: p.fe, np: p.np,
+      puro: v, puroCls: lp ? lp.label : '', res, resCls: lr ? lr.label : '', resCba: lr ? CBA[lr.cba].label : '', ctl }; });
+  const pl = n01Pendencias().filter((x) => x.r.empresaId === e.id && (x.cba >= 1 || x.pl)).map((x) => { const r = x.pl ? pessoaById(x.pl.respId) : null;
+    return { perigo: x.r.perigo || '', atividade: x.r.atividade || '', setor: x.r.setor || '', cls: x.L.label + ' · ' + CBA[x.cba].label, acao: x.pl ? (x.pl.acao || x.pl.medida || '') : '', resp: r ? r.nome : '', prazo: x.prazo || '', situacao: x.st.t }; });
+  const exp = {}; e.setores.map((s) => s.nome).filter(Boolean).forEach((n) => { exp[n] = expostosDe(e.id, n); });
+  const med = (S.nr15med || []).filter((m) => m.empresaId === e.id).map((m) => { const a = n15Ag(m.agenteId); return { data: m.data || '', setor: m.setor || '', funcao: m.funcao || '', agente: a ? a.nome : (m.perigo || ''), res: m.tipo === 'quant' ? [m.resultado, m.unidade].filter(Boolean).join(' ') + (m.lt ? ' (LT ' + m.lt + ')' : '') : (m.qualit || 'Avaliação qualitativa'), metodo: m.metodo || '' }; });
+  let emg = null;
+  try { const b = n23BrigSt(e), av = n23AvcbSt(n23AvcbDe(e.id)); emg = { brig: b.c.exig ? b.M.length + ' brigadista(s) de ' + b.c.exig + ' exigido(s) pela IT 17/2025 (' + b.st.t + ')' : b.st.t, avcb: av.t, rec: n10L('nr23rec').filter((r) => r.empresaId === e.id && r.existe === 'sim').map((r) => (r.tipo === 'Outro' ? r.outro : r.tipo) + (r.quantidade ? ' (' + r.quantidade + ')' : '')) }; } catch (err) { emg = null; }
+  return { inv, pl, exp, med, emg };
+}
+function saveN01Pgr() {
+  const f = S.x10Form, er = {};
+  if (!f.dataEmissao) er.dataEmissao = 'Informe a data.'; else if (f.dataEmissao > todayIso()) er.dataEmissao = 'Data futura.';
+  if (!f.vigencia) er.vigencia = 'Informe a próxima revisão.'; else if (f.dataEmissao && f.vigencia <= f.dataEmissao) er.vigencia = 'Deve ser depois da emissão.'; else if (f.dataEmissao && f.vigencia > addMesesIso(f.dataEmissao, 36)) er.vigencia = 'No máximo 3 anos após a emissão (1.5.4.4.6.1).';
+  if (!pgrPessoa(f.elab)) er.elab = 'Selecione o responsável pela elaboração.';
+  if (!pgrPessoa(f.resp)) er.resp = 'Selecione o responsável pela organização.';
+  if (Object.keys(er).length) { set({ x10Err: er }); window.scrollTo(0, 0); return; }
+  const e = empById(f.empresaId), pe = pgrPessoa(f.elab), pr = pgrPessoa(f.resp);
+  const rec = Object.assign({}, f, { elabNome: pe[2], elabFuncao: pe[3], elabRegistro: f.elabRegistro || pe[4] || '', respNome: pr[2], respCargo: f.respCargo || pr[3] || '', foto: pgrFoto(e), empSnap: { razao: e.razao, fantasia: e.fantasia, cnpj: e.cnpj, cnae: e.cnae, ramo: e.ramo, grau: e.grau, empregados: e.empregados, end: [e.logradouro, e.numero, e.complemento, e.bairro].filter(Boolean).join(', '), cidade: e.cidade, uf: e.uf, cep: e.cep, tipo: isFilial(e) ? 'Filial' : 'Matriz' } });
+  const r = n10Rec('nr01pgr', rec);
+  set({ x10Form: null, x10Err: {} }); window.scrollTo(0, 0);
+  n01PgrPdf(r.id);
+}
+async function n01PgrPdf(id) {
+  const g = (S.nr01pgr || []).find((x) => x.id === id); if (!g) return;
+  const E = g.empSnap || {}, F = g.foto || { inv: [], pl: [], exp: {}, med: [] }, nomeE = E.razao || '', revs = pgrDe(g.empresaId).filter((r) => (Number(r.revisao) || 0) <= (Number(g.revisao) || 0)).sort((a, b) => a.revisao - b.revisao);
+  const num = (v) => (v == null || v === '' ? '-' : String(Math.round(Number(v) * 100) / 100).replace('.', ','));
+  const B = [];
+  B.push({ sp: 6 }, { h: 'PROGRAMA DE GERENCIAMENTO DE RISCOS' }, { sub: 'PGR · NR-01, item 1.5.7 · Gerenciamento de Riscos Ocupacionais (GRO)' }, { sp: 2 },
+    { tab: { cols: [32, 68], labels: 1, rows: [['Organização', nomeE], ['Estabelecimento', (E.fantasia || nomeE) + ' (' + (E.tipo || '') + ')'], ['CNPJ', E.cnpj || ''], ['Endereço', [E.end, E.cidade ? E.cidade + (E.uf ? '/' + E.uf : '') : '', E.cep ? 'CEP ' + E.cep : ''].filter(Boolean).join(' · ')], ['CNAE / atividade', [E.cnae, E.ramo].filter(Boolean).join(' · ')], ['Grau de risco (NR-04)', E.grau ? String(E.grau) : ''], ['Número de empregados', String(E.empregados || '')], ['Revisão', String(g.revisao) + ' · ' + ((PGR_MOTIVOS.find((m) => m[0] === g.motivo) || ['', ''])[1])], ['Data de emissão', fmtD(g.dataEmissao)], ['Próxima revisão', fmtD(g.vigencia)]] } },
+    { sp: 2 }, { sig: [[g.elabNome || '', 'Responsável pela elaboração' + (g.elabRegistro ? ' · ' + g.elabRegistro : '')], [g.respNome || '', 'Pela organização' + (g.respCargo ? ' · ' + g.respCargo : '')]] }, { br: 1 });
+  B.push({ sec: '1. Objetivo e abrangência' },
+    { p: 'Este Programa de Gerenciamento de Riscos (PGR) materializa o processo de Gerenciamento de Riscos Ocupacionais (GRO) do estabelecimento, conforme o item 1.5 da NR-01. Contempla os riscos ocupacionais decorrentes dos agentes físicos, químicos e biológicos, dos riscos de acidentes, dos fatores ergonômicos e dos fatores de risco psicossociais relacionados ao trabalho, e abrange todos os trabalhadores do estabelecimento, inclusive as situações em que atuam prestadores de serviço.' },
+    { p: 'O PGR é composto, no mínimo, pelo **Inventário de Riscos Ocupacionais** e pelo **Plano de Ação** (1.5.7.1), elaborados sob a responsabilidade da organização, datados e assinados (1.5.7.2). O PGR deve contemplar ou estar integrado com os demais planos, programas e documentos de SST (1.5.3.1.3), em especial o PCMSO (NR-07), que deve ser elaborado considerando os riscos aqui identificados.' },
+    { p: 'O GRO e o PGR destinam-se à prevenção e ao gerenciamento dos riscos ocupacionais e não se prestam à caracterização de atividades ou operações insalubres ou perigosas, que seguem a NR-15, a NR-16 e o respectivo laudo técnico.' });
+  B.push({ sec: '2. Responsabilidades' },
+    { p: 'Cabe à organização implementar o GRO por estabelecimento (1.5.3.1), evitar os riscos que podem ser eliminados, identificar os perigos, avaliar os riscos, classificá-los para determinar a necessidade de medidas de prevenção, implementá-las conforme a ordem de prioridade do item 1.4.1 g e acompanhar o controle dos riscos (1.5.3.2). A organização deve consultar os trabalhadores quanto à percepção de riscos ocupacionais e comunicar a eles os riscos consolidados no inventário e as medidas de prevenção do plano de ação (1.5.3.3).' },
+    { tab: { cols: [34, 33, 33], head: ['Função no PGR', 'Nome', 'Cargo / registro'], rows: [['Responsável pela elaboração', g.elabNome || '', [g.elabFuncao, g.elabRegistro].filter(Boolean).join(' · ')], ['Responsável pela organização', g.respNome || '', g.respCargo || '']] } });
+  B.push({ sec: '3. Metodologia e critérios de avaliação (1.5.4.4.2.2 e 1.5.7.3.2 g)' },
+    { p: 'A avaliação utiliza o método **HRN (Hazard Rating Number)**: o nível de risco puro é o produto **GPD x PO x FE x NP**, em que GPD é o grau de possível dano (severidade), PO a probabilidade de ocorrência, FE a frequência de exposição e NP o número de pessoas expostas. O risco residual é o risco puro reduzido pelo percentual de atenuação da medida de controle existente de maior eficácia, observada a hierarquia do item 1.4.1 g da NR-01.' },
+    { p: '**Grau de possível dano (GPD)**' }, { tab: { cols: [12, 30, 58], head: ['Valor', 'Descrição', 'Critério'], rows: DPH.map((x) => [String(x[0]).replace('.', ','), x[1], x[2] || '']) } },
+    { p: '**Probabilidade de ocorrência (PO)**' }, { tab: { cols: [12, 30, 58], head: ['Valor', 'Descrição', 'Critério'], rows: PO.map((x) => [String(x[0]).replace('.', ','), x[1], x[2] || '']) } },
+    { p: '**Frequência de exposição (FE) e número de pessoas expostas (NP)**' }, { tab: { cols: [12, 38, 12, 38], head: ['FE', 'Descrição', 'NP', 'Descrição'], rows: Array.from({ length: Math.max(FE.length, NP.length) }, (_, i) => [FE[i] ? String(FE[i][0]).replace('.', ',') : '', FE[i] ? FE[i][1] + (FE[i][2] ? ' · ' + FE[i][2] : '') : '', NP[i] ? NP[i][0] : '', NP[i] ? NP[i][1] : '']) } },
+    { p: '**Classificação do nível de risco e apetite de risco (tomada de decisão)**' }, { tab: { cols: [20, 22, 18, 40], head: ['Nível', 'Faixa HRN', 'Apetite', 'Ação necessária'], rows: LEVELS.map((l) => [l.label, l.range, CBA[l.cba].label, CBA[l.cba].acao || '']) } },
+    { tab: { cols: [20, 80], head: ['Apetite', 'Estratégia de controle'], rows: CBA.map((c) => [c.label, c.estrategia || '']) } },
+    { p: '**Atenuação pelas medidas de controle existentes**' }, { tab: { cols: [70, 30], head: ['Medida de controle', 'Atenuação do risco'], rows: MEASURES.map((m) => [m.label, m.pct + '%']) } });
+  const setoresT = Object.keys(F.exp || {}).concat(Array.from(new Set(F.inv.map((r) => r.setor))).filter((s) => !(s in (F.exp || {}))));
+  B.push({ sec: '4. Caracterização dos processos e ambientes de trabalho (1.5.7.3.2 a)' });
+  if (g.carGeral) B.push({ p: g.carGeral });
+  B.push({ tab: { cols: [24, 12, 64], head: ['Setor', 'Expostos', 'Ambiente e processo'], rows: setoresT.length ? setoresT.map((s) => [s, String((F.exp || {})[s] != null ? F.exp[s] : '-'), ((g.setDesc || {})[keyOf(s).replace(/[^a-z0-9]/g, '_')]) || 'Atividades: ' + (Array.from(new Set(F.inv.filter((r) => keyOf(r.setor) === keyOf(s)).map((r) => r.atividade))).join('; ') || 'não mapeadas')]) : [['', '', 'Nenhum setor cadastrado.']] } });
+  B.push({ sec: '5. Caracterização das atividades (1.5.7.3.2 b)' });
+  const ats = []; F.inv.forEach((r) => { const k = keyOf(r.setor) + '|' + keyOf(r.atividade); let a = ats.find((x) => x.k === k); if (!a) { a = { k, setor: r.setor, atividade: r.atividade, fn: new Set(), n: 0 }; ats.push(a); } if (r.funcao) a.fn.add(r.funcao); a.n++; });
+  B.push({ tab: { cols: [22, 34, 30, 14], head: ['Setor', 'Atividade', 'Função dos executantes (grupo exposto)', 'Perigos'], rows: ats.length ? ats.map((a) => [a.setor, a.atividade, Array.from(a.fn).join(', ') || '-', String(a.n)]) : [['', 'Nenhuma atividade mapeada no inventário.', '', '']] } });
+  B.push({ br: 1 }, { sec: '6. Inventário de riscos ocupacionais (1.5.7.3.2 c, e, f)' },
+    { p: 'Para cada atividade: perigo e fonte ou circunstância, natureza, risco gerado, possíveis lesões ou agravos à saúde, grupo de trabalhadores sujeitos ao risco, medidas de prevenção implementadas e avaliação do risco (puro e residual) com a classificação para o plano de ação.', i: 1, sz: 17 });
+  setoresT.forEach((s) => {
+    const rs = F.inv.filter((r) => keyOf(r.setor) === keyOf(s)); if (!rs.length) return;
+    B.push({ p: '**Setor: ' + s + '** · ' + ((F.exp || {})[s] != null ? F.exp[s] + ' expostos' : '') });
+    B.push({ tab: { cols: [15, 15, 17, 11, 13, 17, 12], head: ['Atividade / função', 'Perigo / natureza', 'Risco / possíveis lesões', 'GPD PO FE NP', 'HRN puro', 'Medidas existentes', 'HRN residual'], rows: rs.map((r) => [r.atividade + (r.funcao ? ' · ' + r.funcao : ''), r.perigo + (r.natureza ? ' (' + r.natureza + ')' : ''), [r.risco, r.consequencia].filter(Boolean).join(' / '), [num(r.dph), num(r.po), num(r.fe), num(r.np)].join(' · '), r.puro == null ? 'Incompleto' : num(r.puro) + ' ' + r.puroCls, r.ctl.length ? r.ctl.join('; ') : 'Nenhuma', r.res == null ? '-' : num(r.res) + ' ' + r.resCls + ' (' + r.resCba + ')']) } });
+  });
+  if (!F.inv.length) B.push({ p: 'Nenhum perigo registrado no Inventário de Riscos HRN deste estabelecimento na data da emissão.' });
+  B.push({ sec: '7. Exposições a agentes físicos, químicos e biológicos e ergonomia (1.5.7.3.2 d)' });
+  if (F.med && F.med.length) B.push({ tab: { cols: [12, 18, 24, 26, 20], head: ['Data', 'Setor / função', 'Agente', 'Resultado', 'Método'], rows: F.med.map((m) => [fmtD(m.data), [m.setor, m.funcao].filter(Boolean).join(' · '), m.agente, m.res, m.metodo]) } });
+  else B.push({ p: 'Não há medições registradas para o estabelecimento na data da emissão (NR-15 › Laudos e Medições).' });
+  if (g.exposicao) B.push({ p: g.exposicao });
+  B.push({ p: 'As condições de trabalho devem ser avaliadas nos termos da NR-17 (1.5.3.2.1), por meio de avaliação ergonômica preliminar e, quando necessário, análise ergonômica do trabalho.', i: 1, sz: 17 });
+  B.push({ br: 1 }, { sec: '8. Plano de ação (1.5.5.2)' },
+    { p: 'Medidas de prevenção a serem introduzidas, aprimoradas ou mantidas para os riscos classificados acima do apetite de risco, com cronograma, responsáveis e situação (1.5.5.2.1 e 1.5.5.2.2). **Acompanhamento:** situação de cada ação no sistema (NR-01 › Planos de Ação) e evidência anexada na conclusão. **Aferição de resultados:** reavaliação do risco residual no inventário após a implementação da medida (1.5.4.4.6 a).' });
+  B.push({ tab: { cols: [22, 14, 26, 14, 10, 14], head: ['Perigo / atividade', 'Classificação', 'Medida de prevenção', 'Responsável', 'Prazo', 'Situação'], rows: F.pl.length ? F.pl.map((x) => [x.perigo + ' · ' + x.atividade + (x.setor ? ' (' + x.setor + ')' : ''), x.cls, x.acao || 'A definir', x.resp || '-', x.prazo ? fmtD(x.prazo) : '-', x.situacao]) : [['Nenhum risco acima do apetite na data da emissão.', '', 'Manter os controles e monitoramentos atuais.', '', '', '']] } });
+  B.push({ sec: '9. Preparação para emergências (1.5.6)' },
+    { p: 'A organização deve estabelecer, implementar e manter procedimentos de resposta aos cenários de emergência, de acordo com os riscos, as características e as circunstâncias das atividades (1.5.6.1).' });
+  if (F.emg) B.push({ tab: { cols: [30, 70], labels: 1, rows: [['Brigada de incêndio (NR-23)', F.emg.brig], ['AVCB / CLCB', F.emg.avcb], ['Recursos de emergência', (F.emg.rec || []).join('; ') || 'Nenhum cadastrado']] } });
+  if (g.emergencia) B.push({ p: g.emergencia });
+  B.push({ sec: '10. Revisão, histórico e disponibilidade' },
+    { p: 'A avaliação de riscos deve constituir um processo contínuo e ser revista a cada dois anos (ou três anos, para organizações certificadas em sistema de gestão de SST), ou quando ocorrer implementação de medidas de prevenção, mudanças em tecnologias, ambientes, processos ou organização do trabalho, inadequação das medidas, acidentes ou doenças relacionadas ao trabalho ou mudança nos requisitos legais (1.5.4.4.6). O inventário deve ser mantido atualizado e o histórico das atualizações guardado por, no mínimo, 20 anos (1.5.7.3.3 e 1.5.7.3.3.1). Os documentos do PGR devem estar sempre disponíveis aos trabalhadores interessados ou seus representantes e à Inspeção do Trabalho (1.5.7.2.1).' },
+    { tab: { cols: [10, 18, 44, 28], head: ['Rev.', 'Emissão', 'Motivo', 'Elaborado por'], rows: revs.map((r) => [String(r.revisao), fmtD(r.dataEmissao), (PGR_MOTIVOS.find((m) => m[0] === r.motivo) || ['', ''])[1], r.elabNome || '']) } });
+  if (g.obs) B.push({ sec: '11. Observações' }, { p: g.obs });
+  B.push({ sp: 2 }, { p: (E.cidade || '________________') + ', ' + fmtD(g.dataEmissao) + '.', c: 1 }, { sp: 3 }, { sig: [[g.elabNome || '', 'Responsável pela elaboração' + (g.elabRegistro ? ' · ' + g.elabRegistro : '')], [g.respNome || '', 'Pela organização' + (g.respCargo ? ' · ' + g.respCargo : '')]] });
+  let bytes; try { bytes = blocksPdfBytes(B, 'PGR · ' + nomeE + ' · CNPJ ' + (E.cnpj || '') + ' · Rev. ' + g.revisao + ' · ' + fmtD(g.dataEmissao)); } catch (err) { showFlash('Não foi possível gerar o PDF do PGR.', 'warn'); render(); return; }
+  await baixarPdf(('PGR - ' + (E.fantasia || nomeE) + ' - rev ' + g.revisao + ' - ' + g.dataEmissao).replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 150) + '.pdf', bytes);
+}
+
 /* ---------- NR-23: Proteção Contra Incêndios — brigada (IT 17/2025 CBPMESP), recursos, AVCB/CLCB ----------
    NR-23 (23.1 e 23.1.1): o empregador adota medidas de prevenção de incêndios conforme a legislação estadual e as normas técnicas aplicáveis.
    Dimensionamento da brigada: Instrução Técnica 17/2025 do Corpo de Bombeiros da PMESP (Portaria CCB-003/800/25, em vigor desde 20/03/2025), Anexo A, Tabela A.1.
@@ -10262,6 +10521,7 @@ function afCtlInline(p, er) {
   return h;
 }
 
+const IV_CTL = { epi: 'EPI', adm: 'Adm./Treino', engp: 'Eng. passiva', enga: 'Eng. ativa', subs: 'Substituição', elim: 'Eliminação' };
 /* ---------- NR-01: Atividade × Frequência × Perigos ---------- */
 const blankAfp = () => ({ empresaId: '', setor: '', atividade: '', funcao: '', rows: [blankAfRow()] });
 const AF_CTL_VAZIO = () => ({ medidas: [], epis: [], treins: [], engpTxt: '', engaTxt: '', subsTxt: '', elimTxt: '' });
@@ -10357,65 +10617,142 @@ function viewAfp() {
   if (!S.afOpen) h += '<div><button class="btn btn-azul" data-act="afNew">' + I.plus + 'Cadastrar nova Atividade x Risco x Medida de controle</button></div>';
   else {
   h = '<div class="pane lg">';
-  h += '<section class="panel"><div class="panel-h"><h3>' + (S.afEditKey ? 'Editar atividade' : 'Nova atividade') + '</h3>' + (Object.keys(er).length ? '<span class="ferr">Preencha os campos destacados.</span>' : '') + '</div>' +
-    '<div class="af-top"><span class="af-h">Empresa</span><span class="af-h">Setor</span><span class="af-h">Expostos</span><span class="af-h">Atividade</span><span class="af-h">Função dos Executantes da Atividade</span>' +
-    selF('empresaId', 'Empresa', S.empresas.map((e) => [e.id, estabName(e)]), 'Empresa') + selF('setor', 'Setor', sets, emp ? (sets.length ? 'Setor' : 'Sem setores') : 'Setor') +
-    '<span class="af-exp" title="Empregados ativos lotados no setor (cadastro de empregados)">' + (exp == null ? '—' : exp) + '</span>' +
-    '<input id="af-atividade" class="inp' + (er.atividade ? ' err' : '') + '" placeholder="Ex.: Inspeção visual" aria-label="Atividade" value="' + esc(f.atividade) + '" data-aft="atividade" autocomplete="off">' +
-    (() => { const fns = emp ? funcoesDe(emp.id) : []; if (f.funcao && fns.indexOf(f.funcao) < 0) fns.push(f.funcao); return selF('funcao', 'Função dos Executantes da Atividade', fns, emp ? (fns.length ? 'Selecione a função' : 'Nenhuma função cadastrada na empresa') : 'Escolha a empresa'); })() + '</div>' +
-    '<div class="af-scroll"><div class="af-per"><span class="af-h">Perigo</span><span class="af-h">Natureza</span><span class="af-h">Risco</span><span class="af-h">Consequência</span><span class="af-h" title="Grau de Possível Dano">GPD</span><span class="af-h" title="Probabilidade de Ocorrência">PO</span><span class="af-h" title="Frequência de Exposição">FE</span><span class="af-h" title="Número de Pessoas expostas">NP</span><span class="af-h">Nível puro</span>' + afCtlHead() + '<span class="af-h"></span>' +
-    f.rows.map((p) => {
-      const v = pureOf(p);
-      const lv = v == null ? null : LEVELS[levelOf(v)];
-      return '<input id="afp-' + p.key + '-perigo" class="inp' + (er[p.key + 'perigo'] ? ' err' : '') + '" placeholder="Ex.: Ruído" aria-label="Perigo" value="' + esc(p.perigo) + '" data-afpt="' + p.key + '|perigo" list="af-perigos" autocomplete="off">' +
-        selP(p, 'natureza', 'Natureza', NATUREZAS, 'Natureza') + selP(p, 'risco', 'Risco', RISCOS_LISTA, 'Risco') + selP(p, 'consequencia', 'Consequência', CONSEQ_LISTA, 'Consequência') +
-        selP(p, 'dph', 'GPD', hv(DPH), 'GPD') + selP(p, 'po', 'PO', hv(PO), 'PO') + selP(p, 'fe', 'FE', hv(FE), 'FE') + selP(p, 'np', 'NP', hv(NP), 'NP') +
-        '<span class="af-niv">' + (lv ? '<b class="num">' + fmt(v) + '</b><span class="lvl ' + CBA[lv.cba].cls + '">' + esc(lv.label) + '</span>' : '<span class="small">—</span>') + '</span>' +
-        afCtlInline(p, er) + (f.rows.length > 1 ? '<button class="act del" aria-label="Remover perigo" data-act="afDelRow" data-k="' + p.key + '">' + I.trash + '</button>' : '<span></span>');
-    }).map((x, i) => (i ? '<div class="af-sep" aria-hidden="true"></div>' : '') + x).join('') + '</div></div><datalist id="af-perigos">' + perList.map((x) => '<option value="' + esc(x) + '"></option>').join('') + '</datalist>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center"><button class="btn btn-ghost btn-sm" data-act="afAddRow">' + I.plus + 'Adicionar perigo nesta atividade</button>' +
-    '<span style="display:flex;gap:8px"><button class="btn btn-ghost" data-act="afCancel">Cancelar</button><button class="btn btn-primary" data-act="afSave">' + (S.afEditKey ? 'Salvar atividade' : 'Salvar atividade e perigos') + '</button></span></div>' +
-    '<p class="small" style="margin:0">Nível do risco puro = GPD × PO × FE × NP, classificado pelos Parâmetros HRN. Risco residual = risco puro menos o % de atenuação do controle de maior atenuação marcado (Parâmetros HRN › Medidas de controle). Expostos é automático e já sugere o NP.</p></section>';
+  const rows = f.rows;
+  if (!rows.some((p) => p.key === S.afRowSel)) S.afRowSel = rows.length ? rows[0].key : '';
+  const ps = rows.find((p) => p.key === S.afRowSel);
+  const erKeys = Object.keys(er);
+  const temErro = (p) => erKeys.some((x) => x.indexOf(p.key) === 0);
+  const fns0 = emp ? funcoesDe(emp.id) : []; if (f.funcao && fns0.indexOf(f.funcao) < 0) fns0.push(f.funcao);
+  const fld = (lab, forId, inner, cls) => '<div class="ivf-f' + (cls ? ' ' + cls : '') + '"><label for="' + forId + '">' + lab + '</label>' + inner + '</div>';
+  const bdg = (val, l) => (l ? '<b class="num">' + fmt(val) + '</b><span class="lvl ' + CBA[l.cba].cls + '">' + esc(l.label) + '</span>' : '<span class="small">a calcular</span>');
+  h += '<section class="ivf">';
+  // barra superior fixa
+  h += '<header class="ivf-bar"><div class="ivf-bt"><span class="iv-crumb">Inventário de Riscos HRN</span><h3>' + (S.afEditKey ? 'Editar atividade' : 'Nova atividade') + '</h3></div>' +
+    (erKeys.length ? '<span class="ferr">Preencha os campos destacados' + (rows.filter(temErro).length ? ' (' + plural(rows.filter(temErro).length, 'perigo', 'perigos') + ' com pendência)' : '') + '.</span>' : '') +
+    '<div class="ivf-ba"><button class="btn btn-ghost" data-act="afCancel">Cancelar</button><button class="btn btn-primary" data-act="afSave">' + (S.afEditKey ? 'Salvar atividade' : 'Salvar atividade e perigos') + '</button></div></header>';
+  // 1. atividade
+  h += '<div class="ivf-sec"><div class="ivf-sh"><span class="ivf-n">1</span><div><b>Atividade</b><span class="small">Onde e por quem a atividade é executada</span></div></div><div class="ivf-grid">' +
+    fld('Empresa', 'af-empresaId', selF('empresaId', 'Empresa', S.empresas.map((e) => [e.id, estabName(e)]), 'Empresa')) +
+    fld('Setor', 'af-setor', selF('setor', 'Setor', sets, emp ? (sets.length ? 'Setor' : 'Sem setores') : 'Setor')) +
+    '<div class="ivf-f"><span class="ivf-lb">Expostos no setor</span><span class="ivf-exp af-exp" title="Empregados ativos lotados no setor (cadastro de empregados)"><b class="num">' + (exp == null ? '—' : exp) + '</b><span class="small">' + (exp == null ? 'escolha o setor' : 'automático · sugere o NP') + '</span></span></div>' +
+    fld('Atividade', 'af-atividade', '<input id="af-atividade" class="inp' + (er.atividade ? ' err' : '') + '" placeholder="Ex.: Inspeção visual" aria-label="Atividade" value="' + esc(f.atividade) + '" data-aft="atividade" autocomplete="off">', 'ivf-w2') +
+    fld('Função dos executantes', 'af-funcao', selF('funcao', 'Função dos Executantes da Atividade', fns0, emp ? (fns0.length ? 'Selecione a função' : 'Nenhuma função cadastrada na empresa') : 'Escolha a empresa'), 'ivf-w1') +
+    '</div></div>';
+  // 2. perigos: lista à esquerda, editor à direita
+  h += '<div class="ivf-sec"><div class="ivf-sh"><span class="ivf-n">2</span><div><b>Perigos, riscos e medidas de controle</b><span class="small">' + plural(rows.length, 'perigo', 'perigos') + ' nesta atividade · escolha um perigo na lista para editar</span></div></div><div class="ivf-pw">';
+  h += '<div class="ivf-pl" role="list">' + rows.map((p, i) => {
+    const v = pureOf(p), lv = v == null ? null : LEVELS[levelOf(v)], res = v == null ? null : residualOf(p, v), lr = res == null ? null : LEVELS[levelOf(res)];
+    return '<button role="listitem" class="ivf-pi' + (p.key === S.afRowSel ? ' on' : '') + (temErro(p) ? ' bad' : '') + '" data-act="afRowSel" data-k="' + p.key + '"><span class="ivf-pin">' + (i + 1) + '</span><span class="ivf-pit"><b data-ivpl="' + p.key + '">' + esc(p.perigo || 'Novo perigo') + '</b><span class="small">' + (lv ? 'Puro ' + fmt(v) + ' → Residual ' + fmt(res) : (temErro(p) ? 'campos pendentes' : 'a preencher')) + '</span></span>' + (lr ? '<i class="iv-dot" style="background:var(--iv-l' + lr.cba + ')" title="' + esc(lr.label) + '"></i>' : '<i class="iv-dot"></i>') + '</button>';
+  }).join('') + '<button class="ivf-add" data-act="afAddRow">' + I.plus + 'Adicionar perigo</button></div>';
+  if (ps) {
+    const p = ps, v = pureOf(p), lv = v == null ? null : LEVELS[levelOf(v)], res = v == null ? null : residualOf(p, v), lr = res == null ? null : LEVELS[levelOf(res)], bm = bestMeasure(p);
+    const idx = rows.indexOf(p);
+    h += '<div class="ivf-ed"><div class="ivf-eh"><div><span class="iv-crumb">Perigo ' + (idx + 1) + ' de ' + rows.length + '</span><b class="ivf-et">' + esc(p.perigo || 'Novo perigo') + '</b></div>' +
+      (rows.length > 1 ? '<button class="btn btn-ghost btn-sm iv-del" data-act="afDelRow" data-k="' + p.key + '">' + I.trash + 'Remover perigo</button>' : '') + '</div>';
+    h += '<div class="ivf-blk"><h4>Identificação</h4><div class="ivf-g4">' +
+      fld('Perigo', 'afp-' + p.key + '-perigo', '<input id="afp-' + p.key + '-perigo" class="inp' + (er[p.key + 'perigo'] ? ' err' : '') + '" placeholder="Ex.: Ruído" aria-label="Perigo" value="' + esc(p.perigo) + '" data-afpt="' + p.key + '|perigo" list="af-perigos" autocomplete="off">') +
+      fld('Natureza', 'afp-' + p.key + '-natureza', selP(p, 'natureza', 'Natureza', NATUREZAS, 'Natureza')) +
+      fld('Risco', 'afp-' + p.key + '-risco', selP(p, 'risco', 'Risco', RISCOS_LISTA, 'Risco')) +
+      fld('Consequência', 'afp-' + p.key + '-consequencia', selP(p, 'consequencia', 'Consequência', CONSEQ_LISTA, 'Consequência')) + '</div></div>';
+    h += '<div class="ivf-blk"><h4>Estimativa do risco puro <small>GPD × PO × FE × NP</small></h4><div class="ivf-est"><div class="ivf-g4">' +
+      fld('<abbr title="Grau de Possível Dano">GPD</abbr> · possível dano', 'afp-' + p.key + '-dph', selP(p, 'dph', 'GPD', hv(DPH), 'GPD')) +
+      fld('<abbr title="Probabilidade de Ocorrência">PO</abbr> · probabilidade', 'afp-' + p.key + '-po', selP(p, 'po', 'PO', hv(PO), 'PO')) +
+      fld('<abbr title="Frequência de Exposição">FE</abbr> · frequência', 'afp-' + p.key + '-fe', selP(p, 'fe', 'FE', hv(FE), 'FE')) +
+      fld('<abbr title="Número de Pessoas expostas">NP</abbr> · pessoas', 'afp-' + p.key + '-np', selP(p, 'np', 'NP', hv(NP), 'NP')) + '</div>' +
+      '<div class="ivf-calc"><span class="ivf-cl">Risco puro</span>' + bdg(v, lv) + '</div></div></div>';
+    h += '<div class="ivf-blk"><h4>Medidas de controle existentes <small>' + (bm ? 'vale a de maior atenuação: ' + esc(AF_CTL_CURTO[bm.id] || bm.label) + ' (−' + bm.pct + '%)' : 'nenhuma marcada: o residual é igual ao risco puro') + '</small></h4><div class="ivf-ctl">' +
+      MEASURES.map((m) => { const on = (p.medidas || []).indexOf(m.id) >= 0, bad = er[p.key + 'ctl_' + m.id];
+        return '<div class="ivf-cc' + (on ? ' on' : '') + (bad ? ' bad' : '') + '"><label class="ivf-ck" title="' + esc(m.label) + ' (' + m.pct + '%)"><input type="checkbox" data-afm="' + p.key + '|' + m.id + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(m.label) + '"><span class="ivf-ckt">' + esc(AF_CTL_CURTO[m.id] || m.label) + '</span><span class="ivf-pct">−' + m.pct + '%</span></label>' + (on ? '<div class="ivf-q"><span class="ivf-lb">' + afQuaisTit(m.id) + '</span>' + afMulti(p, m, bad) + '</div>' : '') + '</div>'; }).join('') +
+      '</div></div>';
+    h += '<div class="ivf-res"><div class="ivf-flow"><span class="ivf-cl">Risco puro</span>' + bdg(v, lv) + '<span class="ivf-arr" aria-hidden="true">→</span><span class="ivf-cl">Risco residual</span>' + bdg(res, lr) + '</div>' +
+      (rows.length > 1 ? '<div class="ivf-nav">' + (idx > 0 ? '<button class="btn btn-ghost btn-sm" data-act="afRowSel" data-k="' + rows[idx - 1].key + '">← Perigo anterior</button>' : '') + (idx < rows.length - 1 ? '<button class="btn btn-ghost btn-sm" data-act="afRowSel" data-k="' + rows[idx + 1].key + '">Próximo perigo →</button>' : '') + '</div>' : '') + '</div>';
+    h += '</div>';
+  }
+  h += '</div></div><datalist id="af-perigos">' + perList.map((x) => '<option value="' + esc(x) + '"></option>').join('') + '</datalist>';
+  h += '<footer class="ivf-foot"><p class="small" style="margin:0">Risco puro = GPD × PO × FE × NP, classificado pelos Parâmetros HRN. Risco residual = risco puro menos o % da medida de maior atenuação marcada (Parâmetros HRN › Medidas de controle).</p><div class="ivf-ba"><button class="btn btn-ghost" data-act="afCancel">Cancelar</button><button class="btn btn-primary" data-act="afSave">' + (S.afEditKey ? 'Salvar atividade' : 'Salvar atividade e perigos') + '</button></div></footer>';
+  h += '</section>';
   return h + '</div>';
   }
-  // tabelas: a filial do filtro (com setores pendentes) ou todas as empresas do filtro que já têm atividades
+  // ---- lista em duas colunas: navegador de atividades (esquerda) + detalhe da atividade escolhida (direita)
   const lista = S.afFilial ? cov.filter((c) => c.e.id === S.afFilial) : cov.filter((c) => S.afp.some((r) => r.empresaId === c.e.id && okRow(r)));
   const semMap = S.afFilial || porLinha ? [] : cov.filter((c) => c.sets.length && !lista.includes(c));
-  if (porLinha && !S.afp.some((r) => idsNo.has(r.empresaId) && okRow(r))) h += '<section class="panel"><p class="p" style="margin:0">Nenhum perigo encontrado com ' + [S.afRisco ? 'o risco ' + esc(S.afRisco) : '', S.afAtv ? 'a atividade ' + esc(S.afAtv) : ''].filter(Boolean).join(' e ') + ' no filtro atual.</p></section>';
-  else if (!lista.length) h += '<section class="panel"><p class="p" style="margin:0">' + (S.afFilial ? 'Esta empresa não tem setores cadastrados. Cadastre em Empresas › Cadastro.' : 'Nenhuma atividade mapeada' + (S.afMatriz || S.afSetor ? ' no filtro atual' : '') + '. Use o formulário acima para cadastrar a primeira.') + '</p></section>';
+  const nvv = (val) => (val === '' || val == null ? '—' : String(val).replace('.', ','));
+  const nav = [];
   lista.forEach((ce) => {
     const rows = S.afp.filter((r) => r.empresaId === ce.e.id && okRow(r));
     if (porLinha && !rows.length) return;
     const extra = Array.from(new Set(rows.map((r) => r.setor).filter((n) => !ce.sets.some((x) => keyOf(x) === keyOf(n)))));
     const grupos = ce.sets.concat(extra.filter(okSetor)).filter((n) => !porLinha || rows.some((r) => keyOf(r.setor) === keyOf(n)));
-    const nAt = new Set(rows.map((r) => keyOf(r.setor) + '|' + keyOf(r.atividade))).size;
-    h += '<section class="panel"><div class="panel-h"><h3>' + esc(estabName(ce.e)) + '</h3><span class="small">' + plural(nAt, 'atividade', 'atividades') + ' · ' + plural(rows.length, 'perigo', 'perigos') + ' · ' + ce.feitos.length + ' de ' + ce.sets.length + ' setores mapeados</span></div>';
-    if (!grupos.length) h += '<p class="p">Esta empresa não tem setores cadastrados. Cadastre em Empresas › Cadastro.</p>';
-    else {
-      h += '<div class="tblbox af-box"><table class="tbl af-tbl"><thead><tr><th rowspan="2">Atividade</th><th rowspan="2">Perigo</th><th rowspan="2">Natureza</th><th rowspan="2">Risco</th><th rowspan="2">Consequência</th><th rowspan="2" class="c" title="Grau de Possível Dano">GPD</th><th rowspan="2" class="c" title="Probabilidade de Ocorrência">PO</th><th rowspan="2" class="c" title="Frequência de Exposição">FE</th><th rowspan="2" class="c" title="Número de Pessoas expostas">NP</th><th rowspan="2" class="c">Nível puro</th><th rowspan="2">Classificação HRN</th>' + MEASURES.map((m) => '<th colspan="2" class="af-mh" title="' + esc(m.label) + ' (' + m.pct + '%)">' + esc(m.label) + ' <span class="af-pc">' + m.pct + '%</span></th>').join('') + '<th rowspan="2" class="c">Risco residual</th><th rowspan="2">Classificação HRN após atenuação</th></tr><tr class="af-h2">' + MEASURES.map((m) => '<th class="c">✓</th><th>' + afQuaisTit(m.id) + '</th>').join('') + '</tr></thead><tbody>' +
-        grupos.map((n) => {
-          const rs = rows.filter((r) => keyOf(r.setor) === keyOf(n));
-          const ex = expostosDe(ce.e.id, n);
-          const ats = [];
-          rs.forEach((r) => { const k = keyOf(r.atividade); let a = ats.find((x) => x.k === k); if (!a) { a = { k, nome: r.atividade, ps: [] }; ats.push(a); } a.ps.push(r); });
-          let g = '<tr class="af-g"><td colspan="' + (13 + MEASURES.length * 2) + '"><div class="af-gh"><b>' + esc(n) + '</b><span class="small">' + plural(ex, 'exposto', 'expostos') + '</span>' + (rs.length ? '<span class="st st-ok">' + plural(ats.length, 'atividade', 'atividades') + '</span>' : '<span class="st st-bad">Pendente</span>') + (extra.indexOf(n) >= 0 ? '<span class="st st-warn">Setor não está mais no cadastro da empresa</span>' : '') + '<button class="btn btn-ghost btn-sm" data-act="afFill" data-e="' + esc(ce.e.id) + '" data-s="' + esc(n) + '">' + I.plus + 'Atividade</button></div></td></tr>';
-          ats.forEach((a) => {
-            const key = ce.e.id + '|' + n + '|' + a.k;
-            a.ps.forEach((p, i) => {
-              const v = pureOf(p), lv = v == null ? null : LEVELS[levelOf(v)];
-              const nv = (val) => (val === '' || val == null ? '—' : String(val).replace('.', ','));
-              g += '<tr' + (i === a.ps.length - 1 ? ' class="af-last"' : '') + '>' + (i === 0 ? '<td rowspan="' + a.ps.length + '" class="af-at"><div class="af-atn">' + esc(a.nome) + '</div><div class="af-ata">' + (S.afConfirm === key ? confirmBox('afDoDel', key, 'Excluir a atividade?') : '<button class="act" aria-label="Editar atividade" title="Editar atividade e perigos" data-act="afEdit" data-id="' + esc(key) + '">' + I.edit + '</button><button class="act del" aria-label="Excluir atividade" title="Excluir atividade" data-act="afAskDel" data-id="' + esc(key) + '">' + I.trash + '</button>') + '</div></td>' : '') +
-                '<td>' + esc(p.perigo || '—') + '</td><td>' + esc(p.natureza || '—') + '</td><td>' + esc(p.risco || '—') + '</td><td>' + esc(p.consequencia || '—') + '</td>' +
-                '<td class="c num">' + nv(p.dph) + '</td><td class="c num">' + nv(p.po) + '</td><td class="c num">' + nv(p.fe) + '</td><td class="c num">' + nv(p.np) + '</td>' +
-                '<td class="c num" style="font-weight:700">' + (v == null ? '—' : fmt(v)) + '</td><td>' + (lv ? '<span class="lvl ' + CBA[lv.cba].cls + '">' + esc(lv.label) + '</span>' : '<span class="st st-warn">Incompleto</span>') + '</td>' + afCtlCells(p, v) +
-                '</tr>';
-            });
-          });
-          return g;
-        }).join('') + '</tbody></table></div>';
-    }
-    h += '</section>';
+    nav.push({ ce, rows, extra, grupos: grupos.map((n) => {
+      const ats = [];
+      rows.filter((r) => keyOf(r.setor) === keyOf(n)).forEach((r) => { const k = keyOf(r.atividade); let a = ats.find((x) => x.k === k); if (!a) { a = { k, nome: r.atividade, ps: [], key: ce.e.id + '|' + n + '|' + k }; ats.push(a); } a.ps.push(r); });
+      ats.forEach((a) => { a.pior = Math.max(-1, ...a.ps.map((p) => { const v = pureOf(p); return v == null ? -1 : levelOf(residualOf(p, v)); })); });
+      return { n, ats, ex: expostosDe(ce.e.id, n) };
+    }) });
   });
+  const todas = [].concat(...nav.map((x) => [].concat(...x.grupos.map((g) => g.ats.map((a) => ({ a, g, ce: x.ce }))))));
+  let sel = String(S.afSel || '').indexOf('first:') === 0 ? todas.find((t) => t.ce.e.id === S.afSel.slice(6)) : todas.find((t) => t.a.key === S.afSel);
+  if (!sel && String(S.afSel || '').indexOf('first:') === 0) { const oid = S.afSel.slice(6); S.afSel = ''; if (nav.some((x) => x.ce.e.id === oid)) { S.afNavOpen = oid; } }
+  if (!sel && todas.length && !S.afNavOpen) { sel = todas[0]; }
+  if (sel) S.afSel = sel.a.key;
+  if (porLinha && !todas.length) h += '<section class="panel"><p class="p" style="margin:0">Nenhum perigo encontrado com ' + [S.afRisco ? 'o risco ' + esc(S.afRisco) : '', S.afAtv ? 'a atividade ' + esc(S.afAtv) : ''].filter(Boolean).join(' e ') + ' no filtro atual.</p></section>';
+  else if (!nav.length) h += '<section class="panel"><p class="p" style="margin:0">' + (S.afFilial ? 'Esta empresa não tem setores cadastrados. Cadastre em Empresas › Cadastro.' : 'Nenhuma atividade mapeada' + (S.afMatriz || S.afSetor ? ' no filtro atual' : '') + '. Use o botão acima para cadastrar a primeira.') + '</p></section>';
+  else {
+    const dot = (lvl) => '<i class="iv-dot"' + (lvl >= 0 ? ' style="background:var(--iv-l' + LEVELS[lvl].cba + ')"' : '') + ' aria-hidden="true"></i>';
+    h += '<div class="iv">';
+    // navegador
+    h += '<nav class="iv-nav" aria-label="Atividades do inventário"><div class="iv-navh"><b>Atividades</b><span class="small">' + plural(todas.length, 'atividade', 'atividades') + '</span></div><div class="iv-navb">';
+    nav.forEach((x) => {
+      const aberto = nav.length === 1 || (sel && sel.ce.e.id === x.ce.e.id) || (!sel && S.afNavOpen === x.ce.e.id);
+      const nAt = x.grupos.reduce((s, g) => s + g.ats.length, 0);
+      h += '<div class="iv-est' + (aberto ? ' on' : '') + '"><button class="iv-esth" data-act="afNavEst" data-id="' + esc(x.ce.e.id) + '" aria-expanded="' + aberto + '"><span class="iv-car" aria-hidden="true">›</span><span class="iv-estn">' + esc(estabName(x.ce.e)) + '</span><span class="iv-cnt">' + nAt + '</span></button>';
+      if (aberto) {
+        h += '<div class="iv-estb"><div class="iv-cov small">' + x.ce.feitos.length + ' de ' + x.ce.sets.length + ' setores mapeados · ' + plural(x.rows.length, 'perigo', 'perigos') + '</div>';
+        if (!x.grupos.length) h += '<div class="iv-pend small">Sem setores cadastrados.</div>';
+        x.grupos.forEach((g) => {
+          h += '<div class="iv-set"><div class="iv-seth"><span>' + esc(g.n) + '</span><span class="small">' + plural(g.ex, 'exposto', 'expostos') + '</span>' + (x.extra.indexOf(g.n) >= 0 ? '<span class="st st-warn">fora do cadastro</span>' : '') + '</div>';
+          if (!g.ats.length) h += '<div class="iv-pend"><span class="st st-bad">Pendente</span><span class="small">nenhuma atividade</span></div>';
+          g.ats.forEach((a) => { h += '<button class="iv-at' + (sel && sel.a.key === a.key ? ' on' : '') + '" data-act="afPick" data-id="' + esc(a.key) + '">' + dot(a.pior) + '<span class="iv-atn">' + esc(a.nome) + '</span><span class="iv-cnt">' + a.ps.length + '</span></button>'; });
+          h += '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div></nav>';
+    // detalhe
+    h += '<section class="iv-det">';
+    if (!sel) h += '<div class="iv-empty"><b>Nenhuma atividade neste filtro</b><span class="small">Os setores pendentes aparecem à esquerda. Use o botão acima para cadastrar.</span></div>';
+    else {
+      const a = sel.a, key = a.key;
+      const fn = Array.from(new Set(a.ps.map((p) => String(p.funcao || '').trim()).filter(Boolean))).join(', ');
+      const dist = [0, 0, 0, 0, 0, 0, 0, 0]; let inc = 0, puroS = 0, resS = 0, nC = 0;
+      a.ps.forEach((p) => { const v = pureOf(p); if (v == null) { inc++; return; } const r = residualOf(p, v); dist[levelOf(r)] = (dist[levelOf(r)] || 0) + 1; puroS = Math.max(puroS, v); resS = Math.max(resS, r); nC++; });
+      h += '<header class="iv-dh"><div class="iv-dt"><span class="iv-crumb">' + esc(estabName(sel.ce.e)) + ' › ' + esc(sel.g.n) + '</span><h3>' + esc(a.nome) + '</h3>' +
+        '<div class="iv-meta"><span><i>Função</i>' + esc(fn || '—') + '</span><span><i>Expostos</i>' + sel.g.ex + '</span><span><i>Perigos</i>' + a.ps.length + '</span>' + (inc ? '<span class="st st-warn">' + plural(inc, 'perigo incompleto', 'perigos incompletos') + '</span>' : '') + '</div></div>' +
+        '<div class="iv-acts">' + (S.afConfirm === key ? confirmBox('afDoDel', key, 'Excluir a atividade e seus perigos?') : '<button class="btn btn-ghost btn-sm" data-act="afEdit" data-id="' + esc(key) + '">' + I.edit + 'Editar</button><button class="btn btn-ghost btn-sm iv-del" data-act="afAskDel" data-id="' + esc(key) + '">' + I.trash + 'Excluir</button>') + '</div></header>';
+      // distribuição do risco residual
+      if (nC) {
+        h += '<div class="iv-dist"><span class="iv-distl">Risco residual dos perigos</span><div class="iv-bar" role="img" aria-label="Distribuição do risco residual">' +
+          LEVELS.map((l, i) => dist[i] ? '<span style="flex:' + dist[i] + ';background:var(--iv-l' + l.cba + ')" title="' + esc(l.label) + ': ' + dist[i] + '"></span>' : '').join('') + '</div>' +
+          '<div class="iv-leg">' + LEVELS.map((l, i) => dist[i] ? '<span><i style="background:var(--iv-l' + l.cba + ')"></i>' + esc(l.label) + ' <b>' + dist[i] + '</b></span>' : '').join('') + '</div></div>';
+      }
+      h += '<div class="iv-tw"><table class="iv-t"><colgroup><col class="k1"><col class="k2"><col class="k3"><col class="k4"></colgroup><thead><tr><th>Perigo</th><th class="c" title="Grau de Possível Dano × Probabilidade de Ocorrência × Frequência de Exposição × Número de Pessoas">GPD · PO · FE · NP</th><th>Controles existentes</th><th>Risco puro → residual</th></tr></thead><tbody>';
+      a.ps.forEach((p) => {
+        const v = pureOf(p), lv = v == null ? null : LEVELS[levelOf(v)], res = v == null ? null : residualOf(p, v), lr = res == null ? null : LEVELS[levelOf(res)];
+        const ctl = MEASURES.filter((m) => (p.medidas || []).indexOf(m.id) >= 0).map((m) => {
+          const q = m.id === 'epi' ? (p.epis || []).map((id) => { const x = epiById(id); return x ? x.nome + (x.ca ? ' (CA ' + x.ca + ')' : '') : '(removido)'; }).join('; ') : (m.id === 'adm' ? (p.treins || []).map((id) => { const x = trById(id); return x ? x.nome : '(removido)'; }).join('; ') : (p[AF_CTL_TXT[m.id]] || ''));
+          return '<span class="iv-ctl" title="' + esc((AF_CTL_CURTO[m.id] || m.label) + ' (−' + m.pct + '%)' + (q ? ': ' + q : '')) + '"><b>' + esc(IV_CTL[m.id] || m.label) + '</b>' + (q ? ' ' + esc(q) : '') + '</span>';
+        });
+        const bd = (val, l) => (l ? '<div class="iv-lv"><b class="num">' + fmt(val) + '</b><span class="lvl ' + CBA[l.cba].cls + '">' + esc(l.label) + '</span></div>' : '<span class="st st-warn">Incompleto</span>');
+        h += '<tr><td class="iv-pg" data-l="Perigo"><b>' + esc(p.perigo || '—') + '</b><span>' + esc([p.natureza, p.risco, p.consequencia].filter(Boolean).join(' · ') || '—') + '</span></td>' +
+          '<td class="c" data-l="GPD · PO · FE · NP"><span class="iv-fat"><span>' + nvv(p.dph) + '</span><span>' + nvv(p.po) + '</span><span>' + nvv(p.fe) + '</span><span>' + nvv(p.np) + '</span></span></td>' +
+          '<td class="iv-ctls" data-l="Controles existentes">' + (ctl.length ? ctl.join('') : '<span class="st st-warn">Sem controle</span>') + '</td><td class="iv-rk" data-l="Risco puro → residual"><div class="iv-rr"><i>Puro</i>' + bd(v, lv) + '</div><div class="iv-rr"><i>Residual</i>' + bd(res, lr) + '</div></td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '</section></div>';
+  }
   if (semMap.length) h += '<p class="small" style="margin:0"><b>Sem atividades mapeadas' + (S.afSetor ? ' em ' + esc(S.afSetor) : '') + ' (' + semMap.length + '):</b> ' + semMap.map((c) => esc(estabName(c.e))).join(', ') + '. Escolha a filial no filtro para ver os setores pendentes.</p>';
   return h + '</div>';
 }
@@ -12177,24 +12514,6 @@ function backfillPlanCodes() {
 /* empregado vinculado a quem está usando o sistema (Cadastro de Usuários e Responsáveis, pelo e-mail da conta) */
 const meuEmpregado = () => { if (!S.myId) return ''; const u = S.usuarios.find((x) => x.situacao !== 'inativo' && x.contaId && x.contaId === S.myId); return u ? u.empregadoId || '' : ''; };
 /* seletor da conta Claude (busca por nome na organização); guarda só o id */
-/* ---------- login no sistema (versão servidor: Netlify + Neon) ---------- */
-const loginProprio = () => !!(window.__MS_CONTAS && typeof window.__MS_CONTAS.criar === 'function');
-function genSenha() {
-  const cs = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(10);
-  crypto.getRandomValues(a);
-  return Array.prototype.map.call(a, (x) => cs[x % cs.length]).join('');
-}
-/* campo "Login no sistema": senha inicial; o login é o e-mail do cadastro */
-function loginCampo(pref, f, erro, obrigatorio) {
-  return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="' + pref + '-senha" class="inp num' + (erro ? ' err' : '') + '" style="flex:1 1 200px" type="text" autocomplete="off" placeholder="Senha inicial (mínimo 8 caracteres)" value="' + esc(f._senha || '') + '" data-bind="' + (pref === 'g' ? 'gForm' : 'uform') + '._senha">' +
-    '<button class="btn btn-ghost btn-sm" data-act="' + pref + 'GerarSenha">Gerar senha</button></div>' +
-    (erro ? '<span class="ferr">' + esc(erro) + '</span>' : '<span class="small">' + (obrigatorio ? '' : 'Opcional. ') + 'O login será o <b>e-mail</b> informado acima. Copie a senha antes de salvar e envie para a pessoa junto com o endereço do sistema; ela pode trocar depois.</span>');
-}
-/* cria o login (ou reaproveita um login já existente com o mesmo e-mail) e devolve o id da conta */
-async function criarLogin(nome, email, senha) {
-  try { return await window.__MS_CONTAS.criar({ nome, email, senha }); }
-  catch (err) { return { erro: (err && err.message) || 'Não foi possível criar o login.' }; }
-}
 function contaPicker(u) {
   const nome = u.contaId ? (profName(u.contaId) || 'Conta vinculada') : '';
   let h = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">';
@@ -13195,7 +13514,7 @@ function view() {
       if (vis('empresas') || vis('empregados')) grupos.push(['Geral', navBtn(tb('empresas'), I.bldg) + navBtn(tb('empregados'), I.badge)]);
       return grupos.map(([g, b], i) => '<div class="nav-h' + (i ? ' mt' : '') + '">' + g + '</div>' + b).join(''); })() +
     (!PERM || TABS.some((t) => t.code && PERM.has(t.id)) ? '<div class="nav-h mt">Gestão Normativa</div>' : '') +
-    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 03/11/2026 · Local (este computador)</div></nav>';
+    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 26/12/2026 · Local (este computador)</div></nav>';
   h += '<main><div class="wrap"><div style="display:flex;flex-direction:column;gap:8px"><div class="crumb">Início / ' + esc(cur.code || cur.label) + ' / <b>' + esc(cur.subs[si]) + '</b></div>' +
     '<div class="ttl">' + (cur.code ? '<span class="nr-code">' + cur.code + '</span>' : '') + '<h1>' + esc(cur.title) + '</h1></div></div>';
   if (S.sync === 'local') h += '<div role="alert" class="flash warn">' + I.info + '<span>O banco de dados não respondeu nesta visualização. Os cadastros feitos agora não serão gravados.</span></div>';
@@ -13215,7 +13534,8 @@ function view() {
   else if (cur.id === 'nr13' && si === 1) h += viewVasos();
   else if (cur.id === 'nr13' && si === 2) h += viewN13Param();
   else if (cur.id === 'nr01' && si === 3) h += viewN01Planos();
-  else if (cur.id === 'nr01' && si === 4) h += viewHrnParams();
+  else if (cur.id === 'nr01' && si === 4) h += viewN01Pgr();
+  else if (cur.id === 'nr01' && si === 5) h += viewHrnParams();
   else if (cur.id === 'backup') h += adminOk() ? viewBackup() : '';
   else if (cur.id === 'nr04' && si === 0) h += viewSesmtInd();
   else if (cur.id === 'nr04' && si === 2) h += viewA2();
@@ -13269,7 +13589,7 @@ function view() {
 const root = document.getElementById('app');
 /* Telas de Parâmetros: só o proprietário do sistema edita (o banco também recusa a gravação de outros) */
 const PARAM_ACTS = ['x16PEdit', 'x16PSave', 'x16PCancel', 'x16PReset', 'x16PAdd', 'x16PDel', 'x15PEdit', 'x15PSave', 'x15PCancel', 'x15PReset', 'x15PAdd', 'x15PDel', 'n13Save', 'n13Cancel', 'n13Reset', 'pcDel', 'pcNec', 'pcOpen', 'pcAdd', 'pcAddTxt', 'pcPer', 'pcAddNovo', 'saveA2', 'cancelA2', 'askResetA2', 'doResetA2', 'loadHistA2', 'saveQ1', 'cancelQ1', 'askResetQ1', 'doResetQ1', 'loadHistQ1', 'hpAddRow', 'hpDelRow', 'hpRecalc', 'hpSave', 'hpCancel', 'hpAskReset', 'hpDoReset', 'hpLoadHist', 'clsCustom', 'clsSave', 'clsCancel', 'clsAskReset', 'clsDoReset', 'clsAskUnc', 'clsDoUnc', 'clsLoadHist'];
-const isParamView = () => (S.tab === 'nr13' && S.sub === 2) || (S.tab === 'tfcsa' && S.sub === 5) || (S.tab === 'nr04' && S.sub === 2) || (S.tab === 'nr05' && S.sub === 5) || (S.tab === 'nr01' && S.sub === 4) || (S.tab === 'nr15' && S.sub === 3) || (S.tab === 'nr16' && S.sub === 3) || (S.tab === 'nr23' && S.sub === 5);
+const isParamView = () => (S.tab === 'nr13' && S.sub === 2) || (S.tab === 'tfcsa' && S.sub === 5) || (S.tab === 'nr04' && S.sub === 2) || (S.tab === 'nr05' && S.sub === 5) || (S.tab === 'nr01' && S.sub === 5) || (S.tab === 'nr15' && S.sub === 3) || (S.tab === 'nr16' && S.sub === 3) || (S.tab === 'nr23' && S.sub === 5);
 function lockParams() {
   if (S.isOwner || !isParamView()) return;
   const pane = root.querySelector('section.card .pane');
@@ -13438,7 +13758,7 @@ root.addEventListener('input', (ev) => {
     if (first) render();
     return;
   }
-  if (el.dataset.afpt && S.afForm) { const [k, fl] = el.dataset.afpt.split('|'); const p = S.afForm.rows.find((x) => x.key === k); if (p) p[fl] = el.value; if (S.afErr[k + fl]) { delete S.afErr[k + fl]; el.classList.remove('err'); } const cid = Object.keys(AF_CTL_TXT).find((x) => AF_CTL_TXT[x] === fl); if (cid && S.afErr[k + 'ctl_' + cid]) { delete S.afErr[k + 'ctl_' + cid]; el.classList.remove('err'); } return; }
+  if (el.dataset.afpt && S.afForm) { const [k, fl] = el.dataset.afpt.split('|'); const p = S.afForm.rows.find((x) => x.key === k); if (p) p[fl] = el.value; if (fl === 'perigo') { const t = (el.value || '').trim() || 'Novo perigo'; root.querySelectorAll('[data-ivpl="' + k + '"], .ivf-et').forEach((x) => { x.textContent = t; }); } if (S.afErr[k + fl]) { delete S.afErr[k + fl]; el.classList.remove('err'); } const cid = Object.keys(AF_CTL_TXT).find((x) => AF_CTL_TXT[x] === fl); if (cid && S.afErr[k + 'ctl_' + cid]) { delete S.afErr[k + 'ctl_' + cid]; el.classList.remove('err'); } return; }
   if (el.dataset.aft && S.afForm) { S.afForm[el.dataset.aft] = el.value; if (S.afErr[el.dataset.aft]) { delete S.afErr[el.dataset.aft]; el.classList.remove('err'); } return; }
   if (el.dataset.mtf && S.mtForm) { S.mtForm[el.dataset.mtf] = el.value; if (S.mtErr[el.dataset.mtf]) { delete S.mtErr[el.dataset.mtf]; el.classList.remove('err'); const fe = el.closest('.field') && el.closest('.field').querySelector('.ferr'); if (fe) fe.remove(); } if (el.dataset.mtlive) render(); return; }
   if (el.dataset.trf && S.trForm) { S.trForm[el.dataset.trf] = el.value; if (S.trErr[el.dataset.trf]) { delete S.trErr[el.dataset.trf]; el.classList.remove('err'); const fe = el.parentNode.querySelector('.ferr'); if (fe) fe.remove(); } return; }
