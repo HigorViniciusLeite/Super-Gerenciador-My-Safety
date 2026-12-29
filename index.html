@@ -360,7 +360,8 @@ button.pc-opt{border:0;border-left:1px solid var(--line,#C9D6E3);font:inherit;fo
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--sky-2);font-size:14px;color:var(--navy)}.chip .act{width:32px;height:32px}.chip.old{background:var(--warn-bg);border-color:var(--warn-line)}.chip small{color:var(--warn-ink)}
 .ec-row{display:grid;grid-template-columns:minmax(110px,.6fr) minmax(160px,1.4fr) 40px;gap:8px;align-items:center}
 .es-row{display:grid;grid-template-columns:minmax(150px,1fr) 40px;gap:8px;align-items:center}
-.es-car{grid-column:1 / -1;min-height:58px;resize:vertical;font-size:14px}.cd-rows .es-row+.es-row{margin-top:6px}
+.sc-box{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.sc-sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.sc-sum .small{flex:1 1 280px;line-height:1.45}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}.sc-g{margin:0;padding:8px 10px;border:1px solid #E2E8F0;border-radius:9px;min-width:0}.sc-g legend{font-size:12px;font-weight:700;color:var(--blue);padding:0 4px}.sc-ops{display:flex;flex-wrap:wrap;gap:6px}.sc-op{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #CBD5E1;border-radius:20px;font-size:13px;cursor:pointer;background:#fff;line-height:1.25}.sc-op input{width:15px;height:15px;margin:0}.sc-op.on{background:#E8F1FC;border-color:#1F6FD1;font-weight:600}.cd-rows .es-row+.es-row{margin-top:6px}
 @media (max-width:560px){.ec-row,.es-row{grid-template-columns:1fr 40px;padding-bottom:8px;border-bottom:1px solid var(--line)}.ec-row>input:nth-child(2),.es-row>select{grid-column:1 / 2}}
 .af-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#F7FAFD}
 .af-scroll .af-per{border:0;border-radius:0;background:transparent;min-width:max-content;grid-template-columns:150px 120px 130px 130px 76px 76px 76px 76px 120px 28px 190px 28px 190px 28px 170px 28px 170px 28px 170px 28px 170px 84px 130px 40px}
@@ -653,6 +654,8 @@ details.ref .tblbox{border:0;border-top:1px solid var(--line);border-radius:0}
 .emp-casc td{background:#FEF2F2;color:#7F1D1D;font-size:13px;line-height:1.45;padding:10px 14px!important;border-top:0}
 @media(max-width:1150px){.emp-casc{display:block!important;grid-template-columns:none!important}.emp-casc td{display:block}}
 .px-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px dashed #B9C8DA;border-radius:12px;background:#F7FAFD}.px-bar .small{margin-right:4px}.px-imp{border-color:#1F6FD1}
+#emp-empregados[readonly]{background:#F1F5F9;color:#334155;cursor:not-allowed}
+.fh-box{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:10px 12px;border:1px dashed #B9C8DA;border-radius:10px;background:#F7FAFD}
 /* Empresas › Cadastro: tabela compacta, sem rolagem lateral */
 .emp-box{overflow-x:visible}.emp-tbl{table-layout:fixed}.emp-tbl th,.emp-tbl td{padding:10px 10px;overflow-wrap:break-word;white-space:normal}.emp-tbl th{white-space:normal;line-height:1.25}
 .emp-tbl .ec-e{width:30%}.emp-tbl .ec-c{width:19%}.emp-tbl .ec-a{width:21%}.emp-tbl .ec-g{width:12%}.emp-tbl .ec-s{width:10%}.emp-tbl .ec-x{width:108px}
@@ -738,7 +741,7 @@ const EMP_SECTIONS = [
     { id: 'ramo', label: 'Ramo de atividade', wide: true, ph: 'Ex.: Construção civil, Indústria metalúrgica' },
     { id: 'cnae', label: 'CNAE principal', ph: '0000-0/00', mask: 'cnae', inputmode: 'numeric' },
     { id: 'grau', label: 'Grau de risco', required: true, kind: 'select', hint: 'Conforme a relação CNAE × grau de risco da NR-04.', options: [{ v: '', t: 'Selecione' }, { v: '1', t: 'Grau 1' }, { v: '2', t: 'Grau 2' }, { v: '3', t: 'Grau 3' }, { v: '4', t: 'Grau 4' }] },
-    { id: 'empregados', label: 'Nº de empregados', mask: 'digits', inputmode: 'numeric', hint: 'Junto com o grau de risco, define o dimensionamento do SESMT e da CIPA. Atualizado automaticamente quando os empregados ativos cadastrados no CNPJ passam deste número.' }
+    { id: 'empregados', label: 'Nº de empregados', mask: 'digits', inputmode: 'numeric', hint: 'Junto com o grau de risco, define o dimensionamento do SESMT e da CIPA. O número informado vale por 5 dias; depois disso, passa a acompanhar os empregados ativos cadastrados no CNPJ, para mais ou para menos, e não pode mais ser alterado à mão.' }
   ] },
   { title: 'Endereço', fields: [
     { id: 'cep', label: 'CEP', ph: '00000-000', mask: 'cep', inputmode: 'numeric' },
@@ -1009,8 +1012,20 @@ const todayIso = () => isoD(new Date());
 const diffD = (a, b) => { const x = parseD(a), y = parseD(b); return x && y ? Math.round((x - y) / 86400000) : null; };
 const fmtD = (s) => { const d = parseD(s); return d ? d.toLocaleDateString('pt-BR') : '—'; };
 /* ---- Empregados por empresa ---- */
-const blankEmpregado = () => ({ nome: '', cpf: '', nascimento: '', empresaId: '', matricula: '', setor: '', setores: [], ccId: '', cargo: '', email: '', telefone: '', admissao: '', situacao: 'ativo', foto: '' });
-const normEmpregado = (x) => { const o = Object.assign(blankEmpregado(), x); o.setores = Array.isArray(x.setores) ? x.setores : (String(x.setor || '').trim() ? [String(x.setor).trim()] : []); return o; };
+const blankEmpregado = () => ({ nome: '', cpf: '', nascimento: '', empresaId: '', matricula: '', setor: '', setores: [], ccId: '', cargo: '', funcaoDesde: '', funcoesHist: [], turno: '', email: '', telefone: '', admissao: '', situacao: 'ativo', foto: '' });
+/* turno de trabalho do empregado: usado no dimensionamento da brigada por turno (NR-23 / IT 17) */
+const TURNOS = ['Administrativo (horário comercial)', '1º turno', '2º turno', '3º turno', 'Turno de revezamento', '12x36 diurno', '12x36 noturno'];
+/* troca de função: a função anterior vai para o histórico (só consulta); toda a gestão usa a função atual (cargo) */
+function funcaoTrocar(rec, antes, desde) {
+  const a = String((antes && antes.cargo) || '').trim(), n = String(rec.cargo || '').trim();
+  rec.funcoesHist = Array.isArray(rec.funcoesHist) ? rec.funcoesHist.slice() : [];
+  if (!antes || !a || keyOf(a) === keyOf(n)) return rec;
+  const fim = desde || todayIso();
+  rec.funcoesHist.push({ funcao: a, inicio: antes.funcaoDesde || antes.admissao || '', fim, setores: (antes.setores || []).slice() });
+  rec.funcaoDesde = fim;
+  return rec;
+}
+const normEmpregado = (x) => { const o = Object.assign(blankEmpregado(), x); o.setores = Array.isArray(x.setores) ? x.setores : (String(x.setor || '').trim() ? [String(x.setor).trim()] : []); o.funcoesHist = Array.isArray(x.funcoesHist) ? x.funcoesHist : []; return o; };
 const cpfDig = (v) => String(v || '').replace(/\D/g, '');
 function validCpf(v) {
   const c = cpfDig(v);
@@ -1791,11 +1806,13 @@ function saveEmpresa() {
   rec.funcoes = (rec.funcoes || []).map((c) => ({ id: c.id, nome: String(c.nome || '').trim() }));
   rec.setores.forEach((st) => { if (st.ccId && !rec.centros.some((c) => c.id === st.ccId)) st.ccId = ''; });
   if (rec.tipo !== 'filial') rec.matrizId = '';
-  rec.setores = rec.setores.map((s) => Object.assign(s, { nome: s.nome.trim(), caracteristicas: String(s.caracteristicas || '').trim(), atividades: s.atividades.map((a) => Object.assign(a, { nome: a.nome.trim(), descricao: (a.descricao || '').trim() })) }));
+  rec.setores = rec.setores.map((s) => Object.assign(s, { nome: s.nome.trim(), carObs: String(setCarObs(s) || '').trim(), caracteristicas: setCarTexto(s), atividades: s.atividades.map((a) => Object.assign(a, { nome: a.nome.trim(), descricao: (a.descricao || '').trim() })) }));
   rec.id = S.editId || uid();
   const msg = S.editId ? 'Empresa atualizada.' : 'Empresa cadastrada.';
   if (!S.isOwner && S.myId && !rec.gestorConta) rec.gestorConta = S.myId;
-  const nova = !S.editId;
+  const nova = !S.editId, antes = S.editId ? empById(S.editId) : null;
+  if (antes && numEmpTravado(antes)) { rec.empregados = antes.empregados; rec.empregadosInformadoEm = antes.empregadosInformadoEm; } /* travado após os 5 dias */
+  else if (nova || !antes || String(antes.empregados || '') !== String(rec.empregados || '') || !rec.empregadosInformadoEm) rec.empregadosInformadoEm = new Date().toISOString();
   upsert('empresas', rec);
   if (nova && (!isFilial(rec) || !rec.matrizId)) trCarregarPadrao(rec.id);
   Object.assign(S, { empView: 'list', form: blankForm(), errors: {}, editId: null }, resetSetorUI());
@@ -1978,12 +1995,17 @@ function saveEmpregado() {
   else if (f.cpf && S.empregados.some((x) => x.id !== S.pEditId && cpfDig(x.cpf) === cpfDig(f.cpf))) err.cpf = 'Já existe um empregado com este CPF.';
   if (f.nascimento && f.nascimento > todayIso()) err.nascimento = 'Data futura.';
   if (f.admissao && f.nascimento && f.admissao < f.nascimento) err.admissao = 'A admissão não pode ser anterior ao nascimento.';
+  if (f.funcaoDesde && f.funcaoDesde > todayIso()) err.funcaoDesde = 'Data futura.';
+  if (f.funcaoDesde && f.admissao && f.funcaoDesde < f.admissao) err.funcaoDesde = 'Anterior à admissão.';
   const mat = String(f.matricula || '').trim();
   if (mat && S.empregados.some((x) => x.id !== S.pEditId && x.empresaId === f.empresaId && String(x.matricula).trim() === mat)) err.matricula = 'Já existe um empregado com esta matrícula nesta empresa.';
   if (Object.keys(err).length) { set({ pErr: err }); return; }
   const rec = clone(f);
   ['nome', 'matricula', 'cargo', 'email', 'telefone', 'cpf'].forEach((k) => { rec[k] = String(rec[k] || '').trim(); });
   rec.setor = rec.setores.join(', ');
+  const antesP = S.pEditId ? S.empregados.find((x) => x.id === S.pEditId) : null;
+  if (antesP && String(antesP.cargo || '').trim() && keyOf(antesP.cargo) !== keyOf(rec.cargo)) funcaoTrocar(rec, antesP, f.funcaoDesde && f.funcaoDesde !== antesP.funcaoDesde ? f.funcaoDesde : todayIso());
+  else if (!rec.funcaoDesde && rec.cargo) rec.funcaoDesde = rec.admissao || '';
   const ee = empById(rec.empresaId); if (rec.ccId && !(ee && (ee.centros || []).some((c) => c.id === rec.ccId))) rec.ccId = '';
   rec.id = S.pEditId || uid();
   const msg = S.pEditId ? 'Empregado atualizado.' : 'Empregado cadastrado.';
@@ -2808,6 +2830,7 @@ const ACT = {
   menu: () => set({ menu: !S.menu }),
   empAddCC: () => { S.form.centros = (S.form.centros || []).concat([{ id: uid(), codigo: '', nome: '' }]); render(); const c = S.form.centros[S.form.centros.length - 1]; const el = document.getElementById('ecc-' + c.id + '-cod'); if (el) el.focus(); },
   empDelCC: (d) => { S.form.centros = S.form.centros.filter((c) => c.id !== d.id); S.form.setores.forEach((st) => { if (st.ccId === d.id) st.ccId = ''; }); delete S.errors.centros; render(); },
+  empSetCar: (d) => set({ empSetCar: S.empSetCar === d.id ? '' : d.id }),
   empAddSet: () => { S.form.setores = S.form.setores.concat([{ id: uid(), nome: '', ccId: '', atividades: [] }]); render(); const st = S.form.setores[S.form.setores.length - 1]; const el = document.getElementById('eset-' + st.id); if (el) el.focus(); },
   empAddFun: () => { S.form.funcoes = (S.form.funcoes || []).concat([{ id: uid(), nome: '' }]); render(); const fu = S.form.funcoes[S.form.funcoes.length - 1]; const el = document.getElementById('efun-' + fu.id); if (el) el.focus(); },
   empDelFun: (d) => { S.form.funcoes = (S.form.funcoes || []).filter((x) => x.id !== d.id); delete S.errors.funcoes; render(); },
@@ -3435,7 +3458,7 @@ function field(f) {
   if (f.kind === 'select') {
     ctl = '<select id="' + f.domId + '" class="' + cls + '"' + data + inv + '>' + f.options.map((o) => '<option value="' + esc(o.v) + '"' + (String(o.v) === String(f.value || '') ? ' selected' : '') + '>' + esc(o.t) + '</option>').join('') + '</select>';
   } else {
-    ctl = '<input id="' + f.domId + '" class="' + cls + '" type="' + (f.type || 'text') + '" inputmode="' + (f.inputmode || 'text') + '" placeholder="' + esc(f.ph || '') + '" value="' + esc(f.value || '') + '" autocomplete="off"' + data + inv + '>';
+    ctl = '<input id="' + f.domId + '" class="' + cls + '" type="' + (f.type || 'text') + '" inputmode="' + (f.inputmode || 'text') + '" placeholder="' + esc(f.ph || '') + '" value="' + esc(f.value || '') + '" autocomplete="off"' + (f.readonly ? ' readonly aria-readonly="true" tabindex="-1"' : data) + inv + '>';
   }
   const note = f.error ? '<span class="ferr">' + esc(f.error) + '</span>' : (f.hint ? '<span class="small">' + esc(f.hint) + '</span>' : '');
   return '<div class="field' + (f.wide ? ' wide' : '') + '"><label for="' + f.domId + '">' + esc(f.label) + (f.required ? '<span class="req"> *</span>' : '') + '</label>' + ctl + note + '</div>';
@@ -3493,7 +3516,8 @@ function viewEmpForm() {
   EMP_SECTIONS.forEach((sec) => {
     h += '<fieldset><legend>' + sec.title + '</legend><div class="fgrid">';
     sec.fields.filter((d) => !d.showIf || d.showIf(f)).forEach((d) => {
-      h += field(Object.assign({}, d, { domId: 'emp-' + d.id, bind: 'form.' + d.id, value: f[d.id], error: S.errors[d.id], options: d.dynamic ? dyn : d.options }));
+      const trava = d.id === 'empregados' && numEmpTravado(S.editId ? empById(S.editId) : null);
+      h += field(Object.assign({}, d, { domId: 'emp-' + d.id, bind: 'form.' + d.id, value: f[d.id], error: S.errors[d.id], options: d.dynamic ? dyn : d.options }, trava ? { readonly: true, hint: 'Atualizado automaticamente pelos empregados ativos cadastrados no CNPJ (o número informado valeu por ' + NUM_EMP_DIAS + ' dias, até ' + new Date(Date.parse(trava) + NUM_EMP_DIAS * 86400000).toLocaleDateString('pt-BR') + '). Não pode mais ser alterado à mão.' } : {}));
     });
     h += '</div></fieldset>';
   });
@@ -3504,7 +3528,7 @@ function viewEmpForm() {
   h += '<fieldset><legend>Setores</legend>' + (S.errors.setores ? '<span class="ferr">' + esc(S.errors.setores) + '</span>' : '') +
     (f.setores.length ? '<div class="cd-rows"><div class="es-row cd-rowh" aria-hidden="true"><span>Setor</span><span></span></div>' + f.setores.map((st) => '<div class="es-row"><input id="eset-' + st.id + '" class="inp" placeholder="Ex.: Casa de Máquinas" aria-label="Nome do setor" value="' + esc(st.nome) + '" data-eset="' + st.id + '|nome" autocomplete="off">' +
       '<button class="act del" aria-label="Remover setor" data-act="empDelSet" data-id="' + esc(st.id) + '">' + I.trash + '</button>' +
-      '<textarea id="eset-' + st.id + '-car" class="inp es-car" rows="2" aria-label="Características do setor ' + esc(st.nome) + '" placeholder="Características do setor: edificação, área, ventilação, iluminação, piso, máquinas e equipamentos, processos e produtos utilizados. Este texto vai para o PGR." data-eset="' + st.id + '|caracteristicas">' + esc(st.caracteristicas || '') + '</textarea>' + (st.atividades.length ? '<span class="small" style="grid-column:1 / -1">' + plural(st.atividades.length, 'atividade cadastrada', 'atividades cadastradas') + ' neste setor</span>' : '') + '</div>').join('') + '</div>' : '<p class="small" style="margin:0">Nenhum setor cadastrado.</p>') +
+      setCarBox(st) + (st.atividades.length ? '<span class="small" style="grid-column:1 / -1">' + plural(st.atividades.length, 'atividade cadastrada', 'atividades cadastradas') + ' neste setor</span>' : '') + '</div>').join('') + '</div>' : '<p class="small" style="margin:0">Nenhum setor cadastrado.</p>') +
     '<div><button class="btn btn-ghost btn-sm" data-act="empAddSet">' + I.plus + 'Adicionar setor</button></div><p class="small" style="margin:0">Os setores aparecem como sugestão no Inventário de Riscos e no Registro de Incidentes desta unidade. As características de cada setor preenchem a descrição de ambiente e processo do PGR (NR-01, item 1.5.7.3.2).</p></fieldset>';
   const fus = f.funcoes || [];
   const fAuto = S.editId ? funcoesEmpregados(S.editId) : [];
@@ -4827,24 +4851,24 @@ async function baixarArquivo(nome, bytes, mime) {
   try { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
   catch (err) { showFlash('Não foi possível baixar o arquivo neste visualizador.', 'warn'); render(); }
 }
-const PX_COLS = [['CNPJ da empresa', 'cnpj'], ['Empresa', 'empresa'], ['Nome', 'nome'], ['CPF', 'cpf'], ['Data de nascimento', 'nascimento'], ['Matrícula', 'matricula'], ['Cargo / função', 'cargo'], ['E-mail', 'email'], ['Telefone', 'telefone'], ['Data de admissão', 'admissao'], ['Situação', 'situacao'], ['Centro de custo (código)', 'cc'], ['Setores (separe com ;)', 'setores']];
+const PX_COLS = [['CNPJ da empresa', 'cnpj'], ['Empresa', 'empresa'], ['Nome', 'nome'], ['CPF', 'cpf'], ['Data de nascimento', 'nascimento'], ['Matrícula', 'matricula'], ['Cargo / função', 'cargo'], ['E-mail', 'email'], ['Telefone', 'telefone'], ['Data de admissão', 'admissao'], ['Situação', 'situacao'], ['Centro de custo (código)', 'cc'], ['Setores (separe com ;)', 'setores'], ['Turno', 'turno']];
 const pxDataBR = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '');
 async function pxExportar(modelo) {
   let X; try { X = await xlsxLib(); } catch (err) { showFlash('Não foi possível carregar o gerador de Excel. Verifique a conexão com a internet e tente de novo.', 'warn'); render(); return; }
   const emps = S.pEmp ? S.empresas.filter((e) => e.id === S.pEmp) : S.empresas.slice();
   const lista = modelo ? [] : S.empregados.filter((x) => !S.pEmp || x.empresaId === S.pEmp).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const rows = [PX_COLS.map((c) => c[0])].concat(lista.map((x) => { const e = empById(x.empresaId) || {}, cc = (e.centros || []).find((c) => c.id === x.ccId);
-    return [e.cnpj || '', estabName(e), x.nome, x.cpf || '', pxDataBR(x.nascimento), x.matricula || '', x.cargo || '', x.email || '', x.telefone || '', pxDataBR(x.admissao), x.situacao === 'inativo' ? 'Inativo' : 'Ativo', cc ? cc.codigo : '', (x.setores || []).join('; ')]; }));
-  if (modelo && emps.length) rows.push([emps[0].cnpj || '', estabName(emps[0]), 'Nome Completo do Empregado (exemplo: apague esta linha)', '', '01/01/1990', '0001', 'Eletricista', '', '', '01/02/2024', 'Ativo', '', ((emps[0].setores || [])[0] || {}).nome || '']);
+    return [e.cnpj || '', estabName(e), x.nome, x.cpf || '', pxDataBR(x.nascimento), x.matricula || '', x.cargo || '', x.email || '', x.telefone || '', pxDataBR(x.admissao), x.situacao === 'inativo' ? 'Inativo' : 'Ativo', cc ? cc.codigo : '', (x.setores || []).join('; '), x.turno || '']; }));
+  if (modelo && emps.length) rows.push([emps[0].cnpj || '', estabName(emps[0]), 'Nome Completo do Empregado (exemplo: apague esta linha)', '', '01/01/1990', '0001', 'Eletricista', '', '', '01/02/2024', 'Ativo', '', ((emps[0].setores || [])[0] || {}).nome || '', '1º turno']);
   const wb = X.utils.book_new();
-  const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [20, 26, 34, 16, 16, 12, 24, 28, 16, 16, 10, 20, 34].map((w) => ({ wch: w }));
+  const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [20, 26, 34, 16, 16, 12, 24, 28, 16, 16, 10, 20, 34, 24].map((w) => ({ wch: w }));
   X.utils.book_append_sheet(wb, ws, 'Empregados');
   const ref = [['CNPJ da empresa', 'Empresa', 'Setor', 'Centro de custo (código)', 'Centro de custo (descrição)']];
   emps.forEach((e) => { const sets = (e.setores || []).map((st) => st.nome).filter(Boolean), ccs = e.centros || [], n = Math.max(sets.length, ccs.length, 1);
     for (let i = 0; i < n; i++) ref.push([e.cnpj || '', estabName(e), sets[i] || '', (ccs[i] || {}).codigo || '', (ccs[i] || {}).nome || '']); });
   const ws2 = X.utils.aoa_to_sheet(ref); ws2['!cols'] = [20, 26, 30, 22, 30].map((w) => ({ wch: w }));
   X.utils.book_append_sheet(wb, ws2, 'Setores e centros de custo');
-  const ins = [['Como preencher a planilha de empregados'], [''], ['Obrigatórios: Nome e a empresa (CNPJ da empresa ou nome da empresa exatamente como está no sistema).'], ['CPF: opcional; se informado, precisa ser válido. Empregado com o mesmo CPF já cadastrado é atualizado.'], ['Sem CPF, o empregado com a mesma matrícula na mesma empresa é atualizado. Os demais são cadastrados como novos.'], ['Datas: dd/mm/aaaa (ou data do Excel).'], ['Situação: Ativo ou Inativo (vazio = Ativo).'], ['Setores e centro de custo: use os nomes e códigos da aba "Setores e centros de custo". Vários setores: separe com ponto e vírgula.'], ['Na atualização, células vazias mantêm o que já está no cadastro.'], ['Não altere os títulos das colunas da aba "Empregados".']];
+  const ins = [['Como preencher a planilha de empregados'], [''], ['Obrigatórios: Nome e a empresa (CNPJ da empresa ou nome da empresa exatamente como está no sistema).'], ['CPF: opcional; se informado, precisa ser válido. Empregado com o mesmo CPF já cadastrado é atualizado.'], ['Sem CPF, o empregado com a mesma matrícula na mesma empresa é atualizado. Os demais são cadastrados como novos.'], ['Datas: dd/mm/aaaa (ou data do Excel).'], ['Situação: Ativo ou Inativo (vazio = Ativo).'], ['Turno: ' + TURNOS.join(', ') + '.'], ['Mudança de função: informe a nova função; a anterior fica guardada no histórico do empregado.'], ['Setores e centro de custo: use os nomes e códigos da aba "Setores e centros de custo". Vários setores: separe com ponto e vírgula.'], ['Na atualização, células vazias mantêm o que já está no cadastro.'], ['Não altere os títulos das colunas da aba "Empregados".']];
   const ws3 = X.utils.aoa_to_sheet(ins); ws3['!cols'] = [{ wch: 120 }];
   X.utils.book_append_sheet(wb, ws3, 'Instruções');
   const out = X.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -4873,7 +4897,7 @@ async function pxImportar(file) {
   H.forEach((h, i) => { let k = '';
     if (/cnpj/.test(h)) k = 'cnpj'; else if (/^empresa|estabelecimento/.test(h)) k = 'empresa'; else if (h === 'nome' || /^nome( do| completo)/.test(h)) k = 'nome'; else if (/^cpf/.test(h)) k = 'cpf';
     else if (/nascimento/.test(h)) k = 'nascimento'; else if (/matr/.test(h)) k = 'matricula'; else if (/cargo|funcao/.test(h)) k = 'cargo'; else if (/e-?mail/.test(h)) k = 'email'; else if (/telefone|celular/.test(h)) k = 'telefone';
-    else if (/admiss/.test(h)) k = 'admissao'; else if (/situa/.test(h)) k = 'situacao'; else if (/centro/.test(h)) k = 'cc'; else if (/setor/.test(h)) k = 'setores';
+    else if (/admiss/.test(h)) k = 'admissao'; else if (/situa/.test(h)) k = 'situacao'; else if (/centro/.test(h)) k = 'cc'; else if (/setor/.test(h)) k = 'setores'; else if (/turno/.test(h)) k = 'turno';
     if (k && col[k] == null) col[k] = i; });
   const cel = (r, k) => (col[k] == null ? '' : (r[col[k]] == null ? '' : r[col[k]]));
   const txt = (r, k) => String(cel(r, k)).trim();
@@ -4895,6 +4919,8 @@ async function pxImportar(file) {
     const mat = txt(r, 'matricula').replace(/\.0$/, '');
     const sitT = nk(txt(r, 'situacao')); const situacao = sitT ? (/^inat/.test(sitT) ? 'inativo' : (/^ativ/.test(sitT) ? 'ativo' : null)) : '';
     if (situacao === null) er.push('Situação deve ser Ativo ou Inativo');
+    const tuT = nk(txt(r, 'turno')), turno = tuT ? (TURNOS.find((t) => nk(t) === tuT || nk(t).indexOf(tuT) === 0) || null) : '';
+    if (turno === null) er.push('Turno "' + txt(r, 'turno') + '" não reconhecido (use: ' + TURNOS.join(', ') + ')');
     let setores = null, ccId = null;
     if (e) {
       const sT = txt(r, 'setores');
@@ -4911,6 +4937,8 @@ async function pxImportar(file) {
     const base = atual ? clone(atual) : blankEmpregado(), put = (k, v) => { if (v !== '' && v != null) base[k] = v; };
     if (e) base.empresaId = e.id;
     put('nome', nome); put('cpf', cpf ? cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : ''); put('nascimento', nasc); put('matricula', mat); put('cargo', txt(r, 'cargo')); put('email', email); put('telefone', txt(r, 'telefone').replace(/\.0$/, '')); put('admissao', adm); put('situacao', situacao);
+    put('turno', turno);
+    if (atual && txt(r, 'cargo') && String(atual.cargo || '').trim() && keyOf(atual.cargo) !== keyOf(txt(r, 'cargo'))) funcaoTrocar(base, atual, todayIso());
     if (setores) { base.setores = setores; base.setor = setores.join(', '); }
     if (ccId) base.ccId = ccId;
     if (!atual) base.situacao = base.situacao || 'ativo';
@@ -4956,15 +4984,29 @@ async function pxImpGravar() {
 /* Nº de empregados da empresa: sobe sozinho quando os empregados ativos cadastrados no CNPJ passam do número informado */
 let sincT = null;
 function sincAoAbrir() { clearTimeout(sincT); sincT = setTimeout(() => { if (S.isOwner && S.loaded.empresas && S.loaded.empregados && !S.voteMode && !S.crachaMode) sincNumEmpregados(); }, 600); }
+/* Nº de empregados da empresa: o número informado no cadastro vale por 5 dias (NUM_EMP_DIAS);
+   depois disso, acompanha os empregados ativos cadastrados no CNPJ, para mais ou para menos */
+const NUM_EMP_DIAS = 5;
+/* depois dos 5 dias o campo fica travado: devolve a data em que foi informado, ou '' se ainda pode ser alterado */
+const numEmpTravado = (e) => (e && e.empregadosInformadoEm && Date.now() - Date.parse(e.empregadosInformadoEm) >= NUM_EMP_DIAS * 86400000 ? e.empregadosInformadoEm : '');
 function sincNumEmpregados(ids) {
   if (!S.loaded.empresas || !S.loaded.empregados || S.sync === 'local') return;
   const n = {}; S.empregados.forEach((p) => { if (p.situacao !== 'inativo' && p.empresaId) n[p.empresaId] = (n[p.empresaId] || 0) + 1; });
-  const alt = [];
+  const alt = [], agora = Date.now(), prazo = NUM_EMP_DIAS * 86400000;
   S.empresas.filter((e) => !ids || ids.indexOf(e.id) >= 0).forEach((e) => {
     const cad = n[e.id] || 0, inf = Number(String(e.empregados || '').replace(/\D/g, '')) || 0;
-    if (cad > inf) { upsert('empresas', Object.assign(clone(e), { empregados: String(cad), empregadosAuto: new Date().toISOString() })); alt.push(estabName(e) + ': ' + inf + ' → ' + cad); }
+    if (!e.empregadosInformadoEm) { upsert('empresas', Object.assign(clone(e), { empregadosInformadoEm: new Date().toISOString() })); return; } /* cadastros anteriores a esta regra: os 5 dias contam a partir de agora */
+    if (agora - Date.parse(e.empregadosInformadoEm) < prazo) return;
+    if (cad !== inf) { upsert('empresas', Object.assign(clone(e), { empregados: String(cad), empregadosAuto: new Date().toISOString() })); alt.push(estabName(e) + ': ' + inf + ' → ' + cad); }
   });
   if (alt.length && ids) { showFlash('Nº de empregados atualizado no cadastro da empresa (' + alt.join('; ') + ').'); render(); }
+}
+function funcHistBox(f) {
+  const H = (f.funcoesHist || []).slice().sort((a, b) => String(b.fim || '').localeCompare(String(a.fim || '')));
+  if (!H.length) return '';
+  return '<div class="fh-box"><b class="small">Histórico de funções (somente consulta)</b><div class="tblbox"><table class="tbl"><thead><tr><th>Função</th><th>De</th><th>Até</th><th>Setores</th></tr></thead><tbody>' +
+    H.map((x) => '<tr><td>' + esc(x.funcao) + '</td><td class="num">' + (x.inicio ? fmtD(x.inicio) : '—') + '</td><td class="num">' + (x.fim ? fmtD(x.fim) : '—') + '</td><td>' + esc((x.setores || []).join(', ') || '—') + '</td></tr>').join('') +
+    '</tbody></table></div><span class="small">Riscos, EPIs, treinamentos, ordens de serviço e demais controles consideram somente a função atual.</span></div>';
 }
 function viewEmpregadoForm() {
   const f = S.pForm, er = S.pErr;
@@ -4987,9 +5029,11 @@ function viewEmpregadoForm() {
     F({ id: 'empresaId', label: 'Empresa', required: true }, [{ v: '', t: 'Selecione' }].concat(S.empresas.map((e) => ({ v: e.id, t: estabName(e) + ' · ' + e.cnpj })))) +
     F({ id: 'matricula', label: 'Matrícula' }) +
     F({ id: 'email', label: 'E-mail', type: 'email', inputmode: 'email' }) +
-    F({ id: 'cargo', label: 'Cargo / função' }) +
+    F({ id: 'cargo', label: 'Função atual', hint: S.pEditId && f.cargo ? 'Para mudar de função, troque aqui: a função anterior vai para o histórico abaixo.' : '' }) +
+    dt('funcaoDesde', 'Na função atual desde') +
     dt('admissao', 'Data de admissão') +
-    F({ id: 'situacao', label: 'Situação' }, [{ v: 'ativo', t: 'Ativo' }, { v: 'inativo', t: 'Inativo' }]) + '</div></fieldset>';
+    F({ id: 'turno', label: 'Turno de trabalho', hint: 'Usado no dimensionamento da brigada por turno (NR-23).' }, [{ v: '', t: 'Selecione' }].concat(TURNOS.map((t) => ({ v: t, t })))) +
+    F({ id: 'situacao', label: 'Situação' }, [{ v: 'ativo', t: 'Ativo' }, { v: 'inativo', t: 'Inativo' }]) + '</div>' + funcHistBox(f) + '</fieldset>';
   h += '<fieldset><legend>Lotação</legend>' + (emp ? '' : '<p class="small" style="margin:0">Escolha a empresa para listar os centros de custo e os setores dela.</p>') + '<div class="fgrid">' +
     '<div class="field"><label for="p-cc">Centro de custo</label><select id="p-cc" class="inp" data-bind="pForm.ccId"' + (emp ? '' : ' disabled') + '><option value="">' + (ccs.length ? 'Selecione' : (emp ? 'Nenhum centro de custo cadastrado na empresa' : 'Escolha a empresa')) + '</option>' + ccs.map((c) => '<option value="' + esc(c.id) + '"' + (c.id === f.ccId ? ' selected' : '') + '>' + esc([c.codigo, c.nome].filter(Boolean).join(' – ')) + '</option>').join('') + '</select></div>' +
     '<div class="field"><label for="p-set">Setores em que irá atuar / ter acesso</label><select id="p-set" class="inp" data-psetor="1"' + (emp ? '' : ' disabled') + '><option value="">' + (sets.length ? 'Adicionar setor' : (emp ? 'Nenhum setor cadastrado na empresa' : 'Escolha a empresa')) + '</option>' + (sets.length > 1 ? '<option value="__todos">Todos os setores</option>' : '') + sets.filter((n) => f.setores.indexOf(n) < 0).map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('') + '</select></div></div>' +
@@ -5466,6 +5510,36 @@ const TR_MODAL = [['presencial', 'Presencial'], ['ead', 'EAD'], ['semi', 'Semipr
 const blankTrein = () => ({ nome: '', codigo: '', norma: '', cargaHoraria: '', cargaReciclagem: '', validadeMeses: '', modalidade: 'presencial', publico: '', conteudo: '', instrutor: '', obs: '', situacao: 'ativo', criadoPor: '', criadoEm: '' });
 const normTrein = (x) => Object.assign(blankTrein(), x);
 const trById = (id) => S.treinamentos.find((t) => t.id === id);
+/* Características do setor (Empresas › Cadastro): checklist por grupo; o texto gerado vai para o PGR (NR-01, 1.5.7.3.2 a) */
+const SET_CAR = [
+  ['edif', 'Edificação', ['Alvenaria', 'Estrutura metálica', 'Concreto pré-moldado', 'Madeira', 'Contêiner', 'Área externa (céu aberto)', 'Subterrânea']],
+  ['cob', 'Cobertura', ['Laje de concreto', 'Telha metálica', 'Telha de fibrocimento', 'Telha cerâmica', 'Sem cobertura']],
+  ['piso', 'Piso', ['Concreto', 'Cerâmico / porcelanato', 'Industrial (epóxi / granilite)', 'Grade ou chapa metálica', 'Asfalto', 'Terra / cascalho']],
+  ['pe', 'Pé-direito', ['Até 3 m', 'De 3 a 6 m', 'Acima de 6 m']],
+  ['vent', 'Ventilação', ['Natural', 'Ventiladores', 'Exaustão mecânica', 'Ar-condicionado']],
+  ['ilum', 'Iluminação', ['Natural', 'Artificial', 'Natural e artificial']],
+  ['ener', 'Instalações e energia', ['Energia elétrica (baixa tensão)', 'Alta tensão / subestação', 'Ar comprimido', 'Vapor', 'Gás (GLP / natural)', 'Sistemas hidráulicos pressurizados']],
+  ['maq', 'Máquinas e equipamentos', ['Máquinas operatrizes', 'Turbinas / geradores', 'Pontes rolantes / talhas', 'Empilhadeiras / veículos', 'Ferramentas manuais e elétricas', 'Equipamentos de solda e corte', 'Computadores e mobiliário de escritório']],
+  ['prod', 'Produtos e substâncias', ['Óleos e graxas', 'Combustíveis / inflamáveis', 'Produtos químicos', 'Gases comprimidos', 'Poeiras', 'Nenhum relevante']],
+  ['cond', 'Condições especiais', ['Trabalho em altura', 'Espaço confinado', 'Área classificada (atmosfera explosiva)', 'Ruído elevado', 'Calor', 'Umidade / presença de água', 'Proximidade de partes energizadas', 'Animais peçonhentos']]
+];
+const setCarObs = (st) => (st.carObs != null ? st.carObs : (st.car ? '' : (st.caracteristicas || '')));
+function setCarTexto(st) {
+  const c = st.car || {};
+  const partes = SET_CAR.map(([k, t]) => ((c[k] || []).length ? t + ': ' + c[k].map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join(', ') + '.' : '')).filter(Boolean);
+  const obs = String(setCarObs(st) || '').trim();
+  return partes.concat(obs ? [obs] : []).join(' ');
+}
+function setCarBox(st) {
+  const aberto = S.empSetCar === st.id, txt = setCarTexto(st), c = st.car || {};
+  let h = '<div class="sc-box"><div class="sc-sum"><span class="small">' + (txt ? '<b>Características:</b> ' + esc(txt) : 'Nenhuma característica informada.') + '</span><button type="button" class="btn btn-ghost btn-sm" data-act="empSetCar" data-id="' + esc(st.id) + '" aria-expanded="' + aberto + '">' + (aberto ? 'Fechar' : (txt ? 'Editar características' : 'Informar características')) + '</button></div>';
+  if (aberto) {
+    h += '<div class="sc-grid">' + SET_CAR.map(([k, t, ops]) => '<fieldset class="sc-g"><legend>' + t + '</legend><div class="sc-ops">' + ops.map((o, i) => { const on = (c[k] || []).indexOf(o) >= 0, id = 'sc-' + st.id + '-' + k + '-' + i;
+      return '<label class="sc-op' + (on ? ' on' : '') + '" for="' + id + '"><input id="' + id + '" type="checkbox" data-escar="' + esc(st.id) + '|' + k + '|' + i + '"' + (on ? ' checked' : '') + '>' + esc(o) + '</label>'; }).join('') + '</div></fieldset>').join('') + '</div>' +
+      '<div class="field" style="margin-top:8px"><label for="eset-' + st.id + '-obs">Observações (opcional)</label><textarea id="eset-' + st.id + '-obs" class="inp" rows="2" placeholder="Algo que não está nas opções acima" data-eset="' + st.id + '|carObs">' + esc(setCarObs(st)) + '</textarea></div>';
+  }
+  return h + '</div>';
+}
 /* Filtro de empresa compartilhado entre as telas: escolher matriz/filial numa tela aplica o mesmo filtro nas demais */
 const FG_PARES = [['afMatriz', 'afFilial'], ['c5Matriz', 'c5Filial'], ['enMatriz', 'enFilial'], ['fiMatriz', 'fiFilial'], ['hMatriz', 'hEst'], ['iMatriz', 'iFilial'], ['ivMatriz', 'ivFilial'], ['n4Matriz', 'n4Filial'], ['n7Matriz', 'n7Filial'], ['osMatriz', 'osFilial'], ['paMatriz', 'paFilial'], ['plMatriz', 'plFilial'], ['pnMatriz', 'pnFilial'], ['qrMatriz', 'qrFilial'], ['rgMatriz', 'rgFilial'], ['spMatriz', 'spFilial'], ['tgMatriz', 'tgFilial'], ['tiMatriz', 'tiEst'], ['tmMatriz', 'tmFilial'], ['uMatriz', 'uFilial'], ['vMatriz', 'vFilial'], ['x10Matriz', 'x10Filial']];
 const FG_UM = ['pEmp'], FG_GRUPO = ['mtEmp', 'n25Emp', 'cdEmp'];
@@ -9117,8 +9191,17 @@ function n23DivSug(e) {
 }
 const n23Edif = (eid) => n10L('nr23edif').find((x) => x.id === eid || x.empresaId === eid) || null;
 /* dados da edificação usados no cálculo: confirmados pelo usuário ou sugeridos a partir do cadastro da empresa */
+/* população fixa por turno a partir do cadastro de empregados (campo Turno); vazio quando ninguém tem turno informado */
+function n23TurnosCad(eid) {
+  const P = S.empregados.filter((p) => p.empresaId === eid && p.situacao !== 'inativo');
+  if (!P.some((p) => p.turno)) return [];
+  const m = new Map(); P.forEach((p) => { const t = p.turno || 'Turno não informado'; m.set(t, (m.get(t) || 0) + 1); });
+  return TURNOS.concat(['Turno não informado']).filter((t) => m.has(t)).map((t) => ({ turno: t, pop: m.get(t) }));
+}
 function n23Dados(e) {
-  const r = n23Edif(e.id), emp = Math.max(0, parseInt(e.empregados, 10) || 0);
+  const r = n23Edif(e.id), emp = Math.max(0, parseInt(e.empregados, 10) || 0), tc = n23TurnosCad(e.id);
+  if (tc.length && (!r || r.popOrigem !== 'man')) { const base = r ? { divisao: r.divisao, risco: r.risco || n23RiscoPad(r.divisao), area: r.area || '', obs: r.obs || '' } : (() => { const d = n23DivSug(e); return { divisao: d, risco: n23RiscoPad(d), area: '', obs: '' }; })();
+    return Object.assign({ conf: !!r, pop: Math.max(...tc.map((t) => t.pop)), popTotal: tc.reduce((a, t) => a + t.pop, 0), turnos: tc.length, porTurnos: tc, origem: 'cad' }, base); }
   if (r) { const turnos = Math.max(1, parseInt(r.turnos, 10) || 1); return { conf: true, divisao: r.divisao, risco: r.risco || n23RiscoPad(r.divisao), pop: r.pop !== '' && r.pop != null ? Math.max(0, parseInt(r.pop, 10) || 0) : Math.ceil(emp / turnos), turnos, area: r.area || '', obs: r.obs || '' }; }
   const d = n23DivSug(e); return { conf: false, divisao: d, risco: n23RiscoPad(d), pop: emp, turnos: 1, area: '', obs: '' };
 }
@@ -9128,13 +9211,19 @@ function n23Calc(d) {
   const P = x[2];
   if (P.isento) return { isento: true, exig: 0, nivel: '—', txt: 'Isento (Tabela A.1)' };
   if (P.man) return { manual: true, exig: 0, nivel: '—', txt: P.man };
-  const rk = P[d.risco] ? d.risco : n23RiscoPad(d.divisao), row = P[rk], pop = d.pop;
+  const rk = P[d.risco] ? d.risco : n23RiscoPad(d.divisao), row = P[rk], pop = row[0] === 'lot' && d.popTotal != null ? d.popTotal : d.pop;
   let n = 0, regra = '';
+  if (row[0] !== 'lot' && d.porTurnos && d.porTurnos.length) { /* um cálculo para cada turno, com a população do cadastro de empregados */
+    const calc = (q) => (q <= 0 ? 0 : q <= 10 ? row[q <= 2 ? 0 : q <= 4 ? 1 : q <= 6 ? 2 : q <= 8 ? 3 : 4] : row[5] === '80' ? Math.ceil(q * 0.8) : row[4] + Math.ceil((q - 10) / N23_RISCO[rk][1]));
+    const T = d.porTurnos.map((t) => Object.assign({}, t, { n: Math.min(t.pop, calc(t.pop)) })) /* nunca mais brigadistas que pessoas no turno */, tot = T.reduce((a, t) => a + t.n, 0);
+    regra = row[5] === '80' ? '80% da população fixa' : row[4] + ' até 10 pessoas + 1 a cada ' + N23_RISCO[rk][1] + ' acima de 10 (nota 5)';
+    return { exig: tot, porTurno: Math.max(...T.map((t) => t.n)), turnosCalc: T, nivel: N23_NIVEL[row[6]], nivelK: row[6], risco: rk, regra, txt: T.map((t) => t.turno + ': ' + plural(t.pop, 'pessoa', 'pessoas') + ' → ' + t.n).join('; ') + ' · total ' + tot + ' (cadastro de empregados) · ' + regra };
+  }
   if (row[0] === 'lot') { /* item 4.11.2: pela lotação máxima */
     n = pop <= 0 ? 0 : pop <= 1000 ? 5 : pop <= 2500 ? 10 : pop <= 5000 ? 15 : pop <= 10000 ? 20 : 20 + Math.ceil((pop - 10000) / 500); regra = 'Item 4.11.2 (por lotação)';
     return { exig: n, porTurno: n, nivel: N23_NIVEL[row[1]], nivelK: row[1], risco: rk, regra, txt: n + ' brigadistas · ' + regra };
   }
-  if (pop <= 0) n = 0; else if (pop <= 10) n = row[pop <= 2 ? 0 : pop <= 4 ? 1 : pop <= 6 ? 2 : pop <= 8 ? 3 : 4];
+  if (pop <= 0) n = 0; else if (pop <= 10) n = Math.min(pop, row[pop <= 2 ? 0 : pop <= 4 ? 1 : pop <= 6 ? 2 : pop <= 8 ? 3 : 4]);
   else if (row[5] === '80') { n = Math.ceil(pop * 0.8); regra = '80% da população fixa'; }
   else { const g = N23_RISCO[rk][1]; n = row[4] + Math.ceil((pop - 10) / g); regra = row[4] + ' até 10 pessoas + 1 a cada ' + g + ' acima de 10 (nota 5)'; }
   const tot = n * (d.turnos || 1);
@@ -9162,6 +9251,7 @@ function n23BrigSt(e, OB) {
   if (c.isento) st = { c: 'st-ok', t: 'Isento de brigada' };
   else if (c.manual) st = { c: 'st-warn', t: 'Dimensionar conforme a IT (' + c.txt + ')' };
   else if (M.length < c.exig) st = { c: 'st-bad', t: 'Faltam ' + plural(c.exig - M.length, 'brigadista', 'brigadistas') + ' (' + M.length + ' de ' + c.exig + ')' };
+  else if (c.turnosCalc && c.turnosCalc.some((t) => M.filter((r) => ((pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length < t.n)) { const F = c.turnosCalc.map((t) => [t, M.filter((r) => ((pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length]).filter(([t, q]) => q < t.n); st = { c: 'st-bad', t: 'Faltam brigadistas no ' + F.map(([t, q]) => t.turno + ' (' + q + ' de ' + t.n + ')').join(', ') }; }
   else if (ok < M.length) st = { c: 'st-bad', t: plural(M.length - ok, 'brigadista sem treinamento válido', 'brigadistas sem treinamento válido') };
   else if (tr.some((s) => s.c === 'st-warn')) st = { c: 'st-warn', t: 'Treinamento vence em breve' };
   else st = { c: 'st-ok', t: 'Brigada completa e treinada (' + M.length + ' de ' + c.exig + ')' };
@@ -9233,13 +9323,15 @@ function viewN23Ind() {
   return h + '</div>';
 }
 function viewN23EdifForm() {
-  const f = S.x10Form, e = empById(f.empresaId) || {}, dv = n23Div(f.divisao), c = n23Calc({ divisao: f.divisao, risco: f.risco, pop: Math.max(0, parseInt(f.pop, 10) || 0), turnos: Math.max(1, parseInt(f.turnos, 10) || 1) });
+  const f = S.x10Form, e = empById(f.empresaId) || {}, dv = n23Div(f.divisao), tc = n23TurnosCad(f.empresaId), auto = tc.length && f.popOrigem !== 'man';
+  const c = n23Calc(auto ? { divisao: f.divisao, risco: f.risco, pop: Math.max(...tc.map((t) => t.pop)), popTotal: tc.reduce((a, t) => a + t.pop, 0), turnos: tc.length, porTurnos: tc } : { divisao: f.divisao, risco: f.risco, pop: Math.max(0, parseInt(f.pop, 10) || 0), turnos: Math.max(1, parseInt(f.turnos, 10) || 1) });
   let h = '<div class="pane lg">' + n10Back('Dados da edificação', esc(estabName(e)) + ' · dimensionamento da brigada (IT 17/2025)') + n10ErrBox();
   h += '<fieldset><legend>Classificação (Decreto 69.118/2024, Tabela 1)</legend><div class="fgrid">' +
     n10Inp('divisao', 'Divisão de ocupação', { req: true, wide: true, sel: N23_DIV.map((x) => [x[0], x[0] + ' · ' + x[1]]), hint: 'Sugestão a partir do cadastro: ' + n23DivSug(e) + ' (ramo: ' + esc(e.ramo || 'não informado') + ').' }) +
     (n23Riscos(f.divisao).length ? n10Inp('risco', 'Grau de risco', { req: true, sel: n23Riscos(f.divisao).map((k) => [k, N23_RISCO[k][0]]), hint: 'Pela carga de incêndio: baixo até 300 MJ/m², médio de 300 a 1.200 MJ/m², alto acima de 1.200 MJ/m².' }) : '') +
     n10Inp('pop', dv && dv[2][Object.keys(dv[2])[0]] && dv[2][Object.keys(dv[2])[0]][0] === 'lot' ? 'Lotação máxima' : 'População fixa no maior turno', { type: 'number', req: true, num: true, hint: 'Cadastro da empresa: ' + (e.empregados || 0) + ' empregados. Conte só a população fixa (quem permanece na edificação no turno).' }) +
     n10Inp('turnos', 'Nº de turnos', { type: 'number', num: true, hint: 'A brigada é dimensionada por turno (IT 17, item 4.1.1).' }) +
+    (tc.length ? n10Inp('popOrigem', 'População por turno', { wide: true, sel: [['cad', 'Pelo cadastro de empregados (campo Turno): ' + tc.map((t) => t.turno + ' ' + t.pop).join(', ')], ['man', 'Informada manualmente (campos acima)']], hint: 'Com o cadastro, cada turno é dimensionado com o número de empregados ativos nele.' }) : '') +
     n10Inp('area', 'Área construída (m²)', { num: true }) + '</div>' + n10Inp('obs', 'Observações', { ta: true }) + '</fieldset>';
   h += '<div class="panel"><div class="panel-h"><h3>Resultado</h3></div><p style="margin:0">' + (c.err ? esc(c.err) : c.isento || c.manual ? esc(c.txt) : '<b>' + c.exig + ' brigadistas</b> · ' + esc(c.txt) + '<br><span class="small">Nível de treinamento: ' + esc(c.nivel) + '</span>') + '</p></div>';
   return h + n10Formbar('Salvar dados da edificação') + '</div>';
@@ -9256,7 +9348,7 @@ function saveN23Edif() {
 }
 function n23EdifAbrir(eid) {
   const e = empById(eid); if (!e) return; const d = n23Dados(e), r = n23Edif(eid);
-  set({ x10Form: { _kind: 'n23:edif', empresaId: eid, divisao: d.divisao, risco: d.risco, pop: String(r ? r.pop : d.pop), turnos: String(d.turnos), area: d.area, obs: d.obs }, x10Err: {} }); window.scrollTo(0, 0);
+  set({ x10Form: { _kind: 'n23:edif', empresaId: eid, divisao: d.divisao, risco: d.risco, pop: String(r ? r.pop : d.pop), turnos: String(d.turnos), popOrigem: (r && r.popOrigem) || 'cad', area: d.area, obs: d.obs }, x10Err: {} }); window.scrollTo(0, 0);
 }
 
 function viewN23Brig() {
@@ -13805,7 +13897,7 @@ function view() {
       if (vis('empresas') || vis('empregados') || vis('usuarios')) grupos.push(['Geral', navBtn(tb('empresas'), I.bldg) + navBtn(tb('empregados'), I.badge) + navBtn(tb('usuarios'), I.users || I.badge)]);
       return grupos.map(([g, b], i) => '<div class="nav-h' + (i ? ' mt' : '') + '">' + g + '</div>' + b).join(''); })() +
     (!PERM || TABS.some((t) => t.code && PERM.has(t.id)) ? '<div class="nav-h mt">Gestão Normativa</div>' : '') +
-    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + (adminOk() ? '<div class="nav-h mt">Administrador</div>' + navBtn(TABS.find((t) => t.id === 'afiliados'), I.users || I.badge) : '') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 28/12/2026 · Local (este computador)</div></nav>';
+    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + (adminOk() ? '<div class="nav-h mt">Administrador</div>' + navBtn(TABS.find((t) => t.id === 'afiliados'), I.users || I.badge) : '') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 29/12/2026 · Local (este computador)</div></nav>';
   h += '<main><div class="wrap"><div style="display:flex;flex-direction:column;gap:8px"><div class="crumb">Início / ' + esc(cur.code || cur.label) + ' / <b>' + esc(cur.subs[si]) + '</b></div>' +
     '<div class="ttl">' + (cur.code ? '<span class="nr-code">' + cur.code + '</span>' : '') + '<h1>' + esc(cur.title) + '</h1></div></div>';
   if (S.sync === 'local') h += '<div role="alert" class="flash warn">' + I.info + '<span>O banco de dados não respondeu nesta visualização. Os cadastros feitos agora não serão gravados.</span></div>';
@@ -14182,6 +14274,7 @@ root.addEventListener('change', (ev) => {
     return;
   }
   if (el.dataset.ecc || el.dataset.eset) { if (el.dataset.ecc) { const [id] = el.dataset.ecc.split('|'); const sel = document.querySelectorAll('[data-esetcc]'); const c = S.form.centros.find((x) => x.id === id); if (c) sel.forEach((sl) => { const op = sl.querySelector('option[value="' + id + '"]'); if (op) op.textContent = [c.codigo, c.nome].filter(Boolean).join(' · ') || 'Centro de custo'; }); } return; }
+  if (el.dataset.escar && S.form) { const [id, k, i] = el.dataset.escar.split('|'); const st = S.form.setores.find((x) => x.id === id), g = SET_CAR.find((x) => x[0] === k); if (st && g) { const o = g[2][Number(i)]; if (st.carObs == null) st.carObs = setCarObs(st); st.car = Object.assign({}, st.car || {}); const L = (st.car[k] || []).filter((x) => x !== o); if (el.checked) L.push(o); st.car[k] = g[2].filter((x) => L.indexOf(x) >= 0); render(); } return; }
   if (el.dataset.esetcc && S.form) { const st = S.form.setores.find((x) => x.id === el.dataset.esetcc); if (st) st.ccId = el.value; return; }
   if (el.dataset.psetor && S.pForm) {
     const v = el.value; const e = empById(S.pForm.empresaId);
