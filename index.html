@@ -479,7 +479,7 @@ details.ref .tblbox{border:0;border-top:1px solid var(--line);border-radius:0}
 .mchk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:0 0 auto}
 .mlist{display:flex;flex-direction:column;gap:8px}
 @media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}}
-.filters.af-filt{grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:12px}
+.filters.af-filt{grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:12px}
 .filters.af-filt select.inp{padding-left:10px;padding-right:24px;font-size:14px;text-overflow:ellipsis}
 @media (max-width:900px){.filters.af-filt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#F7FAFD}
@@ -1334,7 +1334,7 @@ const S = {
   pView: 'list', pForm: null, pEditId: null, pErr: {}, pQuery: '', pEmp: '', pConfirm: null,
   ivBusy: '',
   tiMatriz: '', tiEst: '', tiPer: '12m', tiHide: {}, tiModo: 'mes', tgHide: {}, tgModo: 'mes',
-  n25Emp: '', afEmp: '', afMatriz: '', afFilial: '', afSetor: '', afRisco: '', afAtv: '', afOpen: false, afForm: null, afEditKey: null, afErr: {}, afConfirm: null,
+  n25Emp: '', afEmp: '', afMatriz: '', afFilial: '', afSetor: '', afRisco: '', afAtv: '', afFunc: '', afOpen: false, afForm: null, afEditKey: null, afErr: {}, afConfirm: null,
   mtQ: '', mtF: 'todas', mtEmp: '', mtForm: null, mtEditId: null, mtErr: {}, mtConfirm: null, mtShow: 100,
   trQ: '', trNorma: '', trInat: false, trForm: null, trEditId: null, trErr: {}, trConfirm: null,
   epQ: '', epCat: '', epF: 'todos', epForm: null, epEditId: null, epErr: {}, epConfirm: null, epBusy: false, epMsg: '',
@@ -2960,7 +2960,7 @@ const ACT = {
   cdDoDel: (d) => { remove('cadris', d.id); S.cdConfirm = null; showFlash('CADRI excluído.'); render(); },
   cdMtrSem: () => set({ tab: 'nr25', sub: 2, cdForm: null, mtForm: Object.assign(blankMtr(), { cadriId: '__sem', geradorId: S.cdEmp && S.cdEmp.indexOf('g:') !== 0 ? S.cdEmp : '' }), mtEditId: null, mtErr: {} }),
   mtF: (d) => set({ mtF: d.f, mtShow: 100 }),
-  afClear: () => { Object.assign(S, { afMatriz: '', afFilial: '', afSetor: '', afRisco: '', afAtv: '' }); afSyncForm(); render(); },
+  afClear: () => { Object.assign(S, { afMatriz: '', afFilial: '', afSetor: '', afRisco: '', afAtv: '', afFunc: '' }); afSyncForm(); render(); },
   afEmp: (d) => { S.afEmp = d.id; if (!S.afEditKey) S.afForm = Object.assign(blankAfp(), { empresaId: d.id }); S.afErr = {}; render(); },
   afFill: (d) => { S.afOpen = true; S.afEditKey = null; S.afForm = Object.assign(blankAfp(), { empresaId: d.e, setor: d.s, rows: [Object.assign(blankAfRow(), { np: npSugerido(expostosDe(d.e, d.s)) })] }); S.afErr = {}; render(); window.scrollTo(0, 0); const el = document.getElementById('af-atividade'); if (el) el.focus({ preventScroll: true }); },
   afSave: () => { saveAfp(); const ks = Object.keys(S.afErr || {}); if (S.afOpen && S.afForm && ks.length && !ks.some((x) => S.afRowSel && x.indexOf(S.afRowSel) === 0)) { const r = S.afForm.rows.find((p) => ks.some((x) => x.indexOf(p.key) === 0)); if (r) { S.afRowSel = r.key; render(); } } },
@@ -5814,7 +5814,7 @@ function setCarBox(st) {
 /* Filtro de empresa compartilhado entre as telas: escolher matriz/filial numa tela aplica o mesmo filtro nas demais */
 const FG_PARES = [['afMatriz', 'afFilial'], ['c5Matriz', 'c5Filial'], ['enMatriz', 'enFilial'], ['fiMatriz', 'fiFilial'], ['hMatriz', 'hEst'], ['iMatriz', 'iFilial'], ['ivMatriz', 'ivFilial'], ['n4Matriz', 'n4Filial'], ['n7Matriz', 'n7Filial'], ['osMatriz', 'osFilial'], ['paMatriz', 'paFilial'], ['plMatriz', 'plFilial'], ['pnMatriz', 'pnFilial'], ['qrMatriz', 'qrFilial'], ['rgMatriz', 'rgFilial'], ['spMatriz', 'spFilial'], ['tgMatriz', 'tgFilial'], ['tiMatriz', 'tiEst'], ['tmMatriz', 'tmFilial'], ['uMatriz', 'uFilial'], ['vMatriz', 'vFilial'], ['x10Matriz', 'x10Filial']];
 const FG_UM = ['pEmp'], FG_GRUPO = ['mtEmp', 'n25Emp', 'cdEmp'];
-const FG_PESSOA = ['fiEmp', 'n7Emp', 'osEmp', 'qrEmp', 'tgEmp', 'x10Emp'], FG_SETOR = ['afSetor', 'enSetor', 'iSetor', 'tgSetor', 'x15Setor'];
+const FG_PESSOA = ['fiEmp', 'n7Emp', 'osEmp', 'qrEmp', 'tgEmp', 'x10Emp'], FG_SETOR = ['afSetor', 'afFunc', 'enSetor', 'iSetor', 'tgSetor', 'x15Setor'];
 let FG = null, FG_LAST = null;
 const fgKeys = () => [].concat(...FG_PARES, FG_UM, FG_GRUPO);
 function fgDeId(id) { const e = id ? empById(id) : null; if (!e) return { mat: '', fil: '' }; return isFilial(e) && e.matrizId ? { mat: e.matrizId, fil: e.id } : { mat: e.id, fil: '' }; }
@@ -11216,13 +11216,16 @@ function viewAfp() {
   const baseR = S.afp.filter((r) => idsNo.has(r.empresaId) && okSetor(r.setor));
   const okRisco = (r) => !S.afRisco || keyOf(r.risco) === keyOf(S.afRisco);
   const okAtv = (r) => !S.afAtv || keyOf(r.atividade) === keyOf(S.afAtv);
+  const okFunc = (r) => !S.afFunc || keyOf(r.funcao) === keyOf(S.afFunc);
   const uniq = (arr) => { const m = new Map(); arr.map((x) => String(x || '').trim()).filter(Boolean).forEach((x) => { if (!m.has(keyOf(x))) m.set(keyOf(x), x); }); return Array.from(m.values()).sort((a, b) => a.localeCompare(b, 'pt-BR')); };
-  const riscosOpt = uniq(baseR.filter(okAtv).map((r) => r.risco));
+  const funcsOpt = uniq(baseR.filter((r) => okAtv(r) && okRisco(r)).map((r) => r.funcao));
+  if (S.afFunc && !funcsOpt.some((n) => keyOf(n) === keyOf(S.afFunc))) S.afFunc = '';
+  const riscosOpt = uniq(baseR.filter((r) => okAtv(r) && okFunc(r)).map((r) => r.risco));
   if (S.afRisco && !riscosOpt.some((n) => keyOf(n) === keyOf(S.afRisco))) S.afRisco = '';
-  const atvsOpt = uniq(baseR.filter(okRisco).map((r) => r.atividade));
+  const atvsOpt = uniq(baseR.filter((r) => okRisco(r) && okFunc(r)).map((r) => r.atividade));
   if (S.afAtv && !atvsOpt.some((n) => keyOf(n) === keyOf(S.afAtv))) S.afAtv = '';
-  const porLinha = !!(S.afRisco || S.afAtv);
-  const okRow = (r) => okSetor(r.setor) && okRisco(r) && okAtv(r);
+  const porLinha = !!(S.afRisco || S.afAtv || S.afFunc);
+  const okRow = (r) => okSetor(r.setor) && okRisco(r) && okAtv(r) && okFunc(r);
   const cov = afpCobertura().filter((c) => noFiltro(c.e)).map((c) => ({ e: c.e, sets: c.sets.filter(okSetor), feitos: c.feitos.filter(okSetor) }));
   if (S.afFilial) S.afEmp = S.afFilial;
   else if (S.afEmp && !cov.some((c) => c.e.id === S.afEmp)) S.afEmp = '';
@@ -11240,7 +11243,8 @@ function viewAfp() {
     selFl('af-fs', 'Setor', 'afSetor', [{ v: '', t: 'Todos' }].concat(setoresOpt.map((n) => ({ v: n, t: n }))), S.afSetor) +
     selFl('af-fr', 'Risco', 'afRisco', [{ v: '', t: riscosOpt.length ? 'Todos' : 'Nenhum lançado' }].concat(riscosOpt.map((n) => ({ v: n, t: n }))), S.afRisco) +
     selFl('af-fa', 'Atividade', 'afAtv', [{ v: '', t: atvsOpt.length ? 'Todas' : 'Nenhuma lançada' }].concat(atvsOpt.map((n) => ({ v: n, t: n }))), S.afAtv) +
-    '<div class="field" style="justify-content:flex-end"><button class="btn btn-ghost" data-act="afClear"' + (S.afMatriz || S.afFilial || S.afSetor || S.afRisco || S.afAtv ? '' : ' disabled') + '>Limpar filtros</button></div></div>';
+    selFl('af-fu', 'Função', 'afFunc', [{ v: '', t: funcsOpt.length ? 'Todas' : 'Nenhuma lançada' }].concat(funcsOpt.map((n) => ({ v: n, t: n }))), S.afFunc) +
+    '<div class="field" style="justify-content:flex-end"><button class="btn btn-ghost" data-act="afClear"' + (S.afMatriz || S.afFilial || S.afSetor || S.afRisco || S.afAtv || S.afFunc ? '' : ' disabled') + '>Limpar filtros</button></div></div>';
   // indicadores do filtro (mesmos cartões da subpasta Indicadores)
   {
     const estF = S.empresas.filter(noFiltro), idsF = new Set(estF.map((e) => e.id));
@@ -11349,7 +11353,7 @@ function viewAfp() {
   if (!sel && String(S.afSel || '').indexOf('first:') === 0) { const oid = S.afSel.slice(6); S.afSel = ''; if (nav.some((x) => x.ce.e.id === oid)) { S.afNavOpen = oid; } }
   if (!sel && todas.length && !S.afNavOpen) { sel = todas[0]; }
   if (sel) S.afSel = sel.a.key;
-  if (porLinha && !todas.length) h += '<section class="panel"><p class="p" style="margin:0">Nenhum perigo encontrado com ' + [S.afRisco ? 'o risco ' + esc(S.afRisco) : '', S.afAtv ? 'a atividade ' + esc(S.afAtv) : ''].filter(Boolean).join(' e ') + ' no filtro atual.</p></section>';
+  if (porLinha && !todas.length) h += '<section class="panel"><p class="p" style="margin:0">Nenhum perigo encontrado com ' + [S.afRisco ? 'o risco ' + esc(S.afRisco) : '', S.afAtv ? 'a atividade ' + esc(S.afAtv) : '', S.afFunc ? 'a função ' + esc(S.afFunc) : ''].filter(Boolean).join(' e ') + ' no filtro atual.</p></section>';
   else if (!nav.length) h += '<section class="panel"><p class="p" style="margin:0">' + (S.afFilial ? 'Esta empresa não tem setores cadastrados. Cadastre em Empresas › Cadastro.' : 'Nenhuma atividade mapeada' + (S.afMatriz || S.afSetor ? ' no filtro atual' : '') + '. Use o botão acima para cadastrar a primeira.') + '</p></section>';
   else {
     const dot = (lvl) => '<i class="iv-dot"' + (lvl >= 0 ? ' style="background:var(--iv-l' + LEVELS[lvl].cba + ')"' : '') + ' aria-hidden="true"></i>';
