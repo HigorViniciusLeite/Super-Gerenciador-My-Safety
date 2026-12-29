@@ -5732,9 +5732,8 @@ async function demoCriar() {
   const dim = dimCipa('3', '26') || { ef: 1, su: 1 }, ind = { presId: P[0].id };
   [P[0], P[2], P[21], P[24]].slice(0, dim.ef + dim.su).forEach((p, i) => { ind['r' + (i + 1)] = p.id; ind['c' + (i + 1)] = i < dim.ef ? 'Titular' : 'Suplente'; });
   const ger = put('cipa', normGestao({ empresaId: eid, tipo: 'cipa', primeira: true, posse: M(-3), fim: addDays(addYears(M(-3), 1), -1), candidatos: cand, votantes: '24', eleitores: '26',
-    docs: { resultado: res, indicacao: ind, conv: { repLegalId: P[0].id }, treinamento: { fim: M(-3), modalidade: 'presencial', partic: Object.fromEntries(cand.slice(0, 2).map((c) => [c.empregadoId, true])) } }, obs: 'Empresa de demonstração.' }));
-  void ger;
-  cand.slice(0, 2).forEach((c) => exec(pessoaById(c.empregadoId), tr.cipa, M(-3)));
+    docs: { resultado: res, indicacao: ind, conv: { repLegalId: P[0].id }, treinamento: { fim: M(-3), modalidade: 'presencial', partic: {} } }, obs: 'Empresa de demonstração.' }));
+  trParticipantes(ger).forEach((t) => { ger.docs.treinamento.partic[t.id] = true; const pe = pessoaById(t.id); if (pe) exec(pe, tr.cipa, M(-3)); });
   /* ---- TFCSA: horas-homem trabalhadas ---- */
   for (let i = 1; i <= 6; i++) { const m = M(-i).slice(0, 7); put('hht', Object.assign(blankHht(), { empresaId: eid, mes: m, empProprios: '26', horasProprios: String(26 * 183), empTerceiros: '4', horasTerceiros: String(4 * 160) })); }
   /* ---- planos de ação para os riscos residuais altos ---- */
@@ -10281,7 +10280,8 @@ function pnNormas() {
     ['nr04', () => { const A = sesmtAnalysis(), O = A.obligations.filter((o) => o.estabs.some((e) => pnOkE(e.id)));
       return { items: O.map((o) => { const req = o.cov.reduce((a, r) => a + r.req, 0), ok = o.cov.reduce((a, r) => a + r.ok, 0); return { c: ok >= req ? 'st-ok' : ok > 0 ? 'st-warn' : 'st-bad', t: 'SESMT · ' + ok + ' de ' + req + ' profissionais', e: (o.estabs[0] || {}).id }; }), kpis: [['SESMT exigidos', O.length], ['Profissionais exigidos', O.reduce((a, o) => a + o.cov.reduce((b, r) => b + r.req, 0), 0)]] }; }],
     ['nr05', () => { const L = cipaAnalysis().filter((x) => (x.ob === 'cipa' || x.ob === 'desig') && pnOkE(x.e.id)).map((x) => ({ x, s: cipaSituacao(x) }));
-      return { items: L.map(({ x, s }) => ({ c: s.c, t: (x.ob === 'cipa' ? 'CIPA' : 'Designado') + ' · ' + s.t, e: x.e.id })), kpis: [['CIPAs exigidas', L.filter((y) => y.x.ob === 'cipa').length], ['Designados', L.filter((y) => y.x.ob === 'desig').length]] }; }],
+      const TR = []; L.forEach(({ x }) => gestoesDe(x.e.id).filter((g) => ['vig', 'proc'].indexOf(gFase(g)) >= 0 && g.tipo === (x.ob === 'cipa' ? 'cipa' : 'designado')).forEach((g) => treinosDe(g).forEach((t) => TR.push({ c: t.st === 'ok' ? 'st-ok' : t.st === 'venc' ? 'st-bad' : 'st-warn', t: 'Treinamento NR-05 (5.7) · ' + t.nome + ' · ' + (t.st === 'ok' ? 'realizado' : t.st === 'venc' ? 'prazo vencido em ' + fmtD(t.prazo) : t.prazo ? 'prazo até ' + fmtD(t.prazo) : 'pendente'), e: x.e.id }))));
+      return { items: L.map(({ x, s }) => ({ c: s.c, t: (x.ob === 'cipa' ? 'CIPA' : 'Designado') + ' · ' + s.t, e: x.e.id })).concat(TR), kpis: [['CIPAs exigidas', L.filter((y) => y.x.ob === 'cipa').length], ['Designados', L.filter((y) => y.x.ob === 'desig').length]] }; }],
     ['nr06', () => { const P = S.epis.filter((p) => p.situacao !== 'inativo' && pnOkE(p.empresaId)), E = S.entregas.filter((x) => pnOkE(x.empresaId));
       return { items: P.map((p) => { const s = caSt(p); return { c: s.c, t: 'CA ' + (p.ca || '') + ' · ' + p.nome + ' · ' + s.t, e: '' }; }), kpis: [['EPIs no catálogo', P.length], ['Entregas em 12 meses', E.filter((x) => x.data >= addMesesIso(todayIso(), -12)).length]] }; }],
     ['nr07', () => { const P = S.empregados.filter((p) => p.situacao !== 'inativo' && pnOkE(p.empresaId)), es = S.empresas.filter((e) => pnOkE(e.id) && P.some((p) => p.empresaId === e.id));
