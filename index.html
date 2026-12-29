@@ -656,6 +656,8 @@ details.ref .tblbox{border:0;border-top:1px solid var(--line);border-radius:0}
 .px-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px dashed #B9C8DA;border-radius:12px;background:#F7FAFD}.px-bar .small{margin-right:4px}.px-imp{border-color:#1F6FD1}
 #emp-empregados[readonly]{background:#F1F5F9;color:#334155;cursor:not-allowed}
 .fh-box{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:10px 12px;border:1px dashed #B9C8DA;border-radius:10px;background:#F7FAFD}
+.lg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg-row .inp{flex:1 1 220px}.lnk{all:unset;cursor:pointer;color:var(--blue);font-weight:600;text-decoration:underline}.lnk:focus-visible{outline:2px solid var(--blue)}
+.lg-ok{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;margin-bottom:12px;border:1px solid #86EFAC;border-radius:12px;background:#F0FDF4;font-size:14px}.lg-cred{margin-top:6px;font-size:14px;overflow-wrap:anywhere}
 /* Empresas › Cadastro: tabela compacta, sem rolagem lateral */
 .emp-box{overflow-x:visible}.emp-tbl{table-layout:fixed}.emp-tbl th,.emp-tbl td{padding:10px 10px;overflow-wrap:break-word;white-space:normal}.emp-tbl th{white-space:normal;line-height:1.25}
 .emp-tbl .ec-e{width:30%}.emp-tbl .ec-c{width:19%}.emp-tbl .ec-a{width:21%}.emp-tbl .ec-g{width:12%}.emp-tbl .ec-s{width:10%}.emp-tbl .ec-x{width:108px}
@@ -1887,8 +1889,23 @@ function saveUser() {
   if (u.telefone && u.telefone.replace(/\D/g, '').length < 10) err.telefone = 'Telefone incompleto.';
   if (!userEmpIds(u).length) err.empresas = 'Selecione pelo menos uma empresa sob responsabilidade deste usuário.';
   if (Array.isArray(u.abas) && !u.abas.length) err.abas = 'Marque ao menos uma aba.';
+  const lEm = String(u.loginEmail != null ? u.loginEmail : (u.email || '')).trim().toLowerCase(), lSe = String(u.loginSenha || '');
+  const criarLogin = !u.contaId && podeCriarLogin() && !S.uLoginBusca && (lSe || (u.loginEmail != null && lEm));
+  if (criarLogin) { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lEm)) err.loginEmail = 'Informe um e-mail válido para o login.'; if (lSe.length < 8) err.loginSenha = 'A senha inicial precisa ter pelo menos 8 caracteres (use Gerar senha).'; }
   if (Object.keys(err).length) { set({ uErrors: err }); return; }
-  const rec = clone(u);
+  if (criarLogin) {
+    if (S.uLoginBusy) return;
+    S.uLoginBusy = true; render();
+    window.__MS_CONTAS.criar({ nome: String(u.nome || '').trim(), email: lEm, senha: lSe }).then((r) => {
+      S.uLoginBusy = false;
+      if (S.usuarios.some((x) => x.id !== S.uEditId && x.contaId === r.id)) { set({ uErrors: { loginEmail: 'Este login já está vinculado a outro usuário.' } }); return; }
+      u.contaId = r.id; S.uLoginOk = r.criada ? { nome: String(u.nome || '').trim(), email: lEm, senha: lSe } : null;
+      delete u.loginEmail; delete u.loginSenha; saveUser();
+      if (!r.criada) { showFlash('Já existia um login com o e-mail ' + lEm + '. Ele foi vinculado a este usuário (a senha dele não mudou).'); render(); }
+    }, (e) => { S.uLoginBusy = false; set({ uErrors: { loginEmail: (e && e.message) || 'Não foi possível criar o login.' } }); });
+    return;
+  }
+  const rec = clone(u); delete rec.loginEmail; delete rec.loginSenha;
   rec.nome = rec.nome.trim(); rec.email = em; rec.registro = String(rec.registro || '').trim();
   if (!(funcOf(rec.funcao) || {}).reg) rec.registro = '';
   rec.empresas = userEmpIds(rec);
@@ -2830,6 +2847,9 @@ const ACT = {
   menu: () => set({ menu: !S.menu }),
   empAddCC: () => { S.form.centros = (S.form.centros || []).concat([{ id: uid(), codigo: '', nome: '' }]); render(); const c = S.form.centros[S.form.centros.length - 1]; const el = document.getElementById('ecc-' + c.id + '-cod'); if (el) el.focus(); },
   empDelCC: (d) => { S.form.centros = S.form.centros.filter((c) => c.id !== d.id); S.form.setores.forEach((st) => { if (st.ccId === d.id) st.ccId = ''; }); delete S.errors.centros; render(); },
+  demoAsk: () => set({ demoAsk: true }),
+  demoNo: () => set({ demoAsk: false }),
+  demoGo: () => { S.demoAsk = false; demoCriar(); },
   empSetCar: (d) => set({ empSetCar: S.empSetCar === d.id ? '' : d.id }),
   empAddSet: () => { S.form.setores = S.form.setores.concat([{ id: uid(), nome: '', ccId: '', atividades: [] }]); render(); const st = S.form.setores[S.form.setores.length - 1]; const el = document.getElementById('eset-' + st.id); if (el) el.focus(); },
   empAddFun: () => { S.form.funcoes = (S.form.funcoes || []).concat([{ id: uid(), nome: '' }]); render(); const fu = S.form.funcoes[S.form.funcoes.length - 1]; const el = document.getElementById('efun-' + fu.id); if (el) el.focus(); },
@@ -2996,6 +3016,9 @@ const ACT = {
   plSalvar: () => savePlano(),
   phOpen: (d) => set({ phView: d.id }),
   uContaSet: (d) => { const hit = S.uContaHits.find((x) => x.id === d.id); if (hit) PROF[hit.id] = hit.name; S.uform.contaId = d.id; S.uContaQ = ''; S.uContaHits = []; render(); },
+  uGerarSenha: () => { S.uform.loginSenha = senhaGerar(); if (S.uform.loginEmail == null) S.uform.loginEmail = S.uform.email || ''; render(); },
+  uLoginBusca: () => set({ uLoginBusca: !S.uLoginBusca }),
+  uLoginOkFechar: () => set({ uLoginOk: null }),
   uContaClear: () => { S.uform.contaId = ''; render(); },
   phClose: () => set({ phView: '' }),
   phDel: (d) => removerFoto(d.tipo, d.id),
@@ -3398,7 +3421,7 @@ const ACT = {
   a7DelEx: (d) => { S.a7Form.exames = S.a7Form.exames.filter((x) => x.id !== d.id); render(); },
   a7ArqDel: () => { if (S.a7Form) { S.a7Form.arquivo = ''; S.a7Form.arquivoNome = ''; render(); } },
   clearU: () => set({ uMatriz: '', uFilial: '', uFunc: '', uEmpF: '' }),
-  newUser: () => set({ uContaQ: '', uContaHits: [], uView: 'form', uform: Object.assign(blankUser(), { abas: abasTodas() }), uEditId: null, uErrors: {}, uConfirmId: null }),
+  newUser: () => set({ uLoginBusca: false, uContaQ: '', uContaHits: [], uView: 'form', uform: Object.assign(blankUser(), { abas: abasTodas() }), uEditId: null, uErrors: {}, uConfirmId: null }),
   editUser: (d) => { const u = S.usuarios.find((x) => x.id === d.id); if (u) set({ uContaQ: '', uContaHits: [], uView: 'form', uform: normUser(clone(u)), uEditId: u.id, uErrors: {}, uConfirmId: null }); },
   cancelUser: () => set({ uView: 'list', uform: blankUser(), uEditId: null, uErrors: {} }),
   saveUser: () => saveUser(),
@@ -3480,7 +3503,8 @@ function viewEmpList() {
   let h = '<div class="pane"><div class="toolbar">' +
     '<div class="search">' + I.search + '<input id="emp-q" class="inp" type="search" aria-label="Buscar empresa" placeholder="Buscar por nome, CNPJ, cidade ou ramo" value="' + esc(S.query) + '" data-bind="query" data-live="1"></div>' +
     '<span class="small">' + plural(nm, 'matriz', 'matrizes') + ' · ' + plural(nf, 'filial', 'filiais') + '</span>' +
-    '<button class="btn btn-primary" data-act="newEmp">' + I.plus + 'Nova empresa</button></div>';
+    (S.isOwner ? '<button class="btn btn-ghost" data-act="demoAsk"' + (demoBusy ? ' disabled' : '') + '>' + (demoBusy ? 'Criando demonstração… ' + demoBusy : 'Criar empresa de demonstração') + '</button>' : '') + '<button class="btn btn-primary" data-act="newEmp">' + I.plus + 'Nova empresa</button></div>' +
+    (S.demoAsk ? '<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Criar a <b>UHE Demonstração</b>: usina hidrelétrica fictícia, grau de risco 3, com 26 empregados e toda a gestão de SST preenchida (catálogos, inventário HRN, treinamentos, ASOs, fichas de EPI, NR-10, NR-11, NR-12, NR-20, NR-23, NR-33, NR-35, CIPA e planos de ação). Para remover depois, exclua a empresa.</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" data-act="demoNo">Cancelar</button><button class="btn btn-azul btn-sm" data-act="demoGo">Criar</button></span></div>' : '');
   if (!all.length) {
     h += '<div class="empty"><div class="ic">' + I.bldg.replace(/20/g, '30') + '</div><h2>Nenhuma empresa cadastrada</h2><p>Cadastre a primeira empresa. Todos os módulos de NR vão se vincular a ela.</p></div>';
   } else if (!rows.length) {
@@ -3884,6 +3908,12 @@ function userEmpSummary(u) {
   return '<div class="num" style="font-weight:600">' + plural(ids.length, 'empresa', 'empresas') + '</div><div class="small">' + shown + (parts.length > 4 ? ' e mais ' + (parts.length - 4) : '') + '</div>';
 }
 function viewUserList() {
+  const h0 = viewUserList0();
+  if (!S.uLoginOk) return h0;
+  const L = S.uLoginOk, box = '<div class="lg-ok" role="status"><div><b>Login criado para ' + esc(L.nome) + '.</b> Envie estes dados à pessoa (a senha não aparece de novo):<div class="lg-cred">Endereço: <b>' + esc(location.origin) + '</b> · E-mail: <b>' + esc(L.email) + '</b> · Senha inicial: <b>' + esc(L.senha) + '</b></div></div><button class="btn btn-ghost btn-sm" data-act="uLoginOkFechar">Fechar</button></div>';
+  const i = h0.indexOf('>') + 1; return h0.slice(0, i) + box + h0.slice(i);
+}
+function viewUserList0() {
   if (!S.loaded.usuarios || !S.loaded.empresas) return '<div class="pane">' + loadingBox() + '</div>';
   const all = S.usuarios;
   const escopoU = S.uFilial ? [S.uFilial] : (S.uMatriz ? groupIds(S.uMatriz) : null);
@@ -3924,6 +3954,22 @@ function viewUserList() {
   }
   return h + '</div>';
 }
+/* login de acesso do usuário: no site cria o login (e-mail + senha inicial) e o liga ao cadastro; o login define as empresas e abas que a pessoa vê */
+const podeCriarLogin = () => !!(window.__MS_CONTAS && typeof window.__MS_CONTAS.criar === 'function');
+function senhaGerar() { const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const v = new Uint32Array(10); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(v) : v.forEach((x, i) => { v[i] = Math.floor(Math.random() * 1e9); }); return Array.from(v, (x) => A[x % A.length]).join(''); }
+function loginBox(u) {
+  const ue = S.uErrors || {}, nota = 'A pessoa entra no sistema com este login e vê somente as empresas e abas marcadas abaixo. Também é ele que permite à pessoa executar os planos de ação em que é responsável.';
+  let h = '<div class="field wide"><label for="u-login">Login de acesso ao sistema</label>';
+  if (u.contaId) h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="badge g1" style="font-size:13px">' + esc(profName(u.contaId) || 'Login vinculado') + '</span><button class="btn btn-ghost btn-sm" data-act="uContaClear">Desvincular login</button></div><span class="small">' + nota + '</span>';
+  else if (podeCriarLogin() && !S.uLoginBusca) {
+    const em = u.loginEmail != null ? u.loginEmail : (u.email || '');
+    h += '<div class="lg-row"><input id="u-login" class="inp' + (ue.loginEmail ? ' err' : '') + '" type="email" inputmode="email" placeholder="E-mail de login" aria-label="E-mail de login" value="' + esc(em) + '" data-bind="uform.loginEmail" autocomplete="off">' +
+      '<input id="u-senha" class="inp' + (ue.loginSenha ? ' err' : '') + '" placeholder="Senha inicial (mín. 8)" aria-label="Senha inicial" value="' + esc(u.loginSenha || '') + '" data-bind="uform.loginSenha" autocomplete="off"><button type="button" class="btn btn-ghost btn-sm" data-act="uGerarSenha">Gerar senha</button></div>' +
+      (ue.loginEmail ? '<span class="ferr">' + esc(ue.loginEmail) + '</span>' : '') + (ue.loginSenha ? '<span class="ferr">' + esc(ue.loginSenha) + '</span>' : '') +
+      '<span class="small">' + nota + ' O login é criado ao salvar; a pessoa troca a senha no botão com o nome dela. Deixe em branco para cadastrar sem login. <button type="button" class="lnk" data-act="uLoginBusca">A pessoa já tem login? Vincular um login existente</button></span>';
+  } else h += contaPicker(u) + '<span class="small">' + nota + (podeCriarLogin() ? ' <button type="button" class="lnk" data-act="uLoginBusca">Criar um login novo</button>' : '') + '</span>';
+  return h + '</div>';
+}
 function viewUserForm() {
   const u = S.uform, ue = S.uErrors;
   const f = funcOf(u.funcao);
@@ -3937,7 +3983,7 @@ function viewUserForm() {
     F({ id: 'email', label: 'E-mail', type: 'email', inputmode: 'email', ph: 'nome@empresa.com.br' }) +
     F({ id: 'telefone', label: 'Telefone', mask: 'tel', inputmode: 'tel', ph: '(00) 00000-0000' }) +
     F({ id: 'situacao', label: 'Situação' }, [{ v: 'ativo', t: 'Ativo' }, { v: 'inativo', t: 'Inativo' }]) +
-    '<div class="field wide"><label for="u-conta">Conta de acesso vinculada</label>' + contaPicker(u) + '<span class="small">A conta Claude com que esta pessoa entra no sistema. Usada para liberar as fotos do depois nos planos de ação em que ela é a responsável pela execução.</span></div>' +
+    loginBox(u) +
     '</div></fieldset>';
 
   const sel = userEmpIds(u);
@@ -5510,6 +5556,232 @@ const TR_MODAL = [['presencial', 'Presencial'], ['ead', 'EAD'], ['semi', 'Semipr
 const blankTrein = () => ({ nome: '', codigo: '', norma: '', cargaHoraria: '', cargaReciclagem: '', validadeMeses: '', modalidade: 'presencial', publico: '', conteudo: '', instrutor: '', obs: '', situacao: 'ativo', criadoPor: '', criadoEm: '' });
 const normTrein = (x) => Object.assign(blankTrein(), x);
 const trById = (id) => S.treinamentos.find((t) => t.id === id);
+/* ---------- Empresa de demonstração: usina hidrelétrica (grau 3, 26 empregados) com a gestão de SST preenchida ----------
+   Todos os nomes, documentos, CPFs, CNPJ, CAs e registros são fictícios. Excluir a empresa remove tudo (exclusão em cascata). */
+function demoCnpj(base12) {
+  const d = base12.split('').map(Number), calc = (n) => { const w = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = w.reduce((a, x, i) => a + x * d[i], 0) % 11; return s < 2 ? 0 : 11 - s; };
+  d.push(calc(12)); d.push(calc(13)); const t = d.join(''); return t.slice(0, 2) + '.' + t.slice(2, 5) + '.' + t.slice(5, 8) + '/' + t.slice(8, 12) + '-' + t.slice(12);
+}
+function demoCpf(n) {
+  const d = String(n).padStart(9, '0').split('').map(Number), c = (k) => { const s = d.slice(0, k).reduce((a, x, i) => a + x * (k + 1 - i), 0) % 11; return s < 2 ? 0 : 11 - s; };
+  d.push(c(9)); d.push(c(10)); const t = d.join(''); return t.slice(0, 3) + '.' + t.slice(3, 6) + '.' + t.slice(6, 9) + '-' + t.slice(9);
+}
+function demoAssinatura(nome) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = 100; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 100); g.fillStyle = '#123'; g.font = 'italic 30px "Segoe Script","Brush Script MT","Lucida Handwriting",cursive';
+    const p = String(nome).split(' '); g.fillText((p[0] || '') + ' ' + (p[p.length - 1] || ''), 14, 62);
+    g.strokeStyle = '#123'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(14, 74); g.bezierCurveTo(90, 86, 180, 66, 280, 76); g.stroke();
+    return cv.toDataURL('image/jpeg', 0.7);
+  } catch (e) { return ''; }
+}
+let demoBusy = '';
+function demoAcao(r) { const p = String(r.perigo || '');
+  return /Eletric/.test(p) ? 'Instalar barreiras físicas permanentes e intertravamento nas celas de média tensão' : /Ruído/.test(p) ? 'Enclausurar o regulador de velocidade e reavaliar a dosimetria após a obra' : /altura/i.test(p) ? 'Instalar linha de vida rígida na passarela e revisar a análise de riscos' : /água/.test(p) ? 'Instalar guarda-corpo e boias salva-vidas na crista da barragem' : /Postura/.test(p) ? 'Realizar Análise Ergonômica Preliminar e adequar o mobiliário' : /oxigênio/.test(p) ? 'Instalar ventilação forçada fixa e alarme de O₂ na caixa espiral' : /ponte|carga/i.test(p) ? 'Implantar plano de rigging e demarcação de área sob carga' : /peçonh|Animais/.test(p) ? 'Roçada periódica, controle de pragas e iluminação das áreas externas' : /Óleo|Produto|Fumos/.test(p) ? 'Instalar exaustão localizada e substituir por produtos de menor toxicidade' : 'Revisar as medidas de prevenção e reavaliar o risco'; }
+async function demoCriar() {
+  if (demoBusy) return;
+  const hoje = todayIso(), M = (n) => addMesesIso(hoje, n), D = (n) => addDays(hoje, n), agora = new Date().toISOString();
+  const fila = [], put = (key, rec) => { if (!rec.id) rec.id = uid(); if (!rec._ord) rec._ord = Date.now() + fila.length; if (!rec.criadoEm) rec.criadoEm = agora; rec.criadoPor = rec.criadoPor || S.myId || ''; rec.demo = true;
+    S[key] = (S[key] || []).filter((x) => x.id !== rec.id).concat([rec]); if (RAW[key]) RAW[key] = RAW[key].filter((x) => x.id !== rec.id).concat([rec]); fila.push([key, rec]); return rec; };
+  let base = '', tent = 0; do { base = String(10000000 + Math.floor(Math.random() * 89999999)) + '0001'; tent++; } while (S.empresas.some((e) => cleanCnpj(e.cnpj).slice(0, 8) === base.slice(0, 8)) && tent < 20);
+  /* ---- empresa ---- */
+  const SET = { cf: 'Casa de Força', se: 'Subestação', bar: "Barragem e Tomada d'Água", of: 'Oficina de Manutenção', adm: 'Administrativo' };
+  const car = {
+    cf: { edif: ['Alvenaria', 'Concreto pré-moldado'], cob: ['Laje de concreto'], piso: ['Industrial (epóxi / granilite)'], pe: ['Acima de 6 m'], vent: ['Natural', 'Exaustão mecânica'], ilum: ['Natural e artificial'], ener: ['Energia elétrica (baixa tensão)', 'Alta tensão / subestação', 'Sistemas hidráulicos pressurizados'], maq: ['Turbinas / geradores', 'Pontes rolantes / talhas'], prod: ['Óleos e graxas'], cond: ['Ruído elevado', 'Trabalho em altura', 'Espaço confinado', 'Proximidade de partes energizadas'] },
+    se: { edif: ['Área externa (céu aberto)'], cob: ['Sem cobertura'], piso: ['Terra / cascalho'], ilum: ['Natural e artificial'], ener: ['Alta tensão / subestação'], prod: ['Óleos e graxas'], cond: ['Proximidade de partes energizadas', 'Animais peçonhentos'] },
+    bar: { edif: ['Concreto pré-moldado', 'Área externa (céu aberto)'], cob: ['Sem cobertura'], piso: ['Concreto', 'Grade ou chapa metálica'], ilum: ['Natural e artificial'], ener: ['Sistemas hidráulicos pressurizados'], maq: ['Pontes rolantes / talhas'], cond: ['Trabalho em altura', 'Umidade / presença de água', 'Espaço confinado', 'Animais peçonhentos'] },
+    of: { edif: ['Alvenaria'], cob: ['Telha metálica'], piso: ['Concreto'], pe: ['De 3 a 6 m'], vent: ['Natural', 'Ventiladores'], ilum: ['Natural e artificial'], ener: ['Energia elétrica (baixa tensão)', 'Ar comprimido'], maq: ['Máquinas operatrizes', 'Ferramentas manuais e elétricas', 'Equipamentos de solda e corte'], prod: ['Óleos e graxas', 'Gases comprimidos'], cond: ['Ruído elevado'] },
+    adm: { edif: ['Alvenaria'], cob: ['Laje de concreto'], piso: ['Cerâmico / porcelanato'], pe: ['Até 3 m'], vent: ['Ar-condicionado'], ilum: ['Artificial'], ener: ['Energia elétrica (baixa tensão)'], maq: ['Computadores e mobiliário de escritório'], prod: ['Nenhum relevante'] } };
+  const centros = [{ id: uid(), codigo: 'CC-OPE', nome: 'Operação' }, { id: uid(), codigo: 'CC-MAN', nome: 'Manutenção' }, { id: uid(), codigo: 'CC-ADM', nome: 'Administração' }];
+  const ccDe = { cf: centros[0].id, se: centros[0].id, bar: centros[0].id, of: centros[1].id, adm: centros[2].id };
+  const setores = Object.keys(SET).map((k) => { const st = { id: uid(), nome: SET[k], ccId: ccDe[k], atividades: [], car: car[k], carObs: '' }; st.caracteristicas = setCarTexto(st); return st; });
+  const FUN = ['Gerente da Usina', 'Engenheiro Eletricista', 'Técnico de Segurança do Trabalho', 'Operador de Usina', 'Eletricista de Manutenção', 'Mecânico de Manutenção', 'Técnico Eletrotécnico', 'Auxiliar de Serviços Gerais', 'Assistente Administrativo'];
+  const E = put('empresas', Object.assign(blankForm(), { tipo: 'matriz', cnpj: demoCnpj(base), razao: 'Usina Hidrelétrica Demonstração Ltda. (TESTE)', fantasia: 'UHE Demonstração', ramo: 'Geração de energia elétrica – usina hidrelétrica', cnae: '3511-5/01', grau: '3', empregados: '26', empregadosInformadoEm: agora,
+    cep: '18800-000', logradouro: 'Estrada da Usina', numero: 'km 12', complemento: 'Empresa fictícia para testes', bairro: 'Zona Rural', cidade: 'Piraju', uf: 'SP', responsavel: 'Roberto Almeida Nunes', email: 'contato@uhe-demonstracao.exemplo', telefone: '(14) 3300-0000',
+    setores, centros, funcoes: FUN.map((n) => ({ id: uid(), nome: n })) }));
+  const eid = E.id;
+  /* ---- catálogo de treinamentos (lista padrão das NRs + específicos do setor elétrico) ---- */
+  trPadrao(eid).forEach((t) => put('treinamentos', t));
+  const TX = [['NR01 – Integração de segurança e saúde no trabalho', 'NR-01', '4', '', ''], ['NR06 – Uso, guarda e conservação de EPI', 'NR-06', '2', '', '24'], ['NR11 – Operação de ponte rolante', 'NR-11', '16', '8', '24'], ['NR12 – Operação segura de máquinas e equipamentos', 'NR-12', '8', '4', '24'],
+    ['NR23 – Brigada de incêndio (IT 17/2025)', 'NR-23', '16', '8', '12'], ['NR23 – Primeiros socorros', 'NR-23', '8', '4', '12'], ['NR33 – Resgate em espaços confinados', 'NR-33', '24', '8', '12'], ['NR35 – Resgate em altura', 'NR-35', '24', '8', '24']];
+  TX.forEach((x) => put('treinamentos', Object.assign(blankTrein(), { empresaId: eid, nome: x[0], norma: x[1], cargaHoraria: x[2], cargaReciclagem: x[3], validadeMeses: x[4], instrutor: 'Instrutor Exemplo (fictício)', obs: 'Empresa de demonstração.' })));
+  const T = (re) => (S.treinamentos.find((t) => t.empresaId === eid && re.test(t.nome)) || {}).id;
+  const tr = { int: T(/Integra/), epi: T(/NR06/), n10b: T(/NR10 – Curso b/), sep: T(/SEP/), n11: T(/ponte/), n12: T(/NR12/), brig: T(/Brigada/), ps: T(/socorros/), n33a: T(/autorizados e vigias/), n33s: T(/supervisores/), n33r: T(/NR33 – Resgate/), n35: T(/NR35 – Capac/), n35r: T(/NR35 – Resgate/), n20: T(/NR20 – Curso b/), cipa: T(/CIPA/) };
+  /* ---- catálogo de EPIs (CAs fictícios) ---- */
+  const EP = [['capacete', 'Capacete de segurança classe B com jugular', 'A', '91001', 'Capacete classe B (ensaio elétrico 20 kV)', ''], ['oculos', 'Óculos de segurança lente incolor', 'B', '91002', '', ''], ['plug', 'Protetor auditivo tipo plug de silicone', 'C', '91003', '', '90'], ['concha', 'Protetor auditivo tipo concha', 'C', '91004', '', ''],
+    ['pff2', 'Respirador PFF2 sem válvula', 'D', '91005', '', '15'], ['luvaiso', 'Luva isolante de borracha classe 2 (17 kV)', 'F', '91006', 'Usar com luva de cobertura de vaqueta. Ensaio dielétrico a cada 6 meses.', ''], ['vaqueta', 'Luva de vaqueta (cobertura e uso geral)', 'F', '91007', '', '30'], ['nitrilica', 'Luva nitrílica para produtos químicos', 'F', '91008', '', '30'],
+    ['calcado', 'Calçado de segurança com isolamento elétrico', 'G', '91009', '', '365'], ['perneira', 'Perneira contra picada de animais peçonhentos', 'G', '91010', '', ''], ['atpv', 'Vestimenta antichama ATPV 8 cal/cm² (camisa e calça)', 'H', '91011', 'ATPV mínimo definido no estudo de energia incidente.', '365'], ['cinto', 'Cinturão paraquedista com talabarte duplo e absorvedor', 'I', '91012', '', ''], ['colete', 'Colete salva-vidas classe III', 'E', '91013', '', '']];
+  const ep = {}; EP.forEach((x) => { ep[x[0]] = put('epis', Object.assign(blankEpi(), { empresaId: eid, nome: x[1], cat: x[2], ca: x[3], caValidade: M(30), fabricante: 'Fabricante Exemplo (fictício)', modelo: 'DEMO-' + x[3].slice(-2), tamanhos: 'Único', descricao: x[4], trocaDias: x[5], obs: 'CA fictício: empresa de demonstração.' })).id; });
+  /* ---- empregados ---- */
+  const NOMES = [['Roberto Almeida Nunes', 'Gerente da Usina', ['adm', 'cf'], 'Administrativo (horário comercial)'], ['Fernanda Ribeiro Costa', 'Engenheiro Eletricista', ['cf', 'se'], 'Administrativo (horário comercial)'], ['Juliana Martins Prado', 'Técnico de Segurança do Trabalho', ['cf', 'se', 'bar', 'of', 'adm'], 'Administrativo (horário comercial)'],
+    ['Carlos Eduardo Souza', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 diurno'], ['Marcos Vinícius Lima', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 diurno'], ['André Luiz Ferreira', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 diurno'], ['Paulo Henrique Rocha', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 diurno'],
+    ['Rafael Gomes Teixeira', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 noturno'], ['Diego Santos Moreira', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 noturno'], ['Thiago Barbosa Alves', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 noturno'], ['Leandro Pereira Dias', 'Operador de Usina', ['cf', 'se', 'bar'], '12x36 noturno'],
+    ['José Carlos Mendes', 'Eletricista de Manutenção', ['cf', 'se', 'of'], '1º turno'], ['Ricardo Nascimento Silva', 'Eletricista de Manutenção', ['cf', 'se', 'of'], '1º turno'], ['Wagner Oliveira Campos', 'Eletricista de Manutenção', ['cf', 'se', 'of'], '1º turno'], ['Fábio Cardoso Reis', 'Eletricista de Manutenção', ['cf', 'se', 'of'], '1º turno'], ['Gustavo Henrique Pinto', 'Eletricista de Manutenção', ['cf', 'se', 'of'], '1º turno'],
+    ['Antônio Marcos Vieira', 'Mecânico de Manutenção', ['cf', 'of', 'bar'], '1º turno'], ['Sérgio Augusto Lopes', 'Mecânico de Manutenção', ['cf', 'of', 'bar'], '1º turno'], ['Edson Ramos Batista', 'Mecânico de Manutenção', ['cf', 'of', 'bar'], '1º turno'], ['Luciano Freitas Monteiro', 'Mecânico de Manutenção', ['cf', 'of', 'bar'], '1º turno'],
+    ['Bruno César Araújo', 'Técnico Eletrotécnico', ['cf', 'se'], '1º turno'], ['Vinícius Correia Duarte', 'Técnico Eletrotécnico', ['cf', 'se'], '1º turno'],
+    ['Maria Aparecida Santos', 'Auxiliar de Serviços Gerais', ['adm', 'bar'], 'Administrativo (horário comercial)'], ['Rosângela Silva Moura', 'Auxiliar de Serviços Gerais', ['adm', 'bar'], 'Administrativo (horário comercial)'],
+    ['Patrícia Fernandes Lima', 'Assistente Administrativo', ['adm'], 'Administrativo (horário comercial)'], ['Camila Rodrigues Souza', 'Assistente Administrativo', ['adm'], 'Administrativo (horário comercial)']];
+  const ccF = { 'Operador de Usina': centros[0].id, 'Eletricista de Manutenção': centros[1].id, 'Mecânico de Manutenção': centros[1].id, 'Técnico Eletrotécnico': centros[1].id };
+  const P = NOMES.map((x, i) => put('empregados', Object.assign(blankEmpregado(), { empresaId: eid, nome: x[0], cpf: demoCpf(100200300 + i * 7919), nascimento: addYears(hoje, -(24 + (i * 7) % 30)), matricula: String(1001 + i), cargo: x[1], funcaoDesde: M(-(18 + (i * 5) % 60)), admissao: M(-(18 + (i * 5) % 60)),
+    setores: x[2].map((k) => SET[k]), setor: x[2].map((k) => SET[k]).join(', '), ccId: ccF[x[1]] || centros[2].id, turno: x[3], email: x[0].split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '@uhe-demonstracao.exemplo', situacao: 'ativo' })));
+  const pf = (f) => P.filter((p) => p.cargo === f);
+  /* troca de função com histórico: um operador que foi auxiliar */
+  P[10].funcoesHist = [{ funcao: 'Auxiliar de Operação', inicio: addYears(P[10].admissao, -2), fim: P[10].admissao, setores: [SET.cf] }];
+  /* ---- usuários e responsáveis ---- */
+  put('usuarios', Object.assign(blankUser(), { empregadoId: P[2].id, nome: P[2].nome, funcao: P[2].cargo, registro: 'MTE SP/000000 (fictício)', email: P[2].email, empresas: [eid], abas: abasTodas() }));
+  put('usuarios', Object.assign(blankUser(), { empregadoId: P[1].id, nome: P[1].nome, funcao: P[1].cargo, registro: 'CREA-SP 000000000 (fictício)', email: P[1].email, empresas: [eid], abas: abasTodas() }));
+  /* ---- inventário de riscos HRN ---- */
+  const AR = (setor, atividade, funcao, perigos) => perigos.forEach(([perigo, natureza, risco, consequencia, dph, po, fe, np, m]) => { const medidas = Object.keys(m); put('afp', { empresaId: eid, setor: SET[setor], atividade, funcao, perigo, natureza, risco, consequencia, dph, po, fe, np, medidas,
+    epis: (m.epi || []).map((k) => ep[k]), treins: (m.adm || []).map((k) => tr[k]).filter(Boolean), engpTxt: m.engp || '', engaTxt: m.enga || '', subsTxt: m.subs || '', elimTxt: m.elim || '', atualizadoEm: agora }); });
+  const ELET = (dph, po, fe, np, sep) => ['Eletricidade', 'Acidente', 'Choque Elétrico', 'Eletrocussão', dph, po, fe, np, { epi: ['capacete', 'luvaiso', 'vaqueta', 'calcado', 'atpv'], adm: sep ? ['n10b', 'sep', 'epi'] : ['n10b', 'epi'], engp: 'Desenergização, bloqueio e etiquetagem (LOTO), aterramento temporário, sinalização e barreiras' }];
+  const RUIDO = (fe) => ['Ruído', 'Físico', 'Exposição a', 'Perda capacidade auditiva', '4', '2', fe, '2', { epi: ['plug', 'concha'], adm: ['epi'], engp: 'Enclausuramento acústico das unidades geradoras e sinalização de uso obrigatório de protetor' }];
+  const ALT = (fe) => ['Trabalho em altura', 'Acidente', 'Queda de nível diferente', 'Fratura', '6', '1.5', fe, '2', { epi: ['cinto', 'capacete'], adm: ['n35'], engp: 'Guarda-corpos, linhas de vida e pontos de ancoragem certificados' }];
+  const PEC = ['Animais peçonhentos', 'Biológico', 'Picada', 'Envenenamento', '6', '2', '2.5', '2', { epi: ['perneira'] }];
+  ['Operador de Usina'].forEach((f) => { AR('cf', 'Operação e supervisão das unidades geradoras', f, [ELET('10', '1.5', '4', '2', true), RUIDO('4'), ALT('2.5'), ['Postura na sala de controle', 'Ergonômico', 'Posição antiergonômica', 'Dores musculares', '2', '2', '4', '2', { engp: 'Mobiliário regulável e pausas previstas na escala' }]]);
+    AR('se', 'Manobras e inspeção da subestação elevadora 13,8/138 kV', f, [ELET('15', '1.5', '2.5', '2', true), PEC]);
+    AR('bar', "Inspeção da barragem e operação das comportas da tomada d'água", f, [ALT('1'), ['Trabalho próximo à água', 'Acidente', 'Queda', 'Afogamento', '10', '1', '1', '2', { epi: ['colete'] }], PEC]); });
+  AR('cf', 'Manutenção elétrica de geradores, painéis e excitação', 'Eletricista de Manutenção', [ELET('10', '2', '4', '2', true), RUIDO('2.5'), ALT('2.5'), ['Atmosfera deficiente de oxigênio na caixa espiral', 'Acidente', 'Ausência ou Redução de Oxigênio', 'Asfixia', '10', '1', '1', '2', { adm: ['n33a'], enga: 'Monitoramento contínuo com detector multigás e ventilação forçada' }]]);
+  AR('se', 'Manutenção de disjuntores, seccionadoras e transformadores', 'Eletricista de Manutenção', [ELET('15', '1.5', '1', '2', true), PEC]);
+  AR('of', 'Bancada de reparos elétricos', 'Eletricista de Manutenção', [['Ferramentas manuais', 'Acidente', 'Manuseio', 'Corte', '2', '2', '2.5', '2', { epi: ['vaqueta', 'oculos'] }]]);
+  AR('cf', 'Manutenção mecânica de turbinas, mancais e regulador de velocidade', 'Mecânico de Manutenção', [RUIDO('4'), ['Movimentação de cargas com ponte rolante', 'Acidente', 'Queda de carga', 'Esmagamento', '10', '1.5', '2.5', '2', { adm: ['n11'], engp: 'Inspeção periódica da ponte e acessórios; isolamento da área sob a carga' }], ['Óleos lubrificantes e hidráulicos', 'Químico', 'Contato com', 'Irritação', '2', '2', '2.5', '2', { epi: ['nitrilica'] }], ['Atmosfera deficiente de oxigênio na caixa espiral', 'Acidente', 'Ausência ou Redução de Oxigênio', 'Asfixia', '10', '1', '1', '2', { adm: ['n33a'], enga: 'Monitoramento contínuo com detector multigás e ventilação forçada' }], ALT('2.5')]);
+  AR('of', 'Usinagem, soldagem e corte', 'Mecânico de Manutenção', [['Projeção de partículas', 'Acidente', 'Impacto de', 'Perda capacidade visual', '4', '2', '4', '2', { epi: ['oculos', 'vaqueta'], adm: ['n12'], engp: 'Proteções fixas e móveis intertravadas nas máquinas' }], ['Fumos de solda', 'Químico', 'Fumos Metálicos', 'Deficiência respiratória', '4', '2', '2.5', '2', { epi: ['pff2'], enga: 'Exaustão localizada na bancada de solda' }], RUIDO('2.5')]);
+  AR('bar', 'Manutenção das comportas e do pórtico rolante', 'Mecânico de Manutenção', [ALT('1'), ['Trabalho próximo à água', 'Acidente', 'Queda', 'Afogamento', '10', '1', '1', '2', { epi: ['colete'] }], PEC]);
+  AR('cf', 'Testes, medições e ajustes de proteção e controle', 'Técnico Eletrotécnico', [ELET('10', '1.5', '2.5', '2', true), RUIDO('2.5')]);
+  AR('se', 'Ensaios e comissionamento na subestação', 'Técnico Eletrotécnico', [ELET('15', '1.5', '1', '1', true), PEC]);
+  AR('cf', 'Inspeções de engenharia nas instalações elétricas', 'Engenheiro Eletricista', [ELET('10', '1.5', '1', '1', true)]);
+  AR('se', 'Inspeções de engenharia na subestação', 'Engenheiro Eletricista', [ELET('15', '1', '1', '1', true)]);
+  ['cf', 'se', 'bar', 'of'].forEach((k) => AR(k, 'Inspeções de segurança do trabalho', 'Técnico de Segurança do Trabalho', [['Eletricidade (inspeção sem intervenção)', 'Acidente', 'Choque Elétrico', 'Eletrocussão', '10', '1', '2.5', '1', { epi: ['capacete', 'calcado'], adm: ['n10b'] }]]));
+  AR('cf', 'Acompanhamento da operação', 'Gerente da Usina', [RUIDO('1')]);
+  ['Gerente da Usina', 'Técnico de Segurança do Trabalho', 'Assistente Administrativo'].forEach((f) => AR('adm', 'Atividades administrativas em computador', f, [['Postura sentada prolongada', 'Ergonômico', 'Postura', 'Dores crônicas na coluna/costas', '2', '2', '5', '1', { engp: 'Mobiliário regulável conforme a AEP' }]]));
+  AR('adm', 'Limpeza e conservação', 'Auxiliar de Serviços Gerais', [['Produtos de limpeza', 'Químico', 'Contato com', 'Irritação', '2', '2', '4', '1', { epi: ['nitrilica', 'oculos'] }]]);
+  AR('bar', 'Roçada e limpeza das áreas externas', 'Auxiliar de Serviços Gerais', [PEC, ['Exposição solar', 'Físico', 'Exposição a', 'Lesões epiteliais', '2', '2', '2.5', '1', { engp: 'Pausas à sombra e hidratação' }]]);
+  /* ---- treinamentos realizados (conforme o inventário e os papéis da NR-10/20/23/33/35) ---- */
+  const exec = (p, tid, data) => { const t = trById(tid); if (!t) return; put('trExec', Object.assign(blankTrExec(), { empresaId: eid, empregadoId: p.id, treinId: tid, treinNome: t.nome, data, carga: t.cargaHoraria, instrutor: t.instrutor || 'Instrutor Exemplo (fictício)', modalidade: 'presencial', vence: trVence(t, data), registradoPor: S.myId || '', registradoEm: agora })); };
+  const OBR = obrigacoesTrein().filter((o) => o.emp.empresaId === eid);
+  OBR.forEach((o, i) => { const vm = Number(o.t.validadeMeses) || 24; exec(o.emp, o.t.id, i % 11 === 3 ? addMesesIso(hoje, -vm + 1) : M(-(2 + (i * 3) % Math.max(3, vm - 4)))); });
+  P.forEach((p, i) => exec(p, tr.int, p.admissao));
+  /* ---- PCMSO e ASOs ---- */
+  put('pcmsos', Object.assign(blankPcmso(), { empresaId: eid, emissao: M(-5), vigInicio: M(-5), revisao: '1', relatorioData: M(-5), validade: M(7), medicoNome: 'Dra. Helena Martins (fictícia)', medicoCrm: '000000', medicoUf: 'SP', prestador: 'Clínica Ocupacional Exemplo', obs: 'Empresa de demonstração.' }));
+  P.forEach((p, i) => { const d = i % 9 === 4 ? M(-11) : M(-(1 + (i * 2) % 9)); put('asos', Object.assign(blankAso(), { empresaId: eid, empregadoId: p.id, tipo: 'periodico', dataExame: d, resultado: 'apto', riscos: p.cargo.indexOf('Admin') >= 0 ? 'Ergonômico' : 'Ruído; eletricidade; trabalho em altura', medicoNome: 'Dr. Paulo Esteves (fictício)', medicoCrm: '000001', medicoUf: 'SP', pcmsoMedico: 'Dra. Helena Martins (fictícia)', validade: addMesesIso(d, 12), periodoMeses: '12' })); });
+  /* ---- entregas de EPI (fichas) ---- */
+  const OE = obrigacoesEpi().filter((o) => o.emp.empresaId === eid && o.obrig);
+  P.forEach((p, i) => { const L = OE.filter((o) => o.emp.id === p.id); if (!L.length) return; const data0 = M(-(1 + i % 5)), data = data0, sig = demoAssinatura(p.nome), aid = uid();
+    if (sig) { S.sigCache[aid] = sig; fila.push(['entAssin', { id: aid, d: sig, w: 300, h: 100, empregadoId: p.id, data, criadoEm: agora, demo: true }]); }
+    const vistos = new Set(); L.forEach((o) => { if (vistos.has(o.epi.id)) return; vistos.add(o.epi.id); const dias = Number(o.epi.trocaDias) || 0, curto = dias > 0 && dias < 120, data = curto ? D(-(2 + i % Math.max(2, Math.floor(dias / 2)))) : data0, motivo = curto ? 'Troca periódica' : 'Primeira entrega';
+      put('entregas', Object.assign(blankEntrega(), { assinaturaId: sig ? aid : '', empresaId: eid, empregadoId: p.id, epiId: o.epi.id, epiNome: o.epi.nome, ca: o.epi.ca, data, qtd: o.epi.cat === 'C' && /plug/i.test(o.epi.nome) ? '2' : '1', motivo, proxTroca: dias > 0 ? addDays(data, dias) : '', registradoPor: S.myId || '', registradoEm: agora })); }); });
+  /* ---- NR-10: engenheiro responsável, autorizações, anuências, prontuário ---- */
+  const eng = put('nr10eng', Object.assign(blankEng(), { empresaId: eid, unidades: [eid], empregadoId: P[1].id, nome: P[1].nome, titulo: 'Engenheiro Eletricista', crea: 'CREA-SP 000000000 (fictício)', uf: 'SP', art: 'ART 0000000000 (fictícia)', inicio: M(-20), contato: P[1].email }));
+  delete eng._kind;
+  const AUT = []; const aut = (p, nivel, ten, ativ, extra) => AUT.push(put('nr10aut', Object.assign(blankAut(), { empresaId: eid, empregadoId: p.id, nivel, tensao: ten, atividades: ativ, areas: 'Casa de Força e Subestação', inicio: M(-6), validade: M(18) }, extra)));
+  aut(P[1], 'habilitado', { bt: true, at: true, sep: true }, ['inspecao', 'proximidade', 'desenergizado'], { formacao: 'Engenharia Elétrica', crea: 'CREA-SP 000000000 (fictício)' });
+  pf('Técnico Eletrotécnico').forEach((p) => aut(p, 'qualificado', { bt: true, at: true, sep: true }, ['inspecao', 'manutencao', 'proximidade', 'desenergizado'], { formacao: 'Técnico em Eletrotécnica' }));
+  pf('Eletricista de Manutenção').forEach((p) => aut(p, 'qualificado', { bt: true, at: true, sep: true }, ['manutencao', 'montagem', 'proximidade', 'desenergizado'], { formacao: 'Curso de eletricista de manutenção (SENAI)' }));
+  pf('Operador de Usina').forEach((p) => aut(p, 'capacitado', { bt: true, at: true, sep: true }, ['operacao', 'inspecao', 'proximidade'], { supervisor: P[1].nome + ' (engenheira responsável)' }));
+  const sigEng = demoAssinatura(P[1].nome);
+  AUT.forEach((a) => { const pe = pessoaById(a.empregadoId), d = anuDoc(a, eng, demoAssinatura(pe.nome), sigEng, a.inicio);
+    put('nr10anu', { empresaId: eid, autId: a.id, empregadoId: a.empregadoId, engId: eng.id, engNome: eng.nome, engCrea: eng.crea, nivel: a.nivel, data: a.inicio, validade: a.validade, blocks: d.blocks, rod: d.rod, arquivo: d.nome }); });
+  const doc = (t, campos) => { const f = Object.assign(blankDoc(t), { empresaId: eid }, campos); delete f._kind; f.validade = docCalc(f); put('nr10docs', f); };
+  doc('rti', { emissao: M(-8), numero: 'RTI-2026-01', responsavel: P[1].nome, crea: 'CREA-SP 000000000 (fictício)', art: 'ART 0000000001 (fictícia)', cargaKw: '24000', naoConf: '3', escopo: 'Casa de força, subestação elevadora 13,8/138 kV, serviços auxiliares CA/CC, quadros de distribuição e SPDA.', cronograma: 'Identificação de circuitos do QGBT (60 dias); adequação de barreiras no painel de excitação (90 dias); atualização dos diagramas unifilares (120 dias).' });
+  doc('spda', { estrutura: 'Casa de Força', emissao: M(-11), tipoInsp: 'completa', condicao: 'critica', nivel: 'II' });
+  doc('spda', { estrutura: 'Subestação elevadora', emissao: M(-11), tipoInsp: 'completa', condicao: 'critica', nivel: 'I' });
+  doc('atpv', { emissao: M(-20), metodo: 'ieee1584', responsavel: P[1].nome, crea: 'CREA-SP 000000000 (fictício)', energiaMax: '7.6', atpvMin: '8', categoria: '2' });
+  [['Subestação', 'SE-01', 'Subestação elevadora 13,8/138 kV', 'at', '138 kV'], ['Transformador', 'TR-01', 'Transformador elevador 13,8/138 kV – 30 MVA', 'at', '138 kV'], ['Gerador / grupo gerador', 'UG-01', 'Unidade geradora 1 – 12 MW', 'at', '13,8 kV'], ['Gerador / grupo gerador', 'UG-02', 'Unidade geradora 2 – 12 MW', 'at', '13,8 kV'], ['Quadro geral de baixa tensão (QGBT)', 'QGBT-01', 'QGBT dos serviços auxiliares', 'bt', '380/220 V'], ['Gerador / grupo gerador', 'GD-01', 'Grupo gerador diesel de emergência 250 kVA', 'bt', '380 V']].forEach(([c, tag, desc, nv, ten]) => { const f = Object.assign(blankSis(), { empresaId: eid, categoria: c, tag, descricao: desc, nivelTensao: nv, tensao: ten, setor: /Subest|Transf/.test(c) ? SET.se : SET.cf, diagramaRev: 'Rev. 3', diagramaData: M(-14) }); delete f._kind; put('nr10docs', f); });
+  const cons = Object.assign(blankCons(AUT[0]), { conselho: 'CREA', numero: 'CREA-SP 000000000 (fictício)', uf: 'SP', emissao: M(-30), validade: M(6) }); delete cons._kind; put('nr10docs', cons);
+  const INV = [['luva', 'Luva isolante classe 2 – par 1', 'LI-01', '2', '6'], ['luva', 'Luva isolante classe 2 – par 2', 'LI-02', '2', '6'], ['tapete', 'Tapete isolante 17 kV', 'TP-01', '2', '12'], ['bastao', 'Bastão de manobra telescópico', 'BM-01', '', '12'], ['detector', 'Detector de tensão por aproximação 1–138 kV', 'DT-01', '', '12'], ['aterramento', 'Conjunto de aterramento temporário 138 kV', 'AT-01', '', '12']];
+  INV.forEach(([cat, desc, tag, classe, per], i) => { const f = Object.assign(blankN10Inv(), { empresaId: eid, categoria: cat, descricao: desc, tag, classe, fabricante: 'Fabricante Exemplo (fictício)', setor: SET.se, local: 'Almoxarifado de EPC', periodicidade: per }); delete f._kind; const it = put('nr10inv', f);
+    const data = i < 2 ? M(-(i ? 5 : 2)) : M(-(i === 4 ? 12 : 7)); put('nr10docs', { empresaId: eid, tipo: 'ensaio', itemId: it.id, data, laboratorio: 'Laboratório de Ensaios Exemplo', laudo: 'LE-' + (1000 + i), tensaoEnsaio: classe ? '20 kV' : '', resultado: 'aprovado', responsavel: 'Laboratório Exemplo', validade: addMesesIso(data, Number(per)) }); });
+  /* ---- NR-11: ponte rolante e operadores ---- */
+  const pr = blankN11('eq'); delete pr._kind; const ponte = put('nr11eq', Object.assign(pr, { empresaId: eid, tipo: 'Ponte rolante', tag: 'PR-01', descricao: 'Ponte rolante da casa de força', fabricante: 'Fabricante Exemplo (fictício)', capacidade: '50000', unCap: 'kg', setor: SET.cf, local: 'Nave de montagem', treinId: tr.n11, placa: true, sinalSonoro: true, manual: true, checklist: true, periodicidade: '12', ultInsp: M(-5), inspResp: 'Inspetor Exemplo', inspLaudo: 'IN-2026-07', inspResultado: 'aprovado' }));
+  pf('Mecânico de Manutenção').slice(0, 3).forEach((p) => { const o = blankN11Op(); delete o._kind; put('nr11op', Object.assign(o, { empresaId: eid, empregadoId: p.id, equipamentos: [ponte.id], dataAut: M(-6), cartaoEmissao: M(-6) })); });
+  /* ---- NR-12: máquinas da oficina ---- */
+  [['Torno convencional', 'TC-01', 'Torno mecânico universal'], ['Furadeira de bancada / coluna', 'FC-01', 'Furadeira de coluna'], ['Esmeril / moto-esmeril', 'ES-01', 'Moto-esmeril de bancada']].forEach(([tipo, tag, desc]) => { const m = blankN12Maq(); delete m._kind; put('nr12maq', Object.assign(m, { empresaId: eid, tipo, tag, descricao: desc, fabricante: 'Fabricante Exemplo (fictício)', energia: 'eletrica', tensao: '380 V', setor: SET.of, local: 'Oficina', funcoes: ['Mecânico de Manutenção'], treinId: tr.n12, placa: true, manual: true })); });
+  /* ---- NR-20: diesel do grupo gerador ---- */
+  const l20 = blankN20Loc(); delete l20._kind; const loc20 = put('nr20loc', Object.assign(l20, { empresaId: eid, tag: 'TQ-01', nome: 'Tanque de diesel do grupo gerador', tipo: 'Tanque de consumo (gerador / caldeira)', setor: SET.cf, local: 'Área externa da casa de força', capMax: '1000', unidade: 'L', bacia: true, capBacia: '1100' }));
+  const p20 = blankN20Prod(); delete p20._kind; put('nr20prod', Object.assign(p20, { localId: loc20.id, empresaId: eid, produto: 'Óleo diesel S10', ptipo: 'combustivel', onu: '1202', quantidade: '800', unidade: 'L', recipiente: 'Tanque', nRec: '1' }));
+  pf('Operador de Usina').slice(0, 2).forEach((p) => { const a = blankN20Aut(); delete a._kind; put('nr20aut', Object.assign(a, { empresaId: eid, empregadoId: p.id, atividade: 'especifica', dataAut: M(-6) })); });
+  /* ---- NR-23: edificação, brigada por turno, recursos e AVCB ---- */
+  const dv = n23DivSug(E);
+  put('nr23edif', { id: eid, empresaId: eid, divisao: dv, risco: n23RiscoPad(dv), pop: '11', turnos: '4', popOrigem: 'cad', area: '4800', obs: 'Empresa de demonstração.' });
+  const cc = n23Calc(n23Dados(E)), porT = {};
+  (cc.turnosCalc || []).forEach((t) => { porT[t.turno] = t.n; });
+  const brig = [];
+  TURNOS.forEach((tu) => { const n = porT[tu] || 0; P.filter((p) => p.turno === tu).slice(0, n).forEach((p, i) => brig.push(put('nr23brig', { empresaId: eid, empregadoId: p.id, situacao: 'ativo', dataInicio: M(-4), funcao: i === 0 ? (tu === '1º turno' ? 'Chefe da brigada' : 'Líder') : 'Brigadista', turno: tu, treinId: tr.brig }))); });
+  brig.forEach((b, i) => { exec(pessoaById(b.empregadoId), tr.brig, M(-(3 + i % 6))); if (i % 3 === 0) exec(pessoaById(b.empregadoId), tr.ps, M(-(4 + i % 5))); });
+  [['Extintores', '28', 'Casa de força, subestação, oficina e administrativo', M(-6), '12'], ['Hidrantes', '6', 'Perímetro da casa de força', M(-4), '12'], ['Iluminação de emergência', '40', 'Rotas de fuga', M(-2), '12'], ['Alarme de incêndio', '1', 'Central na sala de controle', M(-13), '12'], ['Detecção de fumaça / calor', '1', 'Sala de painéis e baterias', M(-5), '12']].forEach(([tipo, q, local, ult, per]) => { const r = blankN23Rec(); delete r._kind; put('nr23rec', Object.assign(r, { empresaId: eid, tipo, quantidade: q, local, ultimaManut: ult, periodicidade: per })); });
+  const av = blankN23Avcb(); delete av._kind; put('nr23avcb', Object.assign(av, { empresaId: eid, tipo: 'AVCB', possui: 'sim', numero: '000000 (fictício)', emissao: M(-26), validade: M(10) }));
+  /* ---- NR-33: espaços confinados, autorizados, supervisor, resgate e equipamentos ---- */
+  const crit = { naoOcup: true, acessoLim: true, atmPerigo: true };
+  [['EC-01', 'Caixa espiral da unidade geradora 1', 'Galeria / túnel'], ['EC-02', 'Conduto forçado – trecho inferior', 'Tubulação / duto de grande diâmetro'], ['EC-03', 'Poço de drenagem da casa de força', 'Poço / poço de visita']].forEach(([tag, nome, tipo]) => { const m = blankN33(); delete m._kind; put('nr33ec', Object.assign(m, { empresaId: eid, tag, nome, tipo: N33_TIPOS.indexOf(tipo) >= 0 ? tipo : N33_TIPOS[0], setor: SET.cf, local: 'Casa de força', crit })); });
+  pf('Mecânico de Manutenção').concat(pf('Eletricista de Manutenção').slice(0, 2)).forEach((p) => { const a = blankN33Aut(); delete a._kind; put('nr33aut', Object.assign(a, { empresaId: eid, empregadoId: p.id, papeis: { aut: true, sup: false }, dataAut: M(-5) })); });
+  pf('Técnico Eletrotécnico').slice(0, 1).forEach((p) => { const a = blankN33Aut(); delete a._kind; put('nr33aut', Object.assign(a, { empresaId: eid, empregadoId: p.id, papeis: { aut: false, sup: true }, dataAut: M(-5) })); });
+  const res33 = pf('Eletricista de Manutenção').slice(2).concat(pf('Técnico Eletrotécnico').slice(1));
+  res33.forEach((p, i) => { const r = blankN33Res(); delete r._kind; put('nr33res', Object.assign(r, { empresaId: eid, tipo: 'interno', empregadoId: p.id, funcao: i === 0 ? 'lider' : (i === 3 ? 'socorrista' : 'resgatista'), ultSimulado: M(-4) })); });
+  const q33 = blankN33Eqp(); delete q33._kind; put('nr33eqp', Object.assign(q33, { empresaId: eid, cat: 'trab', tipo: 'multigas', descricao: 'Detector multigás 4 gases (O2, LEL, CO, H2S)', fabricante: 'Fabricante Exemplo (fictício)', serie: 'MG-0001', qtd: '2', periodicidade: '6', ultManut: M(-2), manutResp: 'Assistência técnica Exemplo', resultado: 'aprovado' }));
+  /* treinamentos dos papéis NR-33 */
+  pf('Mecânico de Manutenção').concat(pf('Eletricista de Manutenção').slice(0, 2)).forEach((p, i) => exec(p, tr.n33a, M(-(2 + i % 6))));
+  pf('Técnico Eletrotécnico').slice(0, 1).forEach((p) => exec(p, tr.n33s, M(-3)));
+  res33.forEach((p, i) => exec(p, tr.n33r, M(-(3 + i))));
+  /* ---- NR-35: locais, autorizados e equipe de resgate ---- */
+  [['TA-01', 'Passarela da ponte rolante', 'Passarela de ponte rolante', SET.cf], ['TA-02', "Comportas da tomada d'água", 'Torre / estrutura metálica', SET.bar], ['TA-03', 'Cobertura da casa de força', 'Telhado / cobertura', SET.cf]].forEach(([tag, nome, tipo, setor]) => { const m = blankN35(); delete m._kind; put('nr35loc', Object.assign(m, { empresaId: eid, tag, nome, tipo: N35_TIPOS.indexOf(tipo) >= 0 ? tipo : N35_TIPOS[0], setor, local: setor })); });
+  P.filter((p) => ['Operador de Usina', 'Eletricista de Manutenção', 'Mecânico de Manutenção'].indexOf(p.cargo) >= 0).forEach((p) => { const a = blankN35Aut(); delete a._kind; put('nr35aut', Object.assign(a, { empresaId: eid, empregadoId: p.id, papeis: { aut: true }, dataAut: M(-6) })); });
+  const res35 = pf('Mecânico de Manutenção').slice(0, 2).concat(pf('Operador de Usina').slice(0, 2));
+  res35.forEach((p, i) => { const r = blankN35Res(); delete r._kind; put('nr35res', Object.assign(r, { empresaId: eid, tipo: 'interno', empregadoId: p.id, funcao: i === 0 ? 'lider' : 'resgatista', ultSimulado: M(-5) })); exec(p, tr.n35r, M(-(4 + i))); });
+  /* ---- NR-05: CIPA (eleição concluída, gestão vigente) ---- */
+  const cand = [P[12], P[18], P[5], P[23]].map((p, i) => ({ id: uid(), empregadoId: p.id, nome: p.nome, numero: i + 1, cargo: p.cargo, inscricao: M(-5) }));
+  const res = { brancos: '1', nulos: '0' }; [9, 7, 5, 3].forEach((v, i) => { res['v_' + cand[i].id] = String(v); });
+  const dim = dimCipa('3', '26') || { ef: 1, su: 1 }, ind = { presId: P[0].id };
+  [P[0], P[2], P[21], P[24]].slice(0, dim.ef + dim.su).forEach((p, i) => { ind['r' + (i + 1)] = p.id; ind['c' + (i + 1)] = i < dim.ef ? 'Titular' : 'Suplente'; });
+  const ger = put('cipa', normGestao({ empresaId: eid, tipo: 'cipa', primeira: true, posse: M(-3), fim: addDays(addYears(M(-3), 1), -1), candidatos: cand, votantes: '24', eleitores: '26',
+    docs: { resultado: res, indicacao: ind, conv: { repLegalId: P[0].id }, treinamento: { fim: M(-3), modalidade: 'presencial', partic: Object.fromEntries(cand.slice(0, 2).map((c) => [c.empregadoId, true])) } }, obs: 'Empresa de demonstração.' }));
+  void ger;
+  cand.slice(0, 2).forEach((c) => exec(pessoaById(c.empregadoId), tr.cipa, M(-3)));
+  /* ---- TFCSA: horas-homem trabalhadas ---- */
+  for (let i = 1; i <= 6; i++) { const m = M(-i).slice(0, 7); put('hht', Object.assign(blankHht(), { empresaId: eid, mes: m, empProprios: '26', horasProprios: String(26 * 183), empTerceiros: '4', horasTerceiros: String(4 * 160) })); }
+  /* ---- planos de ação para os riscos residuais altos ---- */
+  /* ---- NR-12: análise de risco das máquinas (HRN, ABNT ISO/TR 14121-2) ---- */
+  const tst = P[2];
+  n10L('nr12maq').filter((m) => m.empresaId === eid).forEach((m) => { const a = blankN12Ar(); delete a._kind;
+    put('nr12ar', Object.assign(a, { maquinaId: m.id, empresaId: eid, data: M(-4), revisao: 1, respTipo: 'interno', respId: P[1].id, respNome: P[1].nome, respRegistro: 'CREA-SP 000000000 (fictício)', art: 'ART 0000000002 (fictícia)', uso: 'Usinagem e reparo de peças na manutenção', mauUso: 'Remover proteções; operar sem treinamento', fases: { operacao: true, manutencao: true, limpeza: true },
+      perigos: [Object.assign(n12Perigo(), { fase: 'operacao', zona: 'Zona de trabalho / ferramenta', perigo: 'Mecânico', descricao: 'Contato com partes móveis e projeção de cavacos', dph: '4', po: '1', fe: '4', np: '1', medidas: 'Proteção móvel intertravada, botão de emergência e óculos', dph2: '4', po2: '0.1', fe2: '4', np2: '1' })],
+      req: Object.fromEntries(N12_REQ.map(([k]) => [k, 'c'])), conclusao: 'apta', proxRev: M(20), obs: 'Empresa de demonstração.' })); });
+  /* ---- NR-33 e NR-35: análises de riscos dos locais ---- */
+  n10L('nr33ec').filter((m) => m.empresaId === eid).forEach((m) => { const a = blankN33Ar(); delete a._kind;
+    put('nr33ar', Object.assign(a, { ecId: m.id, empresaId: eid, data: M(-3), revisao: 1, respTipo: 'interno', respId: tst.id, respNome: tst.nome, respRegistro: 'MTE SP/000000 (fictício)', conteudo: 'Água residual após drenagem da unidade', nAcessos: '1', acessoTipo: 'vertical', acessoDim: '0,80 m', frequencia: 'Paradas de manutenção (semestral)', classe: 'II', atm: { o2def: true, toxica: true }, sinalizado: true, bloqueado: true, gases: { o2: true, lie: true, h2s: true, co: true },
+      medidas: 'Bloqueio das comportas e do distribuidor (LOTO), drenagem, ventilação forçada e monitoramento contínuo', nTrab: '2', nVig: '1', nSup: '1', nResg: '3', tipoResg: 'naoEntrante', tempoResp: '10 min', req: Object.fromEntries(N33_REQ.map(([k]) => [k, 'c'])), conclusao: 'liberado', proxRev: M(9), obs: 'Empresa de demonstração.' })); });
+  n10L('nr35loc').filter((m) => m.empresaId === eid).forEach((m) => { const a = blankN35Ar(); delete a._kind;
+    put('nr35ar', Object.assign(a, { locId: m.id, empresaId: eid, data: M(-3), revisao: 1, respTipo: 'interno', respId: tst.id, respNome: tst.nome, respRegistro: 'MTE SP/000000 (fictício)', altura: '12', rotina: 'rotineira', frequencia: 'Mensal', atividades: 'Inspeção e manutenção', spcq: { guardaCorpo: true }, anc: { lvFlex: true, ponto: true }, ancProjeto: true, ancSinal: true, ancInsp: M(-6), zlqDisp: '10',
+      nTrab: '2', nSup: '1', nResg: '2', tipoResg: 'equipe', tempoResp: '8 min', req: Object.fromEntries(N35_REQ.map(([k]) => [k, 'c'])), conclusao: 'liberado', proxRev: M(9), obs: 'Empresa de demonstração.' })); });
+  /* ---- NR-15: medições das exposições mapeadas e laudo ---- */
+  const l15 = put('nr15laudo', Object.assign(blankN15Laudo(), { empresaId: eid, titulo: 'Laudo de insalubridade 2026', tipo: 'Laudo de insalubridade', data: M(-4), respNome: P[1].nome, respRegistro: 'CREA-SP 000000000 (fictício)', proxRev: M(20) })); delete l15._kind;
+  n15Exposicoes().filter((x) => x.empresaId === eid && x.ag).forEach((x, i) => { const f = blankN15Med(); delete f._kind; Object.assign(f, { empresaId: eid, setor: x.setor, funcao: x.funcao, data: M(-4), laudoId: l15.id, respNome: P[1].nome, respRegistro: 'CREA-SP 000000000 (fictício)', equipamento: 'Dosímetro / bomba de amostragem (fictícios)', certificado: 'CAL-' + (200 + i) });
+    n15ApAg(f, x.ag.id); delete f._kind;
+    if (f.tipo === 'qual') f.qualit = 'nao';
+    else if (x.ag.id === 'ruido') { const v = /Casa de Força/.test(x.setor) ? (i % 3 === 0 ? 86.4 : 83.6) : 78.9; f.resultado = String(v); if (v > Number(f.lt)) { f.epiNeutraliza = true; f.epiCa = (ep.concha ? EP[3][3] : ''); } }
+    else { const lt = n15Num(f.lt); f.resultado = isFinite(lt) ? n15R1(lt * 0.3) : '0'; }
+    put('nr15med', f); });
+  /* ---- NR-16: conclusão das exposições (Anexo 4 · energia elétrica) e laudo ---- */
+  const l16 = put('nr16laudo', Object.assign(blankN16Laudo(), { empresaId: eid, titulo: 'Laudo de periculosidade 2026', data: M(-4), proxRev: M(20), respNome: P[1].nome, respRegistro: 'CREA-SP 000000000 (fictício)', agentes: ['eletricidade', 'inflamaveis'] })); delete l16._kind;
+  n16Exposicoes().filter((x) => x.empresaId === eid).forEach((x) => put('nr16ava', { key: x.key, empresaId: eid, conclusao: x.ind === 'improvavel' ? 'nao' : (x.ag.id === 'eletricidade' && x.ind === 'provavel') ? 'caracteriza' : 'nao', dataConclusao: M(-4), laudoId: l16.id }));
+  /* ---- treinamentos que passaram a ser exigidos pelos papéis cadastrados acima (NR-20 etc.) ---- */
+  obrigacoesTrein().filter((o) => o.emp.empresaId === eid && o.st.k !== 'ok').forEach((o, i) => exec(o.emp, o.t.id, M(-(1 + i % 4))));
+  /* ---- planos de ação (NR-01) para todos os riscos que pedem plano ---- */
+  const pend = n01Pendencias().filter((x) => x.r.empresaId === eid);
+  pend.forEach((x, i) => { const pa = blankN01Pa(); delete pa._kind; put('nr01pa', Object.assign(pa, { afpId: x.r.id, empresaId: eid, acao: demoAcao(x.r), medida: (x.r.medidas || []).indexOf('engp') >= 0 ? 'engp' : 'adm', respId: P[i % 2 ? 2 : 1].id, prazo: i === 0 ? D(-5) : D(30 + (i % 10) * 15), status: i % 4 === 3 ? 'andamento' : 'aberto' })); });
+  /* ---- grava ---- */
+  S.catMat = eid; FG = { mat: eid, fil: '' }; FG_LAST = null; try { localStorage.setItem('ms-filtro-empresa', JSON.stringify(FG)); } catch (e) { /* sem armazenamento */ }
+  if (!DB) { set({ sync: 'local' }); return; }
+  demoBusy = '0/' + fila.length; render();
+  let falhas = 0;
+  for (let i = 0; i < fila.length; i++) {
+    const [k, r] = fila[i]; demoBusy = (i + 1) + '/' + fila.length; if (i % 15 === 0) render();
+    try { await DB.collection(k).doc(String(r.id)).set(clone(r)); }
+    catch (err) { await new Promise((ok) => setTimeout(ok, 1500)); try { await DB.collection(k).doc(String(r.id)).set(clone(r)); } catch (e2) { falhas++; } }
+  }
+  demoBusy = ''; afpMarcar(); S.savedAt = new Date();
+  showFlash(falhas ? 'Empresa de demonstração criada com ' + falhas + ' falha(s) de gravação.' : 'Empresa de demonstração criada: ' + fila.length + ' registros (empregados, catálogos, inventário, NR-10, CIPA, brigada, resgate e mais).', falhas ? 'warn' : 'ok');
+  render();
+}
+
 /* Características do setor (Empresas › Cadastro): checklist por grupo; o texto gerado vai para o PGR (NR-01, 1.5.7.3.2 a) */
 const SET_CAR = [
   ['edif', 'Edificação', ['Alvenaria', 'Estrutura metálica', 'Concreto pré-moldado', 'Madeira', 'Contêiner', 'Área externa (céu aberto)', 'Subterrânea']],
@@ -9251,7 +9523,7 @@ function n23BrigSt(e, OB) {
   if (c.isento) st = { c: 'st-ok', t: 'Isento de brigada' };
   else if (c.manual) st = { c: 'st-warn', t: 'Dimensionar conforme a IT (' + c.txt + ')' };
   else if (M.length < c.exig) st = { c: 'st-bad', t: 'Faltam ' + plural(c.exig - M.length, 'brigadista', 'brigadistas') + ' (' + M.length + ' de ' + c.exig + ')' };
-  else if (c.turnosCalc && c.turnosCalc.some((t) => M.filter((r) => ((pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length < t.n)) { const F = c.turnosCalc.map((t) => [t, M.filter((r) => ((pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length]).filter(([t, q]) => q < t.n); st = { c: 'st-bad', t: 'Faltam brigadistas no ' + F.map(([t, q]) => t.turno + ' (' + q + ' de ' + t.n + ')').join(', ') }; }
+  else if (c.turnosCalc && c.turnosCalc.some((t) => M.filter((r) => (r.turno || (pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length < t.n)) { const F = c.turnosCalc.map((t) => [t, M.filter((r) => (r.turno || (pessoaById(r.empregadoId) || {}).turno || 'Turno não informado') === t.turno).length]).filter(([t, q]) => q < t.n); st = { c: 'st-bad', t: 'Faltam brigadistas no ' + F.map(([t, q]) => t.turno + ' (' + q + ' de ' + t.n + ')').join(', ') }; }
   else if (ok < M.length) st = { c: 'st-bad', t: plural(M.length - ok, 'brigadista sem treinamento válido', 'brigadistas sem treinamento válido') };
   else if (tr.some((s) => s.c === 'st-warn')) st = { c: 'st-warn', t: 'Treinamento vence em breve' };
   else st = { c: 'st-ok', t: 'Brigada completa e treinada (' + M.length + ' de ' + c.exig + ')' };
