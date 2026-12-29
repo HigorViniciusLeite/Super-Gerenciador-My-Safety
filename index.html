@@ -1430,7 +1430,7 @@ let afpLoading = false, afpMut = 0, afpTimer = null, afpIdsSig = '';
 function afpMarcar() { afpMut = Date.now(); clearTimeout(afpTimer); afpTimer = setTimeout(afpCarregar, 2500); }
 async function afpCarregar() {
   if (!DB || afpLoading) return;
-  const ids = (RAW.empresas || S.empresas || []).map((e) => e.id);
+  const ids = Array.from(new Set((RAW.empresas || S.empresas || []).map((e) => e.id).concat(Array.from(exclSets().ids))));
   afpLoading = true; const ini = Date.now(); const docs = [];
   try {
     for (const id of ids) {
@@ -1444,7 +1444,7 @@ async function afpCarregar() {
   onRemote('afp', { docs });
 }
 function afpAssinar() {
-  const sig = (RAW.empresas || []).map((e) => e.id).sort().join(',');
+  const sig = (RAW.empresas || []).map((e) => e.id).concat(Array.from(exclSets().ids).map((x) => 'x' + x)).sort().join(',');
   if (sig === afpIdsSig) return;
   afpIdsSig = sig; afpCarregar();
 }
@@ -1641,8 +1641,31 @@ function onConfig(snap) {
   renderRemoto();
 }
 
+/* Exclusões de empresa em andamento: enquanto a fila de exclusão roda (e se a página for fechada no meio),
+   o que o servidor ainda devolver da empresa excluída não volta para a tela e entra de novo na fila de exclusão. */
+const EXCL_KEY = 'ms-exclusoes', EXCL_DIAS = 7;
+let EXCL = (() => { try { const o = JSON.parse(localStorage.getItem(EXCL_KEY) || '{}') || {}; const lim = Date.now() - EXCL_DIAS * 864e5; Object.keys(o).forEach((k) => { if (!o[k] || !(o[k].em > lim)) delete o[k]; }); return o; } catch (e) { return {}; } })();
+const exclSalvar = () => { try { localStorage.setItem(EXCL_KEY, JSON.stringify(EXCL)); } catch (e) { /* sem armazenamento */ } };
+function exclSets() { const ids = new Set(), pes = new Set(); Object.keys(EXCL).forEach((k) => { (EXCL[k].ids || []).forEach((x) => ids.add(x)); (EXCL[k].pes || []).forEach((x) => pes.add(x)); }); return { ids, pes }; }
+function exclPertence(key, r, X) {
+  if (!r) return false;
+  if (key === 'empresas') return X.ids.has(r.id);
+  if (key === 'usuarios' || key === 'gestores' || key === 'config') return false;
+  return X.ids.has(r.empresaId) || X.ids.has(r.filialId) || (key === 'riscos' && X.ids.has(r.matrizId)) || ((key === 'cadris' || key === 'mtrs') && X.ids.has(r.geradorId)) || (!!r.empregadoId && X.pes.has(r.empregadoId));
+}
+const exclFila = [], exclVistos = new Set(); let exclRodando = false;
+async function exclProcessar() {
+  if (exclRodando || !DB) return; exclRodando = true;
+  try { await filaParalela(exclFila.splice(0), async ([k, rid]) => { try { await DB.collection(k).doc(String(rid)).delete(); } catch (err) { await new Promise((r) => setTimeout(r, 1500)); try { await DB.collection(k).doc(String(rid)).delete(); } catch (e2) { exclVistos.delete(k + '|' + rid); } } }); }
+  finally { exclRodando = false; }
+  if (exclFila.length) exclProcessar(); else { S.savedAt = new Date(); render(); }
+}
+function exclEnfileirar(k, rid) { const kk = k + '|' + rid; if (exclVistos.has(kk)) return; exclVistos.add(kk); exclFila.push([k, rid]); }
+/* executa as tarefas com algumas em paralelo (mais rápido que uma por vez, sem sobrecarregar o servidor) */
+async function filaParalela(itens, fn, n) { let i = 0; const w = async () => { while (i < itens.length) { const k = i++; await fn(itens[k], k); } }; await Promise.all(Array.from({ length: Math.min(n || 6, itens.length || 1) }, w)); }
 function onRemote(key, snap) {
   let list = snap.docs.filter((d) => d.exists).map((d) => clone(d.data()));
+  if (Object.keys(EXCL).length) { const X = exclSets(), fora = list.filter((r) => exclPertence(key, r, X)); if (fora.length) { list = list.filter((r) => !exclPertence(key, r, X)); fora.forEach((r) => exclEnfileirar(key, r.id)); exclProcessar(); } }
   if (firstSnap[key]) {
     firstSnap[key] = false;
     const ids = new Set(list.map((x) => x.id));
@@ -1742,16 +1765,19 @@ function empCascata(id) {
 }
 function empExcluirCascata(id) {
   const c = empCascata(id), porCol = {};
+  const assin = (S.entregas || []).filter((x) => x.assinaturaId && (c.ids.has(x.empresaId) || c.pes.has(x.empregadoId))).map((x) => ['entAssin', x.assinaturaId]);
   c.regs.forEach(([k, rid]) => { (porCol[k] = porCol[k] || new Set()).add(rid); });
   const fotos = ASSETS && porCol.epis ? S.epis.filter((x) => porCol.epis.has(x.id) && x.foto).map((x) => x.foto) : [];
   Object.keys(porCol).forEach((k) => { const del = porCol[k]; S[k] = S[k].filter((x) => !del.has(x.id)); if (RAW[k]) RAW[k] = RAW[k].filter((x) => !del.has(x.id)); });
   S.empresas = S.empresas.filter((e) => !c.ids.has(e.id)); if (RAW.empresas) RAW.empresas = RAW.empresas.filter((e) => !c.ids.has(e.id));
-  const fila = c.regs.concat(Array.from(c.ids).filter((x) => x !== id).map((x) => ['empresas', x]), [['empresas', id]]);
+  EXCL[id] = { em: Date.now(), ids: Array.from(c.ids), pes: Array.from(c.pes) }; exclSalvar();
+  /* a empresa (e as filiais) saem do servidor primeiro, para não reaparecerem; depois os registros vinculados */
+  const fila = [['empresas', id]].concat(Array.from(c.ids).filter((x) => x !== id).map((x) => ['empresas', x]), c.regs, assin);
   if (porCol.afp) afpMarcar();
   fotos.forEach((f) => { try { ASSETS.delete(f); } catch (e) { /* ok */ } });
   (S.usuarios || []).forEach((u) => { if (Array.isArray(u.empresas) && u.empresas.some((x) => c.ids.has(x))) upsert('usuarios', Object.assign({}, u, { empresas: u.empresas.filter((x) => !c.ids.has(x)) })); });
   if (S.isOwner) (S.gestores || []).forEach((g) => { if (Array.isArray(g.matrizes) && g.matrizes.some((x) => c.ids.has(x))) upsert('gestores', Object.assign({}, g, { matrizes: g.matrizes.filter((x) => !c.ids.has(x)) })); });
-  if (DB) (async () => { for (const [k, rid] of fila) { try { await DB.collection(k).doc(String(rid)).delete(); } catch (err) { await new Promise((r) => setTimeout(r, 1500)); try { await DB.collection(k).doc(String(rid)).delete(); } catch (e2) { set({ sync: 'error', syncErr: (e2 && e2.code) || 'unavailable' }); } } } S.savedAt = new Date(); render(); })();
+  if (DB) { fila.forEach(([k, rid]) => exclEnfileirar(k, rid)); exclProcessar(); }
   else set({ sync: 'local' });
   return { fil: c.ids.size - 1, regs: c.regs.length };
 }
@@ -3503,7 +3529,7 @@ function viewEmpList() {
   let h = '<div class="pane"><div class="toolbar">' +
     '<div class="search">' + I.search + '<input id="emp-q" class="inp" type="search" aria-label="Buscar empresa" placeholder="Buscar por nome, CNPJ, cidade ou ramo" value="' + esc(S.query) + '" data-bind="query" data-live="1"></div>' +
     '<span class="small">' + plural(nm, 'matriz', 'matrizes') + ' · ' + plural(nf, 'filial', 'filiais') + '</span>' +
-    (S.isOwner ? '<button class="btn btn-ghost" data-act="demoAsk"' + (demoBusy ? ' disabled' : '') + '>' + (demoBusy ? 'Criando demonstração… ' + demoBusy : 'Criar empresa de demonstração') + '</button>' : '') + '<button class="btn btn-primary" data-act="newEmp">' + I.plus + 'Nova empresa</button></div>' +
+    (S.isOwner && !S.empresas.some((e) => e.demo) ? '<button class="btn btn-ghost" data-act="demoAsk"' + (demoBusy ? ' disabled' : '') + '>' + (demoBusy ? 'Criando demonstração… ' + demoBusy : 'Criar empresa de demonstração') + '</button>' : '') + '<button class="btn btn-primary" data-act="newEmp">' + I.plus + 'Nova empresa</button></div>' +
     (S.demoAsk ? '<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Criar a <b>UHE Demonstração</b>: usina hidrelétrica fictícia, grau de risco 3, com 26 empregados e toda a gestão de SST preenchida (catálogos, inventário HRN, treinamentos, ASOs, fichas de EPI, NR-10, NR-11, NR-12, NR-20, NR-23, NR-33, NR-35, CIPA e planos de ação). Para remover depois, exclua a empresa.</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" data-act="demoNo">Cancelar</button><button class="btn btn-azul btn-sm" data-act="demoGo">Criar</button></span></div>' : '');
   if (!all.length) {
     h += '<div class="empty"><div class="ic">' + I.bldg.replace(/20/g, '30') + '</div><h2>Nenhuma empresa cadastrada</h2><p>Cadastre a primeira empresa. Todos os módulos de NR vão se vincular a ela.</p></div>';
@@ -5594,6 +5620,7 @@ function demoAcao(r) { const p = String(r.perigo || '');
   return /Eletric/.test(p) ? 'Instalar barreiras físicas permanentes e intertravamento nas celas de média tensão' : /Ruído/.test(p) ? 'Enclausurar o regulador de velocidade e reavaliar a dosimetria após a obra' : /altura/i.test(p) ? 'Instalar linha de vida rígida na passarela e revisar a análise de riscos' : /água/.test(p) ? 'Instalar guarda-corpo e boias salva-vidas na crista da barragem' : /Postura/.test(p) ? 'Realizar Análise Ergonômica Preliminar e adequar o mobiliário' : /oxigênio/.test(p) ? 'Instalar ventilação forçada fixa e alarme de O₂ na caixa espiral' : /ponte|carga/i.test(p) ? 'Implantar plano de rigging e demarcação de área sob carga' : /peçonh|Animais/.test(p) ? 'Roçada periódica, controle de pragas e iluminação das áreas externas' : /Óleo|Produto|Fumos/.test(p) ? 'Instalar exaustão localizada e substituir por produtos de menor toxicidade' : 'Revisar as medidas de prevenção e reavaliar o risco'; }
 async function demoCriar() {
   if (demoBusy) return;
+  if (S.empresas.some((e) => e.demo)) { showFlash('Já existe uma empresa de demonstração. Exclua a atual antes de criar outra.', 'warn'); render(); return; }
   demoBusy = 'preparando'; render();
   let ARQ = '', ARQN = '';
   try { if (ASSETS) { const bytes = blocksPdfBytes([{ sp: 6 }, { h: 'DOCUMENTO DE DEMONSTRAÇÃO' }, { sub: 'UHE Demonstração · empresa fictícia' }, { sp: 2 }, { p: 'Arquivo anexado automaticamente pela empresa de demonstração do Super Gerenciador My Safety, no lugar de laudos, diagramas, fichas e carteiras. Não tem valor legal. Substitua pelos documentos reais ao usar o sistema.' }], 'Documento de demonstração'); const res = await ASSETS.upload(new File([bytes], 'documento-demonstracao.pdf', { type: 'application/pdf' })); ASSET_URLS[res.id] = res.url; ARQ = res.id; ARQN = 'documento-demonstracao.pdf'; } } catch (e) { ARQ = ''; }
@@ -5806,12 +5833,11 @@ async function demoCriar() {
   S.catMat = eid; FG = { mat: eid, fil: '' }; FG_LAST = null; try { localStorage.setItem('ms-filtro-empresa', JSON.stringify(FG)); } catch (e) { /* sem armazenamento */ }
   if (!DB) { set({ sync: 'local' }); return; }
   demoBusy = '0/' + fila.length; render();
-  let falhas = 0;
-  for (let i = 0; i < fila.length; i++) {
-    const [k, r] = fila[i]; demoBusy = (i + 1) + '/' + fila.length; if (i % 15 === 0) render();
-    try { await DB.collection(k).doc(String(r.id)).set(clone(r)); }
-    catch (err) { await new Promise((ok) => setTimeout(ok, 1500)); try { await DB.collection(k).doc(String(r.id)).set(clone(r)); } catch (e2) { falhas++; } }
-  }
+  let falhas = 0, feitos = 0;
+  /* a empresa vai primeiro; o resto em paralelo */
+  const grava = async ([k, r]) => { try { await DB.collection(k).doc(String(r.id)).set(clone(r)); } catch (err) { await new Promise((ok) => setTimeout(ok, 1500)); try { await DB.collection(k).doc(String(r.id)).set(clone(r)); } catch (e2) { falhas++; } } feitos++; demoBusy = feitos + '/' + fila.length; if (feitos % 25 === 0) render(); };
+  await grava(fila[0]);
+  await filaParalela(fila.slice(1), grava, 6);
   demoBusy = ''; afpMarcar(); S.savedAt = new Date();
   showFlash(falhas ? 'Empresa de demonstração criada com ' + falhas + ' falha(s) de gravação.' : 'Empresa de demonstração criada: ' + fila.length + ' registros (empregados, catálogos, inventário, NR-10, CIPA, brigada, resgate e mais).', falhas ? 'warn' : 'ok');
   render();
