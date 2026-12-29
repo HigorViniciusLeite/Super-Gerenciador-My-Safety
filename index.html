@@ -360,6 +360,7 @@ button.pc-opt{border:0;border-left:1px solid var(--line,#C9D6E3);font:inherit;fo
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--sky-2);font-size:14px;color:var(--navy)}.chip .act{width:32px;height:32px}.chip.old{background:var(--warn-bg);border-color:var(--warn-line)}.chip small{color:var(--warn-ink)}
 .ec-row{display:grid;grid-template-columns:minmax(110px,.6fr) minmax(160px,1.4fr) 40px;gap:8px;align-items:center}
 .es-row{display:grid;grid-template-columns:minmax(150px,1fr) 40px;gap:8px;align-items:center}
+.es-car{grid-column:1 / -1;min-height:58px;resize:vertical;font-size:14px}.cd-rows .es-row+.es-row{margin-top:6px}
 @media (max-width:560px){.ec-row,.es-row{grid-template-columns:1fr 40px;padding-bottom:8px;border-bottom:1px solid var(--line)}.ec-row>input:nth-child(2),.es-row>select{grid-column:1 / 2}}
 .af-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#F7FAFD}
 .af-scroll .af-per{border:0;border-radius:0;background:transparent;min-width:max-content;grid-template-columns:150px 120px 130px 130px 76px 76px 76px 76px 120px 28px 190px 28px 190px 28px 170px 28px 170px 28px 170px 28px 170px 84px 130px 40px}
@@ -649,6 +650,9 @@ details.ref .tblbox{border:0;border-top:1px solid var(--line);border-radius:0}
 .ivf-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 @media(max-width:860px){.ivf-pw{grid-template-columns:1fr}.ivf-pl{border-right:0;border-bottom:1px solid var(--line);max-height:260px}.ivf-est{grid-template-columns:1fr}}
 
+.emp-casc td{background:#FEF2F2;color:#7F1D1D;font-size:13px;line-height:1.45;padding:10px 14px!important;border-top:0}
+@media(max-width:1150px){.emp-casc{display:block!important;grid-template-columns:none!important}.emp-casc td{display:block}}
+.px-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px dashed #B9C8DA;border-radius:12px;background:#F7FAFD}.px-bar .small{margin-right:4px}.px-imp{border-color:#1F6FD1}
 /* Empresas › Cadastro: tabela compacta, sem rolagem lateral */
 .emp-box{overflow-x:visible}.emp-tbl{table-layout:fixed}.emp-tbl th,.emp-tbl td{padding:10px 10px;overflow-wrap:break-word;white-space:normal}.emp-tbl th{white-space:normal;line-height:1.25}
 .emp-tbl .ec-e{width:30%}.emp-tbl .ec-c{width:19%}.emp-tbl .ec-a{width:21%}.emp-tbl .ec-g{width:12%}.emp-tbl .ec-s{width:10%}.emp-tbl .ec-x{width:108px}
@@ -697,8 +701,8 @@ const LOGO = '<img class="brand-logo" src="data:image/png;base64,iVBORw0KGgoAAAA
 const TABS = [
   { id: 'painel', label: 'Painel', title: 'Painel de Indicadores', subs: ['Visão Geral'] },
   { id: 'empresas', label: 'Empresas', title: 'Gestão de Empresas', subs: ['Indicadores', 'Cadastro'] },
-  { id: 'empregados', label: 'Empregados / Usuários', title: 'Empregados / Usuários', subs: ['Cadastro de Empregados', 'Cadastro de Usuários e Responsáveis'] },
-  { id: 'backup', label: 'Backup', title: 'Backup dos Dados', subs: ['Exportar e restaurar'], admin: true },
+  { id: 'empregados', label: 'Empregados', title: 'Empregados', subs: ['Cadastro de Empregados'] },
+  { id: 'usuarios', label: 'Usuários e Responsáveis', title: 'Usuários e Responsáveis', subs: ['Cadastro de Usuários e Responsáveis'] },
   { id: 'afiliados', label: 'Cadastro de Afiliados', title: 'Cadastro de Afiliados', subs: ['Cadastro de Afiliados'], admin: true },
   { id: 'tfcsa', code: 'TFCSA', short: 'Incidentes', title: 'TFCSA / Incidentes', subs: ['Indicadores', 'Registro de HHT', 'Registro de Incidentes', 'Investigações de Incidentes', 'Planos de Ação', 'Parâmetros de Classificação de Ocorrências'] },
   { id: 'planos', code: 'PA', short: 'Planos de Ação', title: 'Planos de Ação · todas as abas', subs: ['Planos de Ação'] },
@@ -1466,7 +1470,7 @@ function escopo(key, list) {
   if (key === 'usuarios') { const c = contaAtual(); return list.filter((u) => (u.empresas || []).some((id) => ids.has(id)) || (c && u.contaId === c)); }
   if (key === 'riscos') return list.filter((r) => ids.has(r.filialId || r.matrizId));
   if (key === 'cadris' || key === 'mtrs') return list.filter((x) => ids.has(x.geradorId));
-  if (CATALOGOS.indexOf(key) >= 0) return list.filter((x) => !x.empresaId || ids.has(x.empresaId));
+  if (CATALOGOS.indexOf(key) >= 0) { const ms = new Set(); (RAW.empresas || []).forEach((e) => { if (ids.has(e.id) && e.matrizId) ms.add(e.matrizId); }); return list.filter((x) => !x.empresaId || ids.has(x.empresaId) || ms.has(x.empresaId)); }
   return list.filter((x) => x && ids.has(x.empresaId));
 }
 function rescopeAll() {
@@ -1503,7 +1507,7 @@ async function connect() {
   const fail = (key) => (err) => set({ sync: 'error', syncErr: (err && err.code) || 'unavailable', loaded: Object.assign({}, S.loaded, { [key]: true }) });
   try { db.collection('empresas').limit(1000).onSnapshot((snap) => { onRemote('empresas', snap); afpAssinar(); }, fail('empresas')); }
   catch (err) { fail('empresas')({ code: 'invalid_argument' }); }
-  try { db.collection('config').limit(50).onSnapshot((snap) => onConfig(snap), fail('config')); }
+  try { db.collection('config').limit(1000).onSnapshot((snap) => onConfig(snap), fail('config')); }
   catch (err) { fail('config')({ code: 'invalid_argument' }); }
   try { db.collection('hht').limit(1000).onSnapshot((snap) => onRemote('hht', snap), fail('hht')); }
   catch (err) { fail('hht')({ code: 'invalid_argument' }); }
@@ -1708,6 +1712,32 @@ function upsert(key, rec) {
   if (RAW[key]) RAW[key] = RAW[key].some((x) => x.id === rec.id) ? RAW[key].map((x) => (x.id === rec.id ? rec : x)) : RAW[key].concat([rec]);
   writeDoc(key, rec);
 }
+/* Exclusão de empresa em cascata: a empresa, as filiais (se for matriz), os empregados e tudo que está vinculado a elas
+   (indicadores, planos de ação, inventário, ASOs, entregas de EPI, treinamentos, autorizações etc.). Catálogos e contas não são tocados. */
+const EMP_CASCATA_KEYS = ['epis', 'treinamentos', 'pxRiscos', 'empregados', 'cipa', 'reunioes', 'hht', 'incidentes', 'investigacoes', 'cadris', 'mtrs', 'afp', 'entregas', 'trExec', 'osEmit', 'vasos', 'qrcodes', 'pcmsos', 'asos', 'riscos',
+  'nr10eng', 'nr10aut', 'nr10anu', 'nr10inv', 'nr10docs', 'nr11eq', 'nr11ac', 'nr12maq', 'nr12ar', 'nr33ec', 'nr33ar', 'nr33aut', 'nr33res', 'nr33eqp', 'nr35loc', 'nr35ar', 'nr35aut', 'nr35res', 'nr20loc', 'nr20prod', 'nr20aut', 'nr15med', 'nr15laudo', 'nr16ava', 'nr16laudo', 'nr01pa', 'nr11op', 'nr23edif', 'nr23brig', 'nr23rec', 'nr23avcb', 'nr01pgr'];
+function empCascata(id) {
+  const ids = new Set([id]); (S.empresas || []).forEach((e) => { if (e.matrizId === id) ids.add(e.id); });
+  const pes = new Set((S.empregados || []).filter((p) => ids.has(p.empresaId)).map((p) => p.id));
+  const regs = [];
+  EMP_CASCATA_KEYS.forEach((k) => { const L = S[k]; if (!Array.isArray(L)) return; L.forEach((r) => { if (r && r.id != null && (ids.has(r.empresaId) || ids.has(r.filialId) || (k === 'riscos' && ids.has(r.filialId || r.matrizId)) || ((k === 'cadris' || k === 'mtrs') && ids.has(r.geradorId)) || (r.empregadoId && pes.has(r.empregadoId)))) regs.push([k, r.id]); }); });
+  return { ids, pes, regs };
+}
+function empExcluirCascata(id) {
+  const c = empCascata(id), porCol = {};
+  c.regs.forEach(([k, rid]) => { (porCol[k] = porCol[k] || new Set()).add(rid); });
+  const fotos = ASSETS && porCol.epis ? S.epis.filter((x) => porCol.epis.has(x.id) && x.foto).map((x) => x.foto) : [];
+  Object.keys(porCol).forEach((k) => { const del = porCol[k]; S[k] = S[k].filter((x) => !del.has(x.id)); if (RAW[k]) RAW[k] = RAW[k].filter((x) => !del.has(x.id)); });
+  S.empresas = S.empresas.filter((e) => !c.ids.has(e.id)); if (RAW.empresas) RAW.empresas = RAW.empresas.filter((e) => !c.ids.has(e.id));
+  const fila = c.regs.concat(Array.from(c.ids).filter((x) => x !== id).map((x) => ['empresas', x]), [['empresas', id]]);
+  if (porCol.afp) afpMarcar();
+  fotos.forEach((f) => { try { ASSETS.delete(f); } catch (e) { /* ok */ } });
+  (S.usuarios || []).forEach((u) => { if (Array.isArray(u.empresas) && u.empresas.some((x) => c.ids.has(x))) upsert('usuarios', Object.assign({}, u, { empresas: u.empresas.filter((x) => !c.ids.has(x)) })); });
+  if (S.isOwner) (S.gestores || []).forEach((g) => { if (Array.isArray(g.matrizes) && g.matrizes.some((x) => c.ids.has(x))) upsert('gestores', Object.assign({}, g, { matrizes: g.matrizes.filter((x) => !c.ids.has(x)) })); });
+  if (DB) (async () => { for (const [k, rid] of fila) { try { await DB.collection(k).doc(String(rid)).delete(); } catch (err) { await new Promise((r) => setTimeout(r, 1500)); try { await DB.collection(k).doc(String(rid)).delete(); } catch (e2) { set({ sync: 'error', syncErr: (e2 && e2.code) || 'unavailable' }); } } } S.savedAt = new Date(); render(); })();
+  else set({ sync: 'local' });
+  return { fil: c.ids.size - 1, regs: c.regs.length };
+}
 function remove(key, id) {
   S[key] = S[key].filter((x) => x.id !== id);
   if (RAW[key]) RAW[key] = RAW[key].filter((x) => x.id !== id);
@@ -1761,11 +1791,13 @@ function saveEmpresa() {
   rec.funcoes = (rec.funcoes || []).map((c) => ({ id: c.id, nome: String(c.nome || '').trim() }));
   rec.setores.forEach((st) => { if (st.ccId && !rec.centros.some((c) => c.id === st.ccId)) st.ccId = ''; });
   if (rec.tipo !== 'filial') rec.matrizId = '';
-  rec.setores = rec.setores.map((s) => Object.assign(s, { nome: s.nome.trim(), atividades: s.atividades.map((a) => Object.assign(a, { nome: a.nome.trim(), descricao: (a.descricao || '').trim() })) }));
+  rec.setores = rec.setores.map((s) => Object.assign(s, { nome: s.nome.trim(), caracteristicas: String(s.caracteristicas || '').trim(), atividades: s.atividades.map((a) => Object.assign(a, { nome: a.nome.trim(), descricao: (a.descricao || '').trim() })) }));
   rec.id = S.editId || uid();
   const msg = S.editId ? 'Empresa atualizada.' : 'Empresa cadastrada.';
   if (!S.isOwner && S.myId && !rec.gestorConta) rec.gestorConta = S.myId;
+  const nova = !S.editId;
   upsert('empresas', rec);
+  if (nova && (!isFilial(rec) || !rec.matrizId)) trCarregarPadrao(rec.id);
   Object.assign(S, { empView: 'list', form: blankForm(), errors: {}, editId: null }, resetSetorUI());
   showFlash(msg);
   render();
@@ -1812,7 +1844,8 @@ function abasPermitidas() {
   if ((RAW.gestores || []).some((g) => g.contaId && g.contaId === S.myId && gestorSt(g).ativo)) return null;
   const u = (RAW.usuarios || []).find((x) => x.situacao !== 'inativo' && x.contaId && x.contaId === S.myId);
   if (!u || !Array.isArray(u.abas)) return null;
-  return new Set(u.abas);
+  const ps = new Set(u.abas); if (ps.has('empregados')) ps.add('usuarios'); /* a tela de usuários era uma subpasta de Empregados */
+  return ps;
 }
 function abasFieldset(u, ue) {
   const sel = Array.isArray(u.abas) ? u.abas : abasTodas(), pode = podeGerirAbas(), allOn = sel.length === abasTodas().length;
@@ -2786,11 +2819,10 @@ const ACT = {
     const e = empById(d.id);
     if (!e) return;
     if (!isFilial(e) && S.empresas.some((x) => x.matrizId === e.id && isFilial(x))) { showFlash('Esta matriz tem filiais vinculadas. Exclua as filiais antes.', 'warn'); render(); return; }
-    if (S.riscos.some((r) => (r.filialId || r.matrizId) === e.id)) { showFlash('Esta empresa tem riscos avaliados na NR-01. Exclua as avaliações antes.', 'warn'); render(); return; }
     set({ confirmId: e.id });
   },
   cancelDel: () => set({ afConfirm: null, mtConfirm: null, cdConfirm: null, rgConfirm: null, clsAsk: '', ivConfirm: null, hConfirm: null, pConfirm: null, mConfirm: null, confirmId: null, rConfirmId: null, uConfirmId: null, a2Ask: '', q1Ask: '', cConfirm: null, hpAsk: '', x12Confirm: null, x33Confirm: null, x35Confirm: null, x20Confirm: null, x15Confirm: null, x16Confirm: null, x11Confirm: null, x23Confirm: null, x01PgrConf: '' }),
-  doDelEmp: (d) => { remove('empresas', d.id); S.confirmId = null; showFlash('Empresa excluída.'); render(); },
+  doDelEmp: (d) => { const n = empExcluirCascata(d.id); S.confirmId = null; showFlash('Empresa excluída' + (n.fil ? ' com ' + plural(n.fil, 'filial', 'filiais') : '') + (n.regs ? '. ' + plural(n.regs, 'registro vinculado também foi excluído', 'registros vinculados também foram excluídos') : '') + '.'); render(); },
   cancelEmp: () => set(Object.assign({ empView: 'list', form: blankForm(), editId: null, errors: {} }, resetSetorUI())),
   saveEmp: () => saveEmpresa(),
   addSetor: () => {
@@ -2830,7 +2862,7 @@ const ACT = {
   goEditEmp: (d) => { S.tab = 'empresas'; S.sub = 1; ACT.editEmp(d); },
   eMetric: (d) => set({ eMetric: d.m }),
   clearEInd: () => set({ eGrupo: '', eUf: '', eSeg: '' }),
-  goUsers: () => set({ tab: 'empregados', sub: 1, uView: 'list' }),
+  goUsers: () => set({ tab: 'usuarios', sub: 0, uView: 'list' }),
   goNr01: () => set({ tab: 'nr01', sub: 1, rView: 'list' }),
   goSesmt: () => set({ tab: 'nr04', sub: 0 }),
   clearN4: () => set({ n4Matriz: '', n4Filial: '' }),
@@ -2898,6 +2930,7 @@ const ACT = {
   afDelRow: (d) => { S.afForm.rows = S.afForm.rows.filter((p) => p.key !== d.k); render(); },
   afEdit: (d) => { const rs = afRowsDe(d.id); if (!rs.length) return; S.afOpen = true; S.afEditKey = d.id; S.afForm = { empresaId: rs[0].empresaId, setor: rs[0].setor, atividade: rs[0].atividade, funcao: rs[0].funcao || '', rows: rs.map((r) => ({ key: uid(), docId: r.id, perigo: r.perigo, natureza: r.natureza, risco: r.risco || '', consequencia: r.consequencia || '', dph: r.dph || '', po: r.po || '', fe: r.fe || '', np: r.np || '', medidas: (r.medidas || []).slice(), epis: (r.epis || []).slice(), treins: (r.treins || []).slice(), engpTxt: r.engpTxt || '', engaTxt: r.engaTxt || '', subsTxt: r.subsTxt || '', elimTxt: r.elimTxt || '' })) }; S.afErr = {}; render(); window.scrollTo(0, 0); const el = document.getElementById('af-atividade'); if (el) el.focus({ preventScroll: true }); },
   afAskDel: (d) => set({ afConfirm: d.id }),
+  trPadrao: () => { if (!CAT_MAT) { showFlash('Cadastre a empresa matriz antes.', 'warn'); render(); return; } const n = trCarregarPadrao(CAT_MAT); showFlash(n ? plural(n, 'treinamento normativo incluído', 'treinamentos normativos incluídos') + ' no catálogo.' : 'A lista padrão já está no catálogo.'); render(); },
   afPick: (d) => { set({ afSel: d.id, afConfirm: null }); if (window.innerWidth <= 1250) { const el = document.querySelector('.iv-det'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
   afNavEst: (d) => set({ afNavOpen: d.id, afSel: S.afSel && S.afSel.indexOf(d.id + '|') === 0 ? S.afSel : 'first:' + d.id, afConfirm: null }),
   afDoDel: (d) => { const rs = afRowsDe(d.id); rs.forEach((r) => remove('afp', r.id)); S.afConfirm = null; if (S.afEditKey === d.id) { S.afEditKey = null; S.afForm = Object.assign(blankAfp(), { empresaId: S.afEmp }); } showFlash('Atividade excluída (' + plural(rs.length, 'perigo', 'perigos') + ').'); render(); },
@@ -2945,6 +2978,10 @@ const ACT = {
   phDel: (d) => removerFoto(d.tipo, d.id),
   /* empregados */
   goEmpregados: () => set({ tab: 'empregados', sub: 0, pView: 'list' }),
+  pxExp: () => { pxExportar(false); },
+  pxModelo: () => { pxExportar(true); },
+  pxImpCancel: () => set({ pImp: null }),
+  pxImpOk: () => { pxImpGravar(); },
   pNew: () => set({ pView: 'form', pForm: Object.assign(blankEmpregado(), { empresaId: S.pEmp || '' }), pEditId: null, pErr: {} }),
   pEdit: (d) => { const x = pessoaById(d.id); if (x) set({ pView: 'form', pForm: normEmpregado(clone(x)), pEditId: x.id, pErr: {} }); },
   pDelSetor: (d) => { S.pForm.setores = S.pForm.setores.filter((n) => n !== d.n); render(); },
@@ -3439,6 +3476,8 @@ function viewEmpList() {
         '<td data-l="Setores"><div class="num">' + (ns ? plural(ns, 'setor', 'setores') : '—') + '</div><div class="small">' + (ns ? plural(na, 'atividade', 'atividades') : '') + '</div></td>' +
         '<td class="emp-acts">' + (S.confirmId === e.id ? confirmBox('doDelEmp', e.id) :
           '<button class="act" aria-label="Editar ' + esc(e.razao) + '" data-act="editEmp" data-id="' + esc(e.id) + '">' + I.edit + '</button><button class="act del" aria-label="Excluir ' + esc(e.razao) + '" data-act="askDelEmp" data-id="' + esc(e.id) + '">' + I.trash + '</button>') + '</td></tr>';
+      if (S.confirmId === e.id) { const c = empCascata(e.id), nf = c.ids.size - 1, nr = c.regs.length - c.pes.size;
+        h += '<tr class="emp-casc"><td colspan="6"><b>Atenção:</b> ao excluir ' + esc(estabName(e)) + ', também serão excluídos ' + [nf ? plural(nf, 'filial', 'filiais') : '', plural(c.pes.size, 'empregado', 'empregados'), plural(nr, 'outro registro vinculado', 'outros registros vinculados') + ' (inventário, planos de ação, ASOs, EPIs, treinamentos, indicadores etc.)'].filter(Boolean).join(', ') + '. Não há como desfazer.</td></tr>'; }
     });
     h += '</tbody></table></div>';
   }
@@ -3464,8 +3503,9 @@ function viewEmpForm() {
     '<div><button class="btn btn-ghost btn-sm" data-act="empAddCC">' + I.plus + 'Adicionar centro de custo</button></div></fieldset>';
   h += '<fieldset><legend>Setores</legend>' + (S.errors.setores ? '<span class="ferr">' + esc(S.errors.setores) + '</span>' : '') +
     (f.setores.length ? '<div class="cd-rows"><div class="es-row cd-rowh" aria-hidden="true"><span>Setor</span><span></span></div>' + f.setores.map((st) => '<div class="es-row"><input id="eset-' + st.id + '" class="inp" placeholder="Ex.: Casa de Máquinas" aria-label="Nome do setor" value="' + esc(st.nome) + '" data-eset="' + st.id + '|nome" autocomplete="off">' +
-      '<button class="act del" aria-label="Remover setor" data-act="empDelSet" data-id="' + esc(st.id) + '">' + I.trash + '</button>' + (st.atividades.length ? '<span class="small" style="grid-column:1 / -1">' + plural(st.atividades.length, 'atividade cadastrada', 'atividades cadastradas') + ' neste setor</span>' : '') + '</div>').join('') + '</div>' : '<p class="small" style="margin:0">Nenhum setor cadastrado.</p>') +
-    '<div><button class="btn btn-ghost btn-sm" data-act="empAddSet">' + I.plus + 'Adicionar setor</button></div><p class="small" style="margin:0">Os setores aparecem como sugestão no Inventário de Riscos e no Registro de Incidentes desta unidade.</p></fieldset>';
+      '<button class="act del" aria-label="Remover setor" data-act="empDelSet" data-id="' + esc(st.id) + '">' + I.trash + '</button>' +
+      '<textarea id="eset-' + st.id + '-car" class="inp es-car" rows="2" aria-label="Características do setor ' + esc(st.nome) + '" placeholder="Características do setor: edificação, área, ventilação, iluminação, piso, máquinas e equipamentos, processos e produtos utilizados. Este texto vai para o PGR." data-eset="' + st.id + '|caracteristicas">' + esc(st.caracteristicas || '') + '</textarea>' + (st.atividades.length ? '<span class="small" style="grid-column:1 / -1">' + plural(st.atividades.length, 'atividade cadastrada', 'atividades cadastradas') + ' neste setor</span>' : '') + '</div>').join('') + '</div>' : '<p class="small" style="margin:0">Nenhum setor cadastrado.</p>') +
+    '<div><button class="btn btn-ghost btn-sm" data-act="empAddSet">' + I.plus + 'Adicionar setor</button></div><p class="small" style="margin:0">Os setores aparecem como sugestão no Inventário de Riscos e no Registro de Incidentes desta unidade. As características de cada setor preenchem a descrição de ambiente e processo do PGR (NR-01, item 1.5.7.3.2).</p></fieldset>';
   const fus = f.funcoes || [];
   const fAuto = S.editId ? funcoesEmpregados(S.editId) : [];
   const fKs = new Set(fAuto.map((x) => keyOf(x.nome)));
@@ -4751,6 +4791,7 @@ function viewEmpregados() {
     '<div class="search">' + I.search + '<input id="p-q" class="inp" type="search" aria-label="Buscar empregado" placeholder="Buscar por nome, matrícula, setor ou cargo" value="' + esc(S.pQuery) + '" data-bind="pQuery" data-live="1"></div>' +
     '<select id="p-emp" class="inp" style="flex:0 1 260px" aria-label="Filtrar por empresa" data-bind="pEmp">' + opts.map((o) => '<option value="' + esc(o.v) + '"' + (o.v === S.pEmp ? ' selected' : '') + '>' + esc(o.t) + '</option>').join('') + '</select>' +
     '<button class="btn btn-primary" data-act="pNew">' + I.plus + 'Novo empregado</button></div>';
+  h += '<div class="px-bar"><span class="small"><b>Excel:</b> cadastro em massa</span><button class="btn btn-ghost btn-sm" data-act="pxExp"' + (all.length ? '' : ' disabled') + '>Exportar empregados (.xlsx)</button><button class="btn btn-ghost btn-sm" data-act="pxModelo">Modelo de importação</button><span class="ph-up btn btn-azul btn-sm">Importar planilha<input type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-pximp="1" aria-label="Importar planilha de empregados"></span></div>' + pxImpBox();
   const ativos = all.filter((x) => x.situacao !== 'inativo').length;
   h += '<p class="small" style="margin:0">' + plural(all.length, 'empregado cadastrado', 'empregados cadastrados') + ' (' + ativos + ' ativos)' + (rows.length !== all.length ? ' · ' + rows.length + ' no filtro' : '') + '. Os empregados cadastrados aqui podem ser responsáveis pelos planos de ação das reuniões da CIPA.</p>';
   if (!all.length) h += '<div class="empty"><div class="ic">' + I.badge.replace(/20/g, '30') + '</div><h2>Nenhum empregado cadastrado</h2><p>Cadastre os empregados de cada empresa.</p></div>';
@@ -4766,6 +4807,152 @@ function viewEmpregados() {
   }
   return h + '</div>';
 }
+/* ---------- Empregados: exportar e importar Excel (.xlsx) para cadastro em massa ---------- */
+const XLSX_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let xlsxP = null;
+function xlsxLib() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxP) xlsxP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = XLSX_CDN; sc.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('xlsx'))); sc.onerror = () => { xlsxP = null; rej(new Error('xlsx')); }; document.head.appendChild(sc); });
+  return xlsxP;
+}
+async function baixarArquivo(nome, bytes, mime) {
+  const blob = new Blob([bytes], { type: mime });
+  let dl = null;
+  try { dl = await window.claude.use('downloads'); } catch (err) { dl = null; }
+  if (dl) {
+    try { await dl.save({ filename: nome, data: blob }); showFlash('Arquivo gerado: ' + nome); }
+    catch (err) { if (!err || err.code !== 'declined') showFlash('Não foi possível baixar o arquivo neste visualizador (' + ((err && err.code) || 'erro') + ').', 'warn'); }
+    render(); return;
+  }
+  try { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  catch (err) { showFlash('Não foi possível baixar o arquivo neste visualizador.', 'warn'); render(); }
+}
+const PX_COLS = [['CNPJ da empresa', 'cnpj'], ['Empresa', 'empresa'], ['Nome', 'nome'], ['CPF', 'cpf'], ['Data de nascimento', 'nascimento'], ['Matrícula', 'matricula'], ['Cargo / função', 'cargo'], ['E-mail', 'email'], ['Telefone', 'telefone'], ['Data de admissão', 'admissao'], ['Situação', 'situacao'], ['Centro de custo (código)', 'cc'], ['Setores (separe com ;)', 'setores']];
+const pxDataBR = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '');
+async function pxExportar(modelo) {
+  let X; try { X = await xlsxLib(); } catch (err) { showFlash('Não foi possível carregar o gerador de Excel. Verifique a conexão com a internet e tente de novo.', 'warn'); render(); return; }
+  const emps = S.pEmp ? S.empresas.filter((e) => e.id === S.pEmp) : S.empresas.slice();
+  const lista = modelo ? [] : S.empregados.filter((x) => !S.pEmp || x.empresaId === S.pEmp).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const rows = [PX_COLS.map((c) => c[0])].concat(lista.map((x) => { const e = empById(x.empresaId) || {}, cc = (e.centros || []).find((c) => c.id === x.ccId);
+    return [e.cnpj || '', estabName(e), x.nome, x.cpf || '', pxDataBR(x.nascimento), x.matricula || '', x.cargo || '', x.email || '', x.telefone || '', pxDataBR(x.admissao), x.situacao === 'inativo' ? 'Inativo' : 'Ativo', cc ? cc.codigo : '', (x.setores || []).join('; ')]; }));
+  if (modelo && emps.length) rows.push([emps[0].cnpj || '', estabName(emps[0]), 'Nome Completo do Empregado (exemplo: apague esta linha)', '', '01/01/1990', '0001', 'Eletricista', '', '', '01/02/2024', 'Ativo', '', ((emps[0].setores || [])[0] || {}).nome || '']);
+  const wb = X.utils.book_new();
+  const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = [20, 26, 34, 16, 16, 12, 24, 28, 16, 16, 10, 20, 34].map((w) => ({ wch: w }));
+  X.utils.book_append_sheet(wb, ws, 'Empregados');
+  const ref = [['CNPJ da empresa', 'Empresa', 'Setor', 'Centro de custo (código)', 'Centro de custo (descrição)']];
+  emps.forEach((e) => { const sets = (e.setores || []).map((st) => st.nome).filter(Boolean), ccs = e.centros || [], n = Math.max(sets.length, ccs.length, 1);
+    for (let i = 0; i < n; i++) ref.push([e.cnpj || '', estabName(e), sets[i] || '', (ccs[i] || {}).codigo || '', (ccs[i] || {}).nome || '']); });
+  const ws2 = X.utils.aoa_to_sheet(ref); ws2['!cols'] = [20, 26, 30, 22, 30].map((w) => ({ wch: w }));
+  X.utils.book_append_sheet(wb, ws2, 'Setores e centros de custo');
+  const ins = [['Como preencher a planilha de empregados'], [''], ['Obrigatórios: Nome e a empresa (CNPJ da empresa ou nome da empresa exatamente como está no sistema).'], ['CPF: opcional; se informado, precisa ser válido. Empregado com o mesmo CPF já cadastrado é atualizado.'], ['Sem CPF, o empregado com a mesma matrícula na mesma empresa é atualizado. Os demais são cadastrados como novos.'], ['Datas: dd/mm/aaaa (ou data do Excel).'], ['Situação: Ativo ou Inativo (vazio = Ativo).'], ['Setores e centro de custo: use os nomes e códigos da aba "Setores e centros de custo". Vários setores: separe com ponto e vírgula.'], ['Na atualização, células vazias mantêm o que já está no cadastro.'], ['Não altere os títulos das colunas da aba "Empregados".']];
+  const ws3 = X.utils.aoa_to_sheet(ins); ws3['!cols'] = [{ wch: 120 }];
+  X.utils.book_append_sheet(wb, ws3, 'Instruções');
+  const out = X.write(wb, { bookType: 'xlsx', type: 'array' });
+  const d = new Date(), z = (n) => String(n).padStart(2, '0');
+  await baixarArquivo((modelo ? 'modelo-importacao-empregados' : 'empregados') + '-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.xlsx', out, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function pxData(v) {
+  if (v === '' || v == null) return '';
+  if (typeof v === 'number' && isFinite(v)) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+  const t = String(v).trim(); let m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  return null;
+}
+const pxDataOk = (iso) => { if (!iso) return true; const d = new Date(iso + 'T12:00:00'); return !isNaN(d) && iso === d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+async function pxImportar(file) {
+  let X; try { X = await xlsxLib(); } catch (err) { showFlash('Não foi possível carregar o leitor de Excel. Verifique a conexão com a internet e tente de novo.', 'warn'); render(); return; }
+  if (!/\.xlsx?$/i.test(file.name || '')) { showFlash('Use um arquivo do Excel (.xlsx).', 'warn'); render(); return; }
+  let aoa;
+  try { const wb = X.read(await file.arrayBuffer(), { type: 'array' }); const nome = wb.SheetNames.find((n) => keyOf(n) === 'empregados') || wb.SheetNames[0]; aoa = X.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: '' }); }
+  catch (err) { showFlash('Não foi possível ler este arquivo. Confira se é uma planilha do Excel (.xlsx).', 'warn'); render(); return; }
+  const nk = (t) => keyOf(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const hi = aoa.findIndex((r) => r.some((c) => nk(c) === 'nome'));
+  if (hi < 0) { set({ pImp: { arquivo: file.name, erroGeral: 'Não encontrei a linha de títulos com a coluna "Nome". Use o modelo baixado no botão Modelo de importação.' } }); return; }
+  const H = aoa[hi].map(nk), col = {};
+  H.forEach((h, i) => { let k = '';
+    if (/cnpj/.test(h)) k = 'cnpj'; else if (/^empresa|estabelecimento/.test(h)) k = 'empresa'; else if (h === 'nome' || /^nome( do| completo)/.test(h)) k = 'nome'; else if (/^cpf/.test(h)) k = 'cpf';
+    else if (/nascimento/.test(h)) k = 'nascimento'; else if (/matr/.test(h)) k = 'matricula'; else if (/cargo|funcao/.test(h)) k = 'cargo'; else if (/e-?mail/.test(h)) k = 'email'; else if (/telefone|celular/.test(h)) k = 'telefone';
+    else if (/admiss/.test(h)) k = 'admissao'; else if (/situa/.test(h)) k = 'situacao'; else if (/centro/.test(h)) k = 'cc'; else if (/setor/.test(h)) k = 'setores';
+    if (k && col[k] == null) col[k] = i; });
+  const cel = (r, k) => (col[k] == null ? '' : (r[col[k]] == null ? '' : r[col[k]]));
+  const txt = (r, k) => String(cel(r, k)).trim();
+  const linhas = [], vistosCpf = new Map(), vistosMat = new Map(), hoje = todayIso();
+  aoa.slice(hi + 1).forEach((r, i) => {
+    if (!r.some((c) => String(c).trim())) return;
+    const lin = hi + i + 2, er = [];
+    const nome = txt(r, 'nome'), cn = cleanCnpj(txt(r, 'cnpj')), en = nk(txt(r, 'empresa'));
+    let e = cn ? S.empresas.find((x) => cleanCnpj(x.cnpj) === cn) : null;
+    if (!e && en) e = S.empresas.find((x) => [estabName(x), x.razao, x.fantasia].some((n) => n && nk(n) === en));
+    if (!nome) er.push('Nome em branco');
+    if (!e) er.push(cn || en ? 'Empresa não encontrada no sistema (' + (txt(r, 'cnpj') || txt(r, 'empresa')) + ')' : 'Informe o CNPJ ou o nome da empresa');
+    const cpfT = txt(r, 'cpf').replace(/\.0$/, ''), cpf = cpfT ? cpfDig(cpfT).padStart(11, '0') : '';
+    if (cpf && !validCpf(cpf)) er.push('CPF inválido (' + cpfT + ')');
+    const nasc = pxData(cel(r, 'nascimento')), adm = pxData(cel(r, 'admissao'));
+    if (nasc === null || !pxDataOk(nasc)) er.push('Data de nascimento inválida'); else if (nasc && nasc > hoje) er.push('Data de nascimento futura');
+    if (adm === null || !pxDataOk(adm)) er.push('Data de admissão inválida'); else if (adm && nasc && adm < nasc) er.push('Admissão anterior ao nascimento');
+    const email = txt(r, 'email'); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) er.push('E-mail inválido');
+    const mat = txt(r, 'matricula').replace(/\.0$/, '');
+    const sitT = nk(txt(r, 'situacao')); const situacao = sitT ? (/^inat/.test(sitT) ? 'inativo' : (/^ativ/.test(sitT) ? 'ativo' : null)) : '';
+    if (situacao === null) er.push('Situação deve ser Ativo ou Inativo');
+    let setores = null, ccId = null;
+    if (e) {
+      const sT = txt(r, 'setores');
+      if (sT) { setores = []; sT.split(/\s*[;|]\s*/).filter(Boolean).forEach((n) => { const st = (e.setores || []).find((x) => nk(x.nome) === nk(n)); if (st) { if (setores.indexOf(st.nome) < 0) setores.push(st.nome); } else er.push('Setor "' + n + '" não existe em ' + estabName(e)); }); }
+      const cT = txt(r, 'cc').replace(/\.0$/, '');
+      if (cT) { const c = (e.centros || []).find((x) => nk(x.codigo) === nk(cT) || nk(x.nome) === nk(cT)); if (c) ccId = c.id; else er.push('Centro de custo "' + cT + '" não existe em ' + estabName(e)); }
+    }
+    if (cpf) { if (vistosCpf.has(cpf)) er.push('CPF repetido na planilha (linha ' + vistosCpf.get(cpf) + ')'); else vistosCpf.set(cpf, lin); }
+    if (e && mat) { const k = e.id + '|' + mat; if (vistosMat.has(k)) er.push('Matrícula repetida na planilha para a mesma empresa (linha ' + vistosMat.get(k) + ')'); else vistosMat.set(k, lin); }
+    let atual = null;
+    if (e) atual = (cpf && S.empregados.find((x) => cpfDig(x.cpf) === cpf)) || (!cpf && mat ? S.empregados.find((x) => x.empresaId === e.id && String(x.matricula || '').trim() === mat) : null) || null;
+    if (atual && e && atual.empresaId !== e.id && mat && S.empregados.some((x) => x.id !== atual.id && x.empresaId === e.id && String(x.matricula || '').trim() === mat)) er.push('Matrícula já usada por outro empregado nesta empresa');
+    if (!atual && e && mat && S.empregados.some((x) => x.empresaId === e.id && String(x.matricula || '').trim() === mat)) er.push('Matrícula já usada por outro empregado nesta empresa (CPF diferente)');
+    const base = atual ? clone(atual) : blankEmpregado(), put = (k, v) => { if (v !== '' && v != null) base[k] = v; };
+    if (e) base.empresaId = e.id;
+    put('nome', nome); put('cpf', cpf ? cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : ''); put('nascimento', nasc); put('matricula', mat); put('cargo', txt(r, 'cargo')); put('email', email); put('telefone', txt(r, 'telefone').replace(/\.0$/, '')); put('admissao', adm); put('situacao', situacao);
+    if (setores) { base.setores = setores; base.setor = setores.join(', '); }
+    if (ccId) base.ccId = ccId;
+    if (!atual) base.situacao = base.situacao || 'ativo';
+    linhas.push({ lin, nome: nome || '(sem nome)', emp: e ? estabName(e) : '', acao: atual ? 'atualizar' : 'novo', erros: er, rec: base });
+  });
+  set({ pImp: { arquivo: file.name, linhas } });
+}
+function pxImpBox() {
+  const P = S.pImp; if (!P) return '';
+  if (P.erroGeral) return '<section class="panel px-imp"><div class="panel-h"><h3>Importação: ' + esc(P.arquivo) + '</h3></div><p class="ferr" style="margin:0">' + esc(P.erroGeral) + '</p><div class="formbar"><button class="btn btn-ghost" data-act="pxImpCancel">Fechar</button></div></section>';
+  const tile = (label, value, sub, tone) => '<div class="kpi' + (tone ? ' k-' + tone : '') + '"><span class="cap" style="margin:0">' + label + '</span><span class="kpi-n num">' + value + '</span><span class="small">' + sub + '</span></div>';
+  const ok = P.linhas.filter((l) => !l.erros.length), bad = P.linhas.filter((l) => l.erros.length), nv = ok.filter((l) => l.acao === 'novo').length, at = ok.length - nv;
+  const total = S.empregados.length + nv;
+  let h = '<section class="panel px-imp"><div class="panel-h"><h3>Conferência da importação</h3><span class="small">' + esc(P.arquivo) + ' · ' + plural(P.linhas.length, 'linha', 'linhas') + '</span></div>' +
+    '<div class="kpis c5-kpis">' + tile('Novos empregados', nv, 'serão cadastrados', nv ? 'ok' : '') + tile('Atualizações', at, 'empregados já cadastrados') + tile('Linhas com erro', bad.length, bad.length ? 'não serão importadas' : 'nenhuma', bad.length ? 'bad' : 'ok') + '</div>';
+  if (total > 1000 && !window.__MS_SERVIDOR) h += '<p class="ferr" style="margin:0">Com esta importação o sistema passaria de 1.000 empregados cadastrados, e só os 1.000 primeiros aparecem nas telas. Importe em partes ou fale com o suporte antes de seguir.</p>';
+  if (bad.length) h += '<div class="tblbox" style="max-height:320px;overflow:auto"><table class="tbl"><thead><tr><th>Linha</th><th>Empregado</th><th>O que corrigir</th></tr></thead><tbody>' + bad.map((l) => '<tr><td class="num">' + l.lin + '</td><td>' + esc(l.nome) + '<div class="small">' + esc(l.emp) + '</div></td><td>' + l.erros.map(esc).join('<br>') + '</td></tr>').join('') + '</tbody></table></div>';
+  if (ok.length) h += '<details><summary class="small" style="cursor:pointer">Ver os ' + ok.length + ' empregados que serão importados</summary><div class="tblbox" style="max-height:320px;overflow:auto;margin-top:8px"><table class="tbl"><thead><tr><th>Linha</th><th>Empregado</th><th>Empresa</th><th>Ação</th></tr></thead><tbody>' + ok.map((l) => '<tr><td class="num">' + l.lin + '</td><td>' + esc(l.nome) + '</td><td>' + esc(l.emp) + '</td><td>' + (l.acao === 'novo' ? 'Cadastrar' : 'Atualizar') + '</td></tr>').join('') + '</tbody></table></div></details>';
+  h += '<div class="formbar"><button class="btn btn-ghost" data-act="pxImpCancel">Cancelar</button>' + (ok.length ? '<button class="btn btn-primary" data-act="pxImpOk"' + (S.pxBusy ? ' disabled' : '') + '>' + (S.pxBusy ? 'Gravando… ' + S.pxBusy : 'Importar ' + plural(ok.length, 'empregado', 'empregados')) + '</button>' : '') + '</div></section>';
+  return h;
+}
+async function pxImpGravar() {
+  const P = S.pImp; if (!P || !P.linhas || S.pxBusy) return;
+  const ok = P.linhas.filter((l) => !l.erros.length), agora = Date.now();
+  const recs = ok.map((l, i) => { const r = clone(l.rec); if (!r.id) r.id = uid(); r.setor = (r.setores || []).join(', '); if (!r._ord) r._ord = agora + i; return r; });
+  recs.forEach((r) => { const i = S.empregados.findIndex((x) => x.id === r.id); if (i >= 0) S.empregados[i] = r; else S.empregados.push(r); if (RAW.empregados) { const j = RAW.empregados.findIndex((x) => x.id === r.id); if (j >= 0) RAW.empregados[j] = r; else RAW.empregados.push(r); } });
+  S.empregados = S.empregados.slice(); if (RAW.empregados) RAW.empregados = RAW.empregados.slice();
+  const empIds = Array.from(new Set(recs.map((r) => r.empresaId)));
+  if (!DB) { set({ pImp: null, sync: 'local' }); return; }
+  let falhas = 0;
+  for (let i = 0; i < recs.length; i++) {
+    S.pxBusy = (i + 1) + '/' + recs.length; if (i % 10 === 0) render();
+    const body = clone(recs[i]);
+    try { await DB.collection('empregados').doc(String(body.id)).set(body); }
+    catch (err) { await new Promise((r) => setTimeout(r, 1500)); try { await DB.collection('empregados').doc(String(body.id)).set(body); } catch (e2) { falhas++; } }
+  }
+  S.pxBusy = ''; S.pImp = null; S.savedAt = new Date();
+  sincNumEmpregados(empIds);
+  showFlash(falhas ? 'Importação concluída com ' + falhas + ' falha(s) de gravação. Importe a planilha de novo para completar.' : plural(recs.length, 'empregado importado', 'empregados importados') + ' da planilha.', falhas ? 'warn' : 'ok');
+  render();
+}
+
 /* Nº de empregados da empresa: sobe sozinho quando os empregados ativos cadastrados no CNPJ passam do número informado */
 let sincT = null;
 function sincAoAbrir() { clearTimeout(sincT); sincT = setTimeout(() => { if (S.isOwner && S.loaded.empresas && S.loaded.empregados && !S.voteMode && !S.crachaMode) sincNumEmpregados(); }, 600); }
@@ -5279,6 +5466,101 @@ const TR_MODAL = [['presencial', 'Presencial'], ['ead', 'EAD'], ['semi', 'Semipr
 const blankTrein = () => ({ nome: '', codigo: '', norma: '', cargaHoraria: '', cargaReciclagem: '', validadeMeses: '', modalidade: 'presencial', publico: '', conteudo: '', instrutor: '', obs: '', situacao: 'ativo', criadoPor: '', criadoEm: '' });
 const normTrein = (x) => Object.assign(blankTrein(), x);
 const trById = (id) => S.treinamentos.find((t) => t.id === id);
+/* Filtro de empresa compartilhado entre as telas: escolher matriz/filial numa tela aplica o mesmo filtro nas demais */
+const FG_PARES = [['afMatriz', 'afFilial'], ['c5Matriz', 'c5Filial'], ['enMatriz', 'enFilial'], ['fiMatriz', 'fiFilial'], ['hMatriz', 'hEst'], ['iMatriz', 'iFilial'], ['ivMatriz', 'ivFilial'], ['n4Matriz', 'n4Filial'], ['n7Matriz', 'n7Filial'], ['osMatriz', 'osFilial'], ['paMatriz', 'paFilial'], ['plMatriz', 'plFilial'], ['pnMatriz', 'pnFilial'], ['qrMatriz', 'qrFilial'], ['rgMatriz', 'rgFilial'], ['spMatriz', 'spFilial'], ['tgMatriz', 'tgFilial'], ['tiMatriz', 'tiEst'], ['tmMatriz', 'tmFilial'], ['uMatriz', 'uFilial'], ['vMatriz', 'vFilial'], ['x10Matriz', 'x10Filial']];
+const FG_UM = ['pEmp'], FG_GRUPO = ['mtEmp', 'n25Emp', 'cdEmp'];
+const FG_PESSOA = ['fiEmp', 'n7Emp', 'osEmp', 'qrEmp', 'tgEmp', 'x10Emp'], FG_SETOR = ['afSetor', 'enSetor', 'iSetor', 'tgSetor', 'x15Setor'];
+let FG = null, FG_LAST = null;
+const fgKeys = () => [].concat(...FG_PARES, FG_UM, FG_GRUPO);
+function fgDeId(id) { const e = id ? empById(id) : null; if (!e) return { mat: '', fil: '' }; return isFilial(e) && e.matrizId ? { mat: e.matrizId, fil: e.id } : { mat: e.id, fil: '' }; }
+function fgSnap() { const o = {}; fgKeys().forEach((k) => { o[k] = S[k] == null ? '' : String(S[k]); }); return o; }
+function fgSync() {
+  if (!S.loaded || !S.loaded.empresas) return;
+  if (!FG) { FG = { mat: '', fil: '' }; try { const v = JSON.parse(localStorage.getItem('ms-filtro-empresa') || 'null'); if (v && (!v.mat || empById(v.mat)) && (!v.fil || empById(v.fil))) FG = { mat: v.mat || '', fil: v.fil || '' }; } catch (e) { /* sem armazenamento */ } FG_LAST = null; }
+  const cur = fgSnap();
+  let novo = null, origem = '';
+  if (FG_LAST) {
+    for (const [m, f] of FG_PARES) { if (cur[m] !== FG_LAST[m] || cur[f] !== FG_LAST[f]) { const fil = cur[f], mat = cur[m] || (fil ? fgDeId(fil).mat : ''); novo = { mat, fil: fil && fil !== mat ? fil : (fil === mat && fil ? fil : '') }; origem = m.replace(/Matriz$/, ''); break; } }
+    if (!novo) for (const k of FG_UM) if (cur[k] !== FG_LAST[k]) { novo = fgDeId(cur[k]); origem = k; break; }
+    if (!novo) for (const k of FG_GRUPO) if (cur[k] !== FG_LAST[k]) { const v = cur[k]; novo = v.indexOf('g:') === 0 ? { mat: v.slice(2), fil: '' } : fgDeId(v); origem = k; break; }
+  }
+  const mudou = novo && (novo.mat !== FG.mat || novo.fil !== FG.fil);
+  if (novo) FG = novo;
+  if (mudou || !FG_LAST) {
+    const fil = FG.fil, mat = FG.mat, um = fil || mat, grp = fil || (mat ? 'g:' + mat : '');
+    FG_PARES.forEach(([m, f]) => { S[m] = mat; S[f] = fil; });
+    FG_UM.forEach((k) => { S[k] = um; });
+    FG_GRUPO.forEach((k) => { S[k] = grp; });
+    if (mudou) {
+      const ok = (eid) => !mat || eid === mat || eid === fil || (!fil && (empById(eid) || {}).matrizId === mat);
+      FG_PESSOA.forEach((k) => { const pe = S[k] && pessoaById(S[k]); if (pe && !ok(pe.empresaId)) S[k] = ''; });
+      FG_SETOR.forEach((k) => { if (S[k] && k.indexOf(origem) !== 0) S[k] = ''; });
+      try { localStorage.setItem('ms-filtro-empresa', JSON.stringify(FG)); } catch (e) { /* sem armazenamento */ }
+    }
+  }
+  FG_LAST = fgSnap();
+}
+/* Catálogos de EPIs e de Treinamentos por empresa matriz: o item guarda empresaId = id da matriz e vale para ela e suas filiais. */
+/* treinamento exigido por papel (NR-20/33/35): definido por matriz (chave "matriz:papel"); sem definição, sugere pelo catálogo da matriz */
+function catTrCfg(cfg, k, mat, sug) {
+  const m = mat === undefined ? CAT_MAT : mat;
+  const ok = (id) => { const t = id && trById(id); return t && (!m || t.empresaId === m) ? id : ''; };
+  return ok(m && cfg[m + ':' + k]) || ok(cfg[k]) || sug(k, m);
+}
+const matDe = (empId) => { const e = empId ? empById(empId) : null; return e ? (isFilial(e) && e.matrizId ? e.matrizId : e.id) : ''; };
+let CAT_MAT = '';
+function catMatAtual() {
+  const val = (m) => (m && empById(m) ? matDe(m) : '');
+  let m = '';
+  if (S.tab === 'nr01' && S.afOpen && S.afForm) m = val(S.afForm.empresaId);
+  if (!m && S.x10Form && S.x10Form.empresaId) m = val(S.x10Form.empresaId);
+  if (!m && S.enForm && S.enForm.empresaId) m = val(S.enForm.empresaId);
+  if (!m && S.tgForm && S.tgForm.empresaId) m = val(S.tgForm.empresaId);
+  if (!m && (S.tab === 'treinamentos' || S.tab === 'nr06')) m = val(S.catMat);
+  if (!m) m = val(S.x10Filial || S.x10Matriz) || val(S.afFilial || S.afMatriz) || val(S.tgFilial) || val(S.enFilial || S.enMatriz) || val(S.pnFilial || S.pnMatriz) || val(S.catMat);
+  if (!m) { const ms = (S.empresas || []).filter((e) => !isFilial(e) || !e.matrizId).sort((a, b) => estabName(a).localeCompare(estabName(b), 'pt-BR')); if (ms.length) m = ms[0].id; }
+  return m;
+}
+const trsCat = (mat) => { const m = mat === undefined ? CAT_MAT : mat; return S.treinamentos.filter((t) => !m || t.empresaId === m); };
+const episCat = (mat) => { const m = mat === undefined ? CAT_MAT : mat; return S.epis.filter((x) => !m || x.empresaId === m); };
+const catMatriz = () => (S.empresas || []).filter((e) => !isFilial(e) || !e.matrizId).sort((a, b) => estabName(a).localeCompare(estabName(b), 'pt-BR'));
+function catMatSel() {
+  const ms = catMatriz();
+  if (ms.length <= 1) return ms.length ? '<p class="small" style="margin:0 0 10px">Catálogo da matriz <b>' + esc(estabName(ms[0])) + '</b> · vale para ela e suas filiais.</p>' : '';
+  return '<div class="field" style="max-width:420px;margin:0 0 12px"><label for="cat-mat">Empresa (matriz) do catálogo</label><select id="cat-mat" class="inp" data-bind="catMat">' + ms.map((e) => '<option value="' + esc(e.id) + '"' + (e.id === CAT_MAT ? ' selected' : '') + '>' + esc(estabName(e)) + '</option>').join('') + '</select><span class="small">Cada matriz tem o seu catálogo, que vale também para as filiais dela.</span></div>';
+}
+/* Treinamentos normativos com carga horária e periodicidade definidas nas NRs: lista inicial do catálogo de cada matriz */
+function trPadrao(mat) {
+  const e = empById(mat) || {}, cipa = { 1: 8, 2: 12, 3: 16, 4: 20 }[Number(e.grau)] || '';
+  const L = [
+    ['NR05 – Treinamento para membros da CIPA', 'NR-05', cipa, '', '12', 'Carga mínima pelo grau de risco do estabelecimento: 8 h (grau 1), 12 h (grau 2), 16 h (grau 3) e 20 h (grau 4). Realizado a cada mandato (NR-05, item 5.7).'],
+    ['NR10 – Curso básico: segurança em instalações e serviços em eletricidade', 'NR-10', '40', '', '24', 'NR-10, item 10.8.8 e Anexo II (curso básico, 40 h). Reciclagem bienal (10.8.8.2).'],
+    ['NR10 – Curso complementar: segurança no Sistema Elétrico de Potência (SEP)', 'NR-10', '40', '', '24', 'NR-10, Anexo II (curso complementar SEP, 40 h). Reciclagem bienal (10.8.8.2).'],
+    ['NR20 – Curso básico (instalação Classe III)', 'NR-20', '8', '4', '36', 'NR-20, Anexo I. A carga varia com a classe da instalação: confira a classe e ajuste.'],
+    ['NR20 – Curso intermediário (instalação Classe III)', 'NR-20', '16', '4', '24', 'NR-20, Anexo I. A carga varia com a classe da instalação: confira a classe e ajuste.'],
+    ['NR33 – Capacitação de trabalhadores autorizados e vigias', 'NR-33', '16', '8', '12', 'NR-33: capacitação inicial de 16 h e periódica anual de 8 h.'],
+    ['NR33 – Capacitação de supervisores de entrada', 'NR-33', '40', '8', '12', 'NR-33: capacitação inicial de 40 h e periódica anual de 8 h.'],
+    ['NR35 – Capacitação para trabalho em altura', 'NR-35', '8', '8', '24', 'NR-35, item 35.3: capacitação inicial de 8 h e periódica bienal de 8 h.']
+  ];
+  const agora = new Date().toISOString();
+  return L.map((x, i) => Object.assign(blankTrein(), { id: uid(), empresaId: mat, nome: x[0], norma: x[1], cargaHoraria: String(x[2]), cargaReciclagem: x[3], validadeMeses: x[4], obs: x[5], criadoPor: S.myId || '', criadoEm: agora, _ord: Date.now() + i }));
+}
+function trCarregarPadrao(mat) {
+  if (!mat) return 0;
+  const novos = trPadrao(mat).filter((t) => !S.treinamentos.some((x) => x.empresaId === mat && keyOf(x.nome) === keyOf(t.nome)));
+  novos.forEach((t) => upsert('treinamentos', t));
+  return novos.length;
+}
+/* Itens antigos dos catálogos sem empresa (anteriores ao catálogo por matriz): o administrador os remove uma única vez */
+let catLegadoFeito = false;
+function catLimparLegado() {
+  if (catLegadoFeito || !S.isOwner || !DB || !S.loaded.epis || !S.loaded.treinamentos || !S.loaded.empresas) return;
+  catLegadoFeito = true;
+  const L = [].concat((RAW.epis || S.epis).filter((x) => x && !x.empresaId).map((x) => ['epis', x])).concat((RAW.treinamentos || S.treinamentos).filter((x) => x && !x.empresaId).map((x) => ['treinamentos', x]));
+  if (!L.length) return;
+  L.forEach(([k, x]) => { S[k] = S[k].filter((y) => y.id !== x.id); if (RAW[k]) RAW[k] = RAW[k].filter((y) => y.id !== x.id); if (k === 'epis' && x.foto && ASSETS) { try { ASSETS.delete(x.foto); } catch (e) { /* ok */ } } });
+  (async () => { for (const [k, x] of L) { try { await DB.collection(k).doc(String(x.id)).delete(); } catch (e) { /* tenta de novo no próximo acesso */ catLegadoFeito = false; } } })();
+}
 const epiById = (id) => S.epis.find((p) => p.id === id);
 const trUso = (id) => S.afp.filter((r) => (r.treins || []).indexOf(id) >= 0).length;
 const epiUso = (id) => S.afp.filter((r) => (r.epis || []).indexOf(id) >= 0).length;
@@ -5351,7 +5633,7 @@ function obrigacoesTrein() {
   });
   /* NR-33 (33.6): trabalhadores autorizados, vigias e supervisores de entrada (Cadastros) e equipe de resgate */
   const n33Add = (eid, pk) => {
-    const tid = n33Trein(pk), t = tid ? trById(tid) : null; if (!t) return;
+    const tid = n33Trein(pk, matDe((pessoaById(eid) || {}).empresaId)), t = tid ? trById(tid) : null; if (!t) return;
     const emp = pessoaById(eid); if (!emp || emp.situacao === 'inativo') return;
     const orig = 'Autorizado NR-33 · ' + N33_PAPEL_T[pk], k = emp.id + '|' + t.id;
     if (vistos.has(k)) { const r = out.find((o) => o.emp.id === emp.id && o.t.id === t.id); if (r && r.origens.indexOf(orig) < 0) r.origens.unshift(orig); if (r && !r.obrig) r.obrig = true; return; }
@@ -5362,7 +5644,7 @@ function obrigacoesTrein() {
   (S.nr33res || []).filter((r) => r.situacao === 'ativo' && r.tipo !== 'externo' && r.empregadoId).forEach((r) => n33Add(r.empregadoId, 'res'));
   /* NR-20: curso exigido pela atividade e classe da instalação (20.12.2 e Anexo I) */
   (S.nr20aut || []).filter((a) => a.situacao === 'ativo').forEach((a) => {
-    const cu = n20CursoDe(a); if (!cu) return; const tid = n20Trein(cu.k), t = tid ? trById(tid) : null; if (!t) return;
+    const cu = n20CursoDe(a); if (!cu) return; const tid = n20Trein(cu.k, matDe(a.empresaId)), t = tid ? trById(tid) : null; if (!t) return;
     const emp = pessoaById(a.empregadoId); if (!emp || emp.situacao === 'inativo') return;
     const orig = 'Autorizado NR-20 · ' + N20_CURSOS[cu.k], k = emp.id + '|' + t.id;
     if (vistos.has(k)) { const r = out.find((o) => o.emp.id === emp.id && o.t.id === t.id); if (r && r.origens.indexOf(orig) < 0) r.origens.unshift(orig); if (r && !r.obrig) r.obrig = true; return; }
@@ -5381,7 +5663,7 @@ function obrigacoesTrein() {
   });
   /* NR-35: trabalhadores autorizados (35.4, Cadastro de Trabalhadores Autorizados) e equipe de resgate (35.7.3, Equipe de Resgate Altura) */
   const n35Add = (eid, pk) => {
-    const tid = n35Trein(pk), t = tid ? trById(tid) : null; if (!t) return;
+    const tid = n35Trein(pk, matDe((pessoaById(eid) || {}).empresaId)), t = tid ? trById(tid) : null; if (!t) return;
     const emp = pessoaById(eid); if (!emp || emp.situacao === 'inativo') return;
     const orig = 'Autorizado NR-35 · ' + N35_PAPEL_T[pk], k = emp.id + '|' + t.id;
     if (vistos.has(k)) { const r = out.find((o) => o.emp.id === emp.id && o.t.id === t.id); if (r && r.origens.indexOf(orig) < 0) r.origens.unshift(orig); if (r && !r.obrig) r.obrig = true; return; }
@@ -5446,7 +5728,7 @@ function viewTrExecForm() {
   const fe = (k) => (er[k] ? '<span class="ferr">' + esc(er[k]) + '</span>' : '');
   const t = trById(f.treinId);
   const nrF = f.nr ? TABS.find((x) => x.id === f.nr) : null;
-  const ativos = S.treinamentos.filter((x) => (x.situacao !== 'inativo' || x.id === f.treinId) && (f.nr === '__sem' ? !trNormaTab(x) : (!nrF || trNormaTab(x) === nrF))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const ativos = trsCat().filter((x) => (x.situacao !== 'inativo' || x.id === f.treinId) && (f.nr === '__sem' ? !trNormaTab(x) : (!nrF || trNormaTab(x) === nrF))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const obr = f.empresaId && f.treinId ? obrigacoesTrein().filter((o) => o.emp.empresaId === f.empresaId && o.t.id === f.treinId) : [];
   const ids = Array.from(new Set(obr.map((o) => o.emp.id).concat(Object.keys(f.sel).filter((id) => f.sel[id])).concat(f.extraIds || [])));
   let h = '<div class="pane lg"><div class="hdr"><button class="act" aria-label="Voltar" data-act="tgBack">' + I.back + '</button><div><h2>Registrar realização de treinamento</h2><div class="small">Registre a turma de uma vez: cada participante marcado recebe o registro e o vencimento passa a ser acompanhado.</div></div></div>';
@@ -5602,16 +5884,16 @@ async function crachaLoad(id) {
     cr.emp = normEmpregado(pd.data());
     const [ed, tx, tr, af, ep, en, as, n10a, n10n, n11e, n11o] = await Promise.all([
       DB.collection('empresas').doc(cr.emp.empresaId).get().catch(() => null),
-      DB.collection('trExec').where('empregadoId', '==', cr.emp.id).limit(500).get().catch(() => ({ docs: [] })),
+      DB.collection('trExec').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] })),
       DB.collection('treinamentos').limit(1000).get().catch(() => ({ docs: [] })),
       DB.collection('afp').where('empresaId', '==', cr.emp.empresaId).limit(1000).get().catch(() => ({ docs: [] })),
       DB.collection('epis').limit(1000).get().catch(() => ({ docs: [] })),
       DB.collection('entregas').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] })),
-      DB.collection('asos').where('empregadoId', '==', cr.emp.id).limit(500).get().catch(() => ({ docs: [] })),
-      DB.collection('nr10aut').where('empregadoId', '==', cr.emp.id).limit(50).get().catch(() => ({ docs: [] })),
-      DB.collection('nr10anu').where('empregadoId', '==', cr.emp.id).limit(200).get().catch(() => ({ docs: [] })),
+      DB.collection('asos').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] })),
+      DB.collection('nr10aut').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] })),
+      DB.collection('nr10anu').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] })),
       DB.collection('nr11eq').where('empresaId', '==', cr.emp.empresaId).limit(1000).get().catch(() => ({ docs: [] })),
-      DB.collection('nr11op').where('empregadoId', '==', cr.emp.id).limit(50).get().catch(() => ({ docs: [] }))]);
+      DB.collection('nr11op').where('empregadoId', '==', cr.emp.id).limit(1000).get().catch(() => ({ docs: [] }))]);
     { const eqs = n11e.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((q) => q.situacao === 'ativo' && (q.operadores || []).indexOf(cr.emp.id) >= 0); const op = n11o.docs.map((d) => d.data()).filter((x) => x.situacao !== 'revogado').sort((a, b) => String(b.atualizadoEm || '').localeCompare(String(a.atualizadoEm || '')))[0] || null; if (eqs.length || op) cr.n11 = { eqs, op, cart: op ? n11CartaoSt(op) : { k: 'pend', c: 'st-bad', t: 'Autorização não registrada' } }; }
     { const au = n10a.docs.map((d) => d.data()).filter((x) => x.situacao === 'ativo')[0]; if (au) { const an = n10n.docs.map((d) => d.data()).filter((x) => x.autId === au.id).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))[0]; cr.n10 = { au, an, ok: !!an && (!au.atualizadoEm || an.criadoEm >= au.atualizadoEm) && (!au.validade || au.validade >= todayIso()) }; } }
     cr.aso = asoUltimo(as.docs.map((d) => normAso(d.data())));
@@ -6666,7 +6948,7 @@ function saveN10Sis() {
 /* treinamentos exigidos pela autorização NR-10 (básico; SEP quando autorizado no SEP) */
 function n10TreinsAut(a) {
   const nr = (t) => /NR\s*-?\s*0*10\b/i.test(String(t.norma || '') + ' ' + String(t.nome || ''));
-  const L = S.treinamentos.filter((t) => t.situacao !== 'inativo' && nr(t));
+  const L = trsCat(matDe(a.empresaId)).filter((t) => t.situacao !== 'inativo' && nr(t));
   const out = [];
   const b = L.find((t) => /b[aá]sic/i.test(t.nome)); if (b) out.push(b);
   if (a.tensao && a.tensao.sep) { const s0 = L.find((t) => /\bSEP\b|sistema el[eé]trico de pot[eê]ncia/i.test(t.nome)); if (s0) out.push(s0); }
@@ -6692,10 +6974,10 @@ const N11_SUB = { ind: 'Indicadores', eq: 'Inventários de Equipamentos de Movim
 const N11_EQ_TIPOS = ['Ponte rolante', 'Pórtico / semipórtico', 'Talha elétrica', 'Talha mecânica (corrente)', 'Talha de alavanca (catraca)', 'Monovia / trole', 'Guindaste', 'Guindauto (munck)', 'Manipulador telescópico', 'Empilhadeira contrabalançada', 'Empilhadeira retrátil', 'Empilhadeira patolada', 'Transpaleteira elétrica', 'Paleteira manual', 'Rebocador / trator industrial', 'Plataforma elevatória (PEMT)', 'Elevador de carga / monta-carga', 'Esteira / transportador', 'Guincho', 'Carrinho / plataforma manual', 'Outro'];
 const N11_MOTOR = (t) => !/manual|mecânica|alavanca|carrinho/i.test(t);
 /* treinamento do operador sugerido pelo tipo (Catálogo de Treinamentos) */
-function n11TreinSug(tipo) {
+function n11TreinSug(tipo, mat) {
   const map = [[/ponte|p[oó]rtico|monovia/i, /ponte|p[oó]rtico/i], [/talha/i, /talha/i], [/empilhadeira/i, /empilhadeira/i], [/transpaleteira/i, /transpaleteira/i], [/paleteira manual/i, /paleteira/i], [/guindauto|munck/i, /guindauto|munck/i], [/guindaste/i, /guindaste/i], [/pemt|plataforma elevat/i, /plataforma elevat/i], [/manipulador/i, /manipulador|telesc/i]];
   const m = map.find(([a]) => a.test(tipo)); if (!m) return '';
-  const t = S.treinamentos.filter((x) => x.situacao !== 'inativo' && m[1].test(x.nome)).sort((a, b) => (/NR\s*-?\s*0*11/i.test(b.norma) ? 1 : 0) - (/NR\s*-?\s*0*11/i.test(a.norma) ? 1 : 0))[0];
+  const t = trsCat(mat).filter((x) => x.situacao !== 'inativo' && m[1].test(x.nome)).sort((a, b) => (/NR\s*-?\s*0*11/i.test(b.norma) ? 1 : 0) - (/NR\s*-?\s*0*11/i.test(a.norma) ? 1 : 0))[0];
   return t ? t.id : '';
 }
 const N11_AC_TIPOS = ['Cinta plana de poliéster', 'Cinta tubular (anel)', 'Linga de corrente', 'Linga de cabo de aço', 'Cabo de aço', 'Corda / cabo sintético', 'Manilha', 'Gancho', 'Olhal de içamento', 'Olhal giratório', 'Anel / elo de carga', 'Esticador', 'Grampo de cabo', 'Garra / grampo de chapa', 'Balancim / viga de içamento', 'Eletroímã / ventosa a vácuo', 'Tambor / pinça de bobina', 'Outro'];
@@ -6743,7 +7025,7 @@ function viewN11Form(k) {
   else h += '<fieldset><legend>Características</legend><div class="fgrid">' + n10Inp('wll', 'Carga máxima de trabalho – CMT / WLL (kg)', { num: true, req: true }) + n10Inp('comprimento', 'Comprimento / dimensão', { ph: 'Ex.: 3 m' }) + n10Inp('grauClasse', 'Grau / classe', { ph: 'Ex.: grau 80, classe 6' }) + n10Inp('fatorSeg', 'Fator de segurança', { ph: 'Ex.: 7:1' }) + '</div></fieldset>';
   if (k === 'eq') {
     const ops = f.operadores || [], disp = S.empregados.filter((p) => p.situacao !== 'inativo' && p.empresaId === f.empresaId && ops.indexOf(p.id) < 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-    const trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    const trs = trsCat().filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     h += '<fieldset><legend>Operadores autorizados</legend>' + (ops.length ? '<div class="af-chips">' + ops.map((id) => { const pe = pessoaById(id); return '<span class="af-chip">' + esc(pe ? pe.nome : '(removido)') + '</span>'; }).join('') + '</div>' : '<p class="small" style="margin:0">Nenhum operador autorizado.</p>') +
       '<p class="small" style="margin:0">A autorização de operadores, o cartão de identificação (11.1.6) e a revalidação anual (11.1.6.1) são feitos na subpasta Operadores Autorizados. <button class="btn btn-ghost btn-sm" data-act="x11OpIr">Abrir Operadores Autorizados</button></p><div class="fgrid">' +
       n10Inp('treinId', 'Treinamento exigido do operador', { wide: true, sel: [['', 'Nenhum']].concat(trs.map((t) => [t.id, t.nome])), hint: 'Sugerido pelo tipo de equipamento. Cada operador passa a ser controlado na subpasta Treinamentos e em TREIN (NR-11, 11.1.5).' }) + '</div></fieldset>';
@@ -6862,7 +7144,7 @@ function n12Ops(m) {
   if (fs.length) S.empregados.filter((p) => p.situacao !== 'inativo' && p.empresaId === m.empresaId && fs.indexOf(keyOf(p.cargo || '')) >= 0).forEach((p) => ids.add(p.id));
   return Array.from(ids);
 }
-function n12TreinSug() { const t = S.treinamentos.filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*12\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))[0]; return t ? t.id : ''; }
+function n12TreinSug() { const t = trsCat().filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*12\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))[0]; return t ? t.id : ''; }
 function n12ArNc(a) { if (!a) return 0; return N12_REQ.filter(([k]) => a.req && a.req[k] === 'nc').length + (a.perigos || []).filter(n12PlBaixo).length; }
 function n12ArSt(m) {
   const a = n12Ar(m.id);
@@ -6977,7 +7259,7 @@ function viewN12ArForm() {
     '<span class="lbl">Documentação</span><div class="mgrid">' + ck('mq.placa', 'Identificação do fabricante visível (12.12.7)') + ck('mq.manual', 'Manual de instruções em língua portuguesa (12.13.1 e 12.13.2 a)') + '</div>' + n12MqArq() + '<span class="small">Anexe o manual de instruções ou outro documento técnico da máquina (PDF ou imagem).</span></fieldset>';
   const q = f.mq, fns = cargosEmpregados().filter((c) => (q.funcoes || []).indexOf(c) < 0), ops = q.operadores || [];
   const disp = S.empregados.filter((p) => p.situacao !== 'inativo' && p.empresaId === m.empresaId && ops.indexOf(p.id) < 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const efet = n12Ops(Object.assign({}, q, { empresaId: m.empresaId })), trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const efet = n12Ops(Object.assign({}, q, { empresaId: m.empresaId })), trs = trsCat(matDe(m.empresaId) || CAT_MAT).filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     h += '<fieldset><legend>Autorizados a operar</legend><p class="small" style="margin:0">Indique as funções e/ou os empregados autorizados. Todos os empregados ativos do estabelecimento que ocupam uma função indicada também passam a ser autorizados.</p>' +
     '<div class="fgrid"><div class="field wide"><label for="xf-fn">Funções autorizadas</label>' + ((q.funcoes || []).length ? '<div class="af-chips">' + q.funcoes.map((c) => '<span class="af-chip">' + esc(c) + '<button type="button" aria-label="Remover função ' + esc(c) + '" data-act="x12FnDel" data-id="' + esc(c) + '">×</button></span>').join('') + '</div>' : '') + '<select id="xf-fn" class="inp" data-x12fn="1"><option value="">' + (fns.length ? 'Adicionar função (do Cadastro de Empregados)' : 'Nenhuma outra função cadastrada') + '</option>' + fns.map((c) => '<option>' + esc(c) + '</option>').join('') + '</select></div>' +
     '<div class="field wide"><label for="xf-op">Empregados autorizados (do CNPJ)</label>' + (ops.length ? '<div class="af-chips">' + ops.map((id) => { const pe = pessoaById(id); return '<span class="af-chip">' + esc(pe ? pe.nome : '(removido)') + '<button type="button" aria-label="Remover" data-act="x11OpDel" data-id="' + esc(id) + '">×</button></span>'; }).join('') + '</div>' : '') + '<select id="xf-op" class="inp" data-x11op="1"><option value="">' + (m.empresaId ? (disp.length ? 'Adicionar empregado' : 'Nenhum outro empregado ativo neste CNPJ') : 'Escolha o estabelecimento') + '</option>' + disp.map((p) => '<option value="' + p.id + '">' + esc(p.nome + (p.matricula ? ' · ' + p.matricula : '') + (p.cargo ? ' · ' + p.cargo : '')) + '</option>').join('') + '</select></div>' +
@@ -7179,16 +7461,16 @@ const n33Ck = (path, t) => { const v = path.split('.').reduce((a, p) => (a == nu
 const n33Chip = (s) => '<span class="st ' + s.c + '">' + esc(s.t) + '</span>';
 const n33SitT = (s) => (N33_SIT.find((x) => x[0] === s) || ['', s])[1];
 const n33EqpDef = (k) => N33_EQP.find((x) => x[0] === k) || ['', k, 'trab', 12, ''];
-function n33TreinSug(k) {
+function n33TreinSug(k, mat) {
   const re = (N33_PAPEIS.find((x) => x[0] === k) || [])[2];
-  const L = S.treinamentos.filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*33\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const L = trsCat(mat).filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*33\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const t = (re && L.find((x) => re.test(x.nome))) || (k !== 'sup' && k !== 'res' ? L.find((x) => !/supervisor|resgate|salvamento/i.test(x.nome)) : null);
   return t ? t.id : '';
 }
-const n33Trein = (k) => (N33C.treinos[k] && trById(N33C.treinos[k]) ? N33C.treinos[k] : n33TreinSug(k));
+const n33Trein = (k, mat) => catTrCfg(N33C.treinos, k, mat, n33TreinSug);
 /* ---- situação das pessoas ---- */
 function n33TrSt(eid, k, OB) {
-  const tid = n33Trein(k); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Sem treinamento definido' };
+  const tid = n33Trein(k, matDe((pessoaById(eid) || {}).empresaId)); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Sem treinamento definido' };
   const o = (OB || obrigacoesTrein()).find((y) => y.emp.id === eid && y.t.id === tid);
   return o ? o.st : { k: 'pend', c: 'st-bad', t: 'Não realizado' };
 }
@@ -7380,7 +7662,7 @@ async function n33ListaPdf() {
 
 /* ---- Cadastros de Trabalhadores Autorizados ---- */
 function n33TreinosBox(papeis) {
-  const trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const trs = trsCat().filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return '<section class="panel"><div class="panel-h"><h3>Treinamento exigido por papel</h3><span class="small">' + (S.isOwner ? 'Vale para todos os cadastrados. Ajuste se necessário.' : 'Definido pelo administrador.') + '</span></div><div class="fgrid">' +
     papeis.map((k) => { const v = n33Trein(k), t = trById(v); return '<div class="field"><label for="x33tr-' + k + '">' + N33_PAPEL_T[k] + '</label>' + (S.isOwner ? '<select id="x33tr-' + k + '" class="inp" data-x33cfg="' + k + '"><option value="">' + (trs.length ? 'Selecione' : 'Nenhum treinamento no catálogo') + '</option>' + trs.map((x) => '<option value="' + x.id + '"' + (x.id === v ? ' selected' : '') + '>' + esc(x.nome + (x.norma ? ' · ' + x.norma : '')) + '</option>').join('') + '</select>' : '<span>' + esc(t ? t.nome : 'Não definido') + '</span>') + (!v ? '<span class="ferr">Cadastre o treinamento em TREIN › Catálogo de Treinamentos.</span>' : (N33C.treinos[k] ? '' : '<span class="small">Sugerido automaticamente pelo catálogo.</span>')) + '</div>'; }).join('') + '</div></section>';
 }
@@ -7769,20 +8051,20 @@ const n35ArsDe = (id) => n10L('nr35ar').filter((a) => a.locId === id).sort((a, b
 const n35Ar = (id) => n35ArsDe(id)[0] || null;
 const n35Num = (v) => { const n = Number(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : NaN; };
 const n35SitT = (s) => (N35_SIT.find((x) => x[0] === s) || ['', s])[1];
-function n35TreinSug(k) {
+function n35TreinSug(k, mat) {
   const re = (N35_PAPEIS.find((x) => x[0] === k) || [])[2];
-  const L = S.treinamentos.filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*35\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const L = trsCat(mat).filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*35\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const t = k === 'res' ? L.find((x) => re.test(x.nome)) : (L.find((x) => !/resgate|salvamento/i.test(x.nome)) || null);
   return t ? t.id : '';
 }
-const n35Trein = (k) => (N35C.treinos[k] && trById(N35C.treinos[k]) ? N35C.treinos[k] : n35TreinSug(k));
+const n35Trein = (k, mat) => catTrCfg(N35C.treinos, k, mat, n35TreinSug);
 /* dados técnicos do local: da última análise (ou do inventário antigo) */
 const N35_TEC = ['altura', 'rotina', 'frequencia', 'atividades', 'spcq', 'anc', 'ancProjeto', 'ancSinal', 'ancInsp', 'redeEletrica'];
 function n35Tec(m) { const a = n35Ar(m.id), o = {}; N35_TEC.forEach((k) => { o[k] = a && a[k] !== undefined && a[k] !== '' ? a[k] : m[k]; }); return o; }
 const n35AncSt = (t) => { const tem = N35_ANC.some(([k]) => t.anc && t.anc[k]); if (!tem) return null; if (!t.ancInsp) return { k: 'pend', c: 'st-bad', t: 'Ancoragem sem inspeção' }; return n10St(addMesesIso(t.ancInsp, 12)); };
 /* ---- pessoas ---- */
 function n35TrSt(eid, k, OB) {
-  const tid = n35Trein(k); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Sem treinamento definido' };
+  const tid = n35Trein(k, matDe((pessoaById(eid) || {}).empresaId)); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Sem treinamento definido' };
   const o = (OB || obrigacoesTrein()).find((y) => y.emp.id === eid && y.t.id === tid);
   return o ? o.st : { k: 'pend', c: 'st-bad', t: 'Não realizado' };
 }
@@ -7927,7 +8209,7 @@ function n35Filtros(pref, opts) {
 }
 const n35Acts = (pre, id, q, extra) => '<td style="text-align:right;white-space:nowrap">' + (extra || '') + '<button class="act" aria-label="Editar" data-act="x35Ed" data-k="' + pre + '" data-id="' + id + '">' + I.edit + '</button>' + (S.x35Confirm === id ? confirmBox('x35Del', id, q) : '<button class="act del" aria-label="Excluir" data-act="x35AskDel" data-id="' + id + '">' + I.trash + '</button>') + '</td>';
 function n35TreinoBox(k) {
-  const trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), v = n35Trein(k), t = trById(v);
+  const trs = trsCat().filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), v = n35Trein(k), t = trById(v);
   return '<section class="panel"><div class="panel-h"><h3>Treinamento exigido · ' + N35_PAPEL_T[k].toLowerCase() + '</h3><span class="small">' + (S.isOwner ? 'Vale para todos os cadastrados.' : 'Definido pelo administrador.') + '</span></div><div class="fgrid"><div class="field wide"><label for="x35tr-' + k + '">Treinamento</label>' + (S.isOwner ? '<select id="x35tr-' + k + '" class="inp" data-x35cfg="' + k + '"><option value="">' + (trs.length ? 'Selecione' : 'Nenhum treinamento no catálogo') + '</option>' + trs.map((x) => '<option value="' + x.id + '"' + (x.id === v ? ' selected' : '') + '>' + esc(x.nome + (x.norma ? ' · ' + x.norma : '')) + '</option>').join('') + '</select>' : '<span>' + esc(t ? t.nome : 'Não definido') + '</span>') + (!v ? '<span class="ferr">Cadastre o treinamento em TREIN › Catálogo de Treinamentos.</span>' : (N35C.treinos[k] ? '' : '<span class="small">Sugerido automaticamente pelo catálogo.</span>')) + '</div></div></section>';
 }
 
@@ -8272,8 +8554,8 @@ function n20Curso(ativ, cl) {
 }
 let N20C = { treinos: {}, classes: {} };
 const normN20C = (d) => ({ treinos: Object.assign({}, (d && d.treinos) || {}), classes: Object.assign({}, (d && d.classes) || {}), atualizadoEm: (d && d.atualizadoEm) || '' });
-function n20TreinSug(k) { const L = S.treinamentos.filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*20\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); const t = L.find((x) => N20_RE[k].test(x.nome)); return t ? t.id : ''; }
-const n20Trein = (k) => (N20C.treinos[k] && trById(N20C.treinos[k]) ? N20C.treinos[k] : n20TreinSug(k));
+function n20TreinSug(k, mat) { const L = trsCat(mat).filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*20\b/i.test(String(x.norma || '') + ' ' + x.nome)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); const t = L.find((x) => N20_RE[k].test(x.nome)); return t ? t.id : ''; }
+const n20Trein = (k, mat) => catTrCfg(N20C.treinos, k, mat, n20TreinSug);
 /* ---- dados ---- */
 const blankN20Loc = () => ({ _kind: 'n20:loc', empresaId: '', tag: '', nome: '', tipo: N20_TIPOS[0], setor: '', local: '', foto: '', capMax: '', unidade: 'L', bacia: false, capBacia: '', situacao: 'ativo', obs: '' });
 const blankN20Prod = () => ({ _kind: 'n20:prod', localId: '', empresaId: '', produto: '', ptipo: 'inflamavel', onu: '', quantidade: '', unidade: 'L', recipiente: 'Tambor', nRec: '1', arquivo: '', arquivoNome: '', obs: '' });
@@ -8316,7 +8598,7 @@ const n20ClasseT = (c) => (c.cl ? 'Classe ' + c.cl : 'Abaixo da Classe I');
 function n20CursoDe(a) { return n20Curso(a.atividade, n20Classe(a.empresaId).cl); }
 function n20TrSt(a, OB) {
   const cu = n20CursoDe(a); if (!cu) return { k: 'na', c: 'st-na', t: 'Sem curso previsto (Classe I)' };
-  const tid = n20Trein(cu.k); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Curso não cadastrado no catálogo' };
+  const tid = n20Trein(cu.k, matDe(a.empresaId)); if (!tid) return { k: 'pend', c: 'st-bad', t: 'Curso não cadastrado no catálogo' };
   const o = (OB || obrigacoesTrein()).find((y) => y.emp.id === a.empregadoId && y.t.id === tid);
   return o ? o.st : { k: 'pend', c: 'st-bad', t: 'Não realizado' };
 }
@@ -8473,7 +8755,7 @@ function saveN20Prod() {
 
 /* ---- Trabalhadores Autorizados ---- */
 function n20TreinosBox() {
-  const trs = S.treinamentos.filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const trs = trsCat().filter((t) => t.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const rec = { iniciacao: 'sem atualização periódica definida', basico: 'atualização a cada 3 anos (4 h)', intermediario: 'atualização a cada 3 anos na Classe I e 2 anos nas Classes II e III (4 h)', avancado1: 'atualização a cada 2 anos (4 h)', avancado2: 'atualização anual (4 h)', especifico: 'sem atualização periódica definida' };
   const meses = { basico: [36], intermediario: [36, 24], avancado1: [24], avancado2: [12] };
   return '<section class="panel"><div class="panel-h"><h3>Cursos da NR-20 no catálogo</h3><span class="small">' + (S.isOwner ? 'Indique qual treinamento do catálogo corresponde a cada curso (sugerido automaticamente).' : 'Definido pelo administrador.') + '</span></div><div class="fgrid">' +
@@ -8561,7 +8843,7 @@ function viewN20Ind() {
   /* 3. Trabalhadores e treinamentos */
   const okP = (L) => L.filter((o) => o.st.k === 'ok' || o.st.k === 'warn').length, pT = pct(okP(TR), TR.length), tn = (k) => TR.filter((o) => o.st.k === k).length;
   const P3 = []; TR.filter((o) => ['venc', 'pend', 'warn'].indexOf(o.st.k) >= 0).forEach((o) => P3.push({ o: o.st.k === 'pend' ? 0 : o.st.k === 'venc' ? 1 : 3, sec: 'trein', tipo: 'Treinamento', e: empById(o.emp.empresaId), item: o.emp.nome + ' · ' + o.t.nome, st: o.st }));
-  AU.filter((x) => x.cu && !n20Trein(x.cu.k)).forEach((x) => P3.push({ o: 0, sec: 'aut', tipo: 'Curso não definido no catálogo', e: empById(x.a.empresaId), item: ((pessoaById(x.a.empregadoId) || {}).nome || '') + ' · ' + N20_CURSOS[x.cu.k], st: { c: 'st-bad', t: 'Cadastre em TREIN' } }));
+  AU.filter((x) => x.cu && !n20Trein(x.cu.k, matDe(x.a.empresaId))).forEach((x) => P3.push({ o: 0, sec: 'aut', tipo: 'Curso não definido no catálogo', e: empById(x.a.empresaId), item: ((pessoaById(x.a.empregadoId) || {}).nome || '') + ' · ' + N20_CURSOS[x.cu.k], st: { c: 'st-bad', t: 'Cadastre em TREIN' } }));
   const porCurso = Object.keys(N20_CURSOS).map((k) => [k, AU.filter((x) => x.cu && x.cu.k === k)]).filter(([, L]) => L.length);
   h += grupo(3, 'Trabalhadores Autorizados e Treinamentos', 'Capacitação exigida pela atividade e classe (20.12 e Anexo I)', [['aut', 'Autorizados'], ['trein', 'Treinamentos']],
     '<div class="kpis c5-kpis">' + T('Autorizados ativos', AU.length, 'no filtro') + T('Conformidade', pT == null ? '—' : pT + '%', okP(TR) + ' de ' + TR.length + ' cursos exigidos', tone(pT)) + T('Aptos', AU.filter((x) => x.s.ok).length, 'curso válido', AU.length && AU.every((x) => x.s.ok) ? 'ok' : '') + T('Vencidos / não realizados', tn('venc') + tn('pend'), 'não podem atuar', bad(tn('venc') + tn('pend'))) + T('Vencem em breve', tn('warn'), 'em até ' + TG_AVISO + ' dias', tn('warn') ? 'warn' : 'ok') + '</div>' +
@@ -8652,11 +8934,17 @@ function viewN01PgrForm() {
     n10Inp('obs', 'Observações finais', { ta: true }) + '</fieldset>';
   return h + n10Formbar('Emitir PGR e baixar PDF') + '</div>';
 }
+/* ambiente e processo de cada setor no PGR: vem das características cadastradas no setor (Empresas › Cadastro); sem elas, do PGR anterior */
+function pgrSetDescIni(eid, ult) {
+  const e = empById(eid), d = Object.assign({}, (ult && ult.setDesc) || {});
+  ((e && e.setores) || []).forEach((st) => { const t = String(st.caracteristicas || '').trim(); if (st.nome && t) d[keyOf(st.nome).replace(/[^a-z0-9]/g, '_')] = t; });
+  return d;
+}
 function n01PgrAbrir(eid) {
   const e = empById(eid); if (!e) return; const ult = pgrDe(eid)[0], hoje = todayIso();
   set({ x10Form: { _kind: 'n01:pgr', empresaId: eid, revisao: ult ? (Number(ult.revisao) || 0) + 1 : 0, dataEmissao: hoje, vigencia: addMesesIso(hoje, 24), motivo: ult ? 'bienal' : 'inicial',
     elab: ult ? ult.elab || '' : '', elabRegistro: ult ? ult.elabRegistro || '' : '', resp: ult ? ult.resp || '' : '', respCargo: ult ? ult.respCargo || '' : '',
-    carGeral: ult ? ult.carGeral || '' : '', setDesc: ult ? Object.assign({}, ult.setDesc || {}) : {}, exposicao: ult ? ult.exposicao || '' : '', emergencia: ult ? ult.emergencia || '' : '', obs: '' }, x10Err: {}, x01PgrHist: '' });
+    carGeral: ult ? ult.carGeral || '' : '', setDesc: pgrSetDescIni(eid, ult), exposicao: ult ? ult.exposicao || '' : '', emergencia: ult ? ult.emergencia || '' : '', obs: '' }, x10Err: {}, x01PgrHist: '' });
   window.scrollTo(0, 0);
 }
 /* fotografia do inventário e do plano na data da emissão (histórico de 20 anos: 1.5.7.3.3.1) */
@@ -8714,7 +9002,7 @@ async function n01PgrPdf(id) {
   const setoresT = Object.keys(F.exp || {}).concat(Array.from(new Set(F.inv.map((r) => r.setor))).filter((s) => !(s in (F.exp || {}))));
   B.push({ sec: '4. Caracterização dos processos e ambientes de trabalho (1.5.7.3.2 a)' });
   if (g.carGeral) B.push({ p: g.carGeral });
-  B.push({ tab: { cols: [24, 12, 64], head: ['Setor', 'Expostos', 'Ambiente e processo'], rows: setoresT.length ? setoresT.map((s) => [s, String((F.exp || {})[s] != null ? F.exp[s] : '-'), ((g.setDesc || {})[keyOf(s).replace(/[^a-z0-9]/g, '_')]) || 'Atividades: ' + (Array.from(new Set(F.inv.filter((r) => keyOf(r.setor) === keyOf(s)).map((r) => r.atividade))).join('; ') || 'não mapeadas')]) : [['', '', 'Nenhum setor cadastrado.']] } });
+  B.push({ tab: { cols: [24, 12, 64], head: ['Setor', 'Expostos', 'Ambiente e processo'], rows: setoresT.length ? setoresT.map((s) => [s, String((F.exp || {})[s] != null ? F.exp[s] : '-'), ((g.setDesc || {})[keyOf(s).replace(/[^a-z0-9]/g, '_')]) || ((((empById(g.empresaId) || {}).setores || []).find((x) => keyOf(x.nome) === keyOf(s)) || {}).caracteristicas || '') || 'Atividades: ' + (Array.from(new Set(F.inv.filter((r) => keyOf(r.setor) === keyOf(s)).map((r) => r.atividade))).join('; ') || 'não mapeadas')]) : [['', '', 'Nenhum setor cadastrado.']] } });
   B.push({ sec: '5. Caracterização das atividades (1.5.7.3.2 b)' });
   const ats = []; F.inv.forEach((r) => { const k = keyOf(r.setor) + '|' + keyOf(r.atividade); let a = ats.find((x) => x.k === k); if (!a) { a = { k, setor: r.setor, atividade: r.atividade, fn: new Set(), n: 0 }; ats.push(a); } if (r.funcao) a.fn.add(r.funcao); a.n++; });
   B.push({ tab: { cols: [22, 34, 30, 14], head: ['Setor', 'Atividade', 'Função dos executantes (grupo exposto)', 'Perigos'], rows: ats.length ? ats.map((a) => [a.setor, a.atividade, Array.from(a.fn).join(', ') || '-', String(a.n)]) : [['', 'Nenhuma atividade mapeada no inventário.', '', '']] } });
@@ -8853,11 +9141,11 @@ function n23Calc(d) {
   return { exig: tot, porTurno: n, nivel: N23_NIVEL[row[6]], nivelK: row[6], risco: rk, regra, txt: n + ' por turno' + (d.turnos > 1 ? ' × ' + d.turnos + ' turnos = ' + tot : '') + (regra ? ' · ' + regra : '') };
 }
 /* treinamento da brigada no catálogo (TREIN) */
-function n23TreinSug() {
-  const L = S.treinamentos.filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*23\b/i.test(String(x.norma || '') + ' ' + x.nome));
+function n23TreinSug(mat) {
+  const L = trsCat(mat).filter((x) => x.situacao !== 'inativo' && /NR\s*-?\s*0*23\b/i.test(String(x.norma || '') + ' ' + x.nome));
   const t = L.find((x) => /brigad/i.test(x.nome) && !/florest/i.test(x.nome)) || L.find((x) => /brigad|inc[eê]ndio/i.test(x.nome)); return t ? t.id : '';
 }
-const n23TreinOpts = () => S.treinamentos.filter((x) => x.situacao !== 'inativo').sort((a, b) => ((/NR\s*-?\s*0*23\b/i.test(String(b.norma || '') + b.nome) ? 1 : 0) - (/NR\s*-?\s*0*23\b/i.test(String(a.norma || '') + a.nome) ? 1 : 0)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+const n23TreinOpts = () => trsCat().filter((x) => x.situacao !== 'inativo').sort((a, b) => ((/NR\s*-?\s*0*23\b/i.test(String(b.norma || '') + b.nome) ? 1 : 0) - (/NR\s*-?\s*0*23\b/i.test(String(a.norma || '') + a.nome) ? 1 : 0)) || a.nome.localeCompare(b.nome, 'pt-BR'));
 const N23_FUNCOES = ['Brigadista', 'Líder', 'Chefe da brigada', 'Coordenador geral'];
 const n23Membros = (eid) => n10L('nr23brig').filter((r) => r.situacao === 'ativo' && (!eid || r.empresaId === eid)).filter((r) => { const p = pessoaById(r.empregadoId); return p && p.situacao !== 'inativo'; });
 /* situação de cada brigadista: treinamento obrigatório (atualização a cada 12 meses, IT 17 item 4.4.1.4.2) */
@@ -9010,7 +9298,7 @@ function viewN23SelForm() {
   return h + '</fieldset>' + n10Formbar('Salvar brigada') + '</div>';
 }
 function n23SelAbrir(eid) {
-  const M = n23Membros(eid), f = { _kind: 'n23:sel', empresaId: eid || '', treinId: (M[0] && M[0].treinId) || n23TreinSug(), dataInicio: todayIso(), m: {}, fn: {}, tu: {} };
+  const M = n23Membros(eid), f = { _kind: 'n23:sel', empresaId: eid || '', treinId: (M[0] && M[0].treinId) || n23TreinSug(matDe(eid)), dataInicio: todayIso(), m: {}, fn: {}, tu: {} };
   M.forEach((r) => { f.m[r.empregadoId] = true; f.fn[r.empregadoId] = r.funcao || 'Brigadista'; f.tu[r.empregadoId] = r.turno || ''; });
   const tb = TABS.find((t) => t.id === 'nr23'); set({ x10Form: f, x10Err: {}, sub: tb.subs.indexOf(N23_SUB.brig) }); window.scrollTo(0, 0);
 }
@@ -9610,7 +9898,7 @@ const PN_IC = {
 const pnIcon = (id, sz) => '<svg width="' + (sz || 26) + '" height="' + (sz || 26) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (PN_IC[id] || PN_IC.nr01) + '</svg>';
 const pnK = (c) => (c === 'st-bad' ? 'bad' : c === 'st-warn' ? 'warn' : c === 'st-ok' ? 'ok' : '');
 function pnOkE(id) {
-  const e = empById(id); if (!e) return !S.pnMatriz && !S.pnFilial;
+  const e = empById(id); if (!e) return false; /* registro de empresa excluída não entra no Painel */
   const fil = S.pnFilial && empById(S.pnFilial), filOk = fil && (!S.pnMatriz || fil.matrizId === S.pnMatriz || fil.id === S.pnMatriz);
   if (filOk) return e.id === S.pnFilial;
   return !S.pnMatriz || e.id === S.pnMatriz || e.matrizId === S.pnMatriz;
@@ -9630,7 +9918,7 @@ function pnNormas() {
       return { items: O.map((o) => { const req = o.cov.reduce((a, r) => a + r.req, 0), ok = o.cov.reduce((a, r) => a + r.ok, 0); return { c: ok >= req ? 'st-ok' : ok > 0 ? 'st-warn' : 'st-bad', t: 'SESMT · ' + ok + ' de ' + req + ' profissionais', e: (o.estabs[0] || {}).id }; }), kpis: [['SESMT exigidos', O.length], ['Profissionais exigidos', O.reduce((a, o) => a + o.cov.reduce((b, r) => b + r.req, 0), 0)]] }; }],
     ['nr05', () => { const L = cipaAnalysis().filter((x) => (x.ob === 'cipa' || x.ob === 'desig') && pnOkE(x.e.id)).map((x) => ({ x, s: cipaSituacao(x) }));
       return { items: L.map(({ x, s }) => ({ c: s.c, t: (x.ob === 'cipa' ? 'CIPA' : 'Designado') + ' · ' + s.t, e: x.e.id })), kpis: [['CIPAs exigidas', L.filter((y) => y.x.ob === 'cipa').length], ['Designados', L.filter((y) => y.x.ob === 'desig').length]] }; }],
-    ['nr06', () => { const P = S.epis.filter((p) => p.situacao !== 'inativo'), E = S.entregas.filter((x) => pnOkE(x.empresaId));
+    ['nr06', () => { const P = S.epis.filter((p) => p.situacao !== 'inativo' && pnOkE(p.empresaId)), E = S.entregas.filter((x) => pnOkE(x.empresaId));
       return { items: P.map((p) => { const s = caSt(p); return { c: s.c, t: 'CA ' + (p.ca || '') + ' · ' + p.nome + ' · ' + s.t, e: '' }; }), kpis: [['EPIs no catálogo', P.length], ['Entregas em 12 meses', E.filter((x) => x.data >= addMesesIso(todayIso(), -12)).length]] }; }],
     ['nr07', () => { const P = S.empregados.filter((p) => p.situacao !== 'inativo' && pnOkE(p.empresaId)), es = S.empresas.filter((e) => pnOkE(e.id) && P.some((p) => p.empresaId === e.id));
       return { items: P.map((p) => { const s = asoSt(asoUltimo(asosDe(p.id))); return { c: s.c, t: 'ASO · ' + p.nome + ' · ' + s.t, e: p.empresaId }; }).concat(es.map((e) => { const v = pcmsoVigente(e.id), s = pcmsoSt(v && v.p); return { c: s.c, t: 'PCMSO · ' + s.t, e: e.id }; })), kpis: [['Empregados ativos', P.length], ['ASOs registrados', S.asos.filter((a) => pnOkE(a.empresaId)).length]] }; }],
@@ -9950,7 +10238,7 @@ function saveN11Op() {
   let semT = 0;
   n10L('nr11eq').filter((q) => q.empresaId === f.empresaId).forEach((q) => {
     const tem = (q.operadores || []).indexOf(pe.id) >= 0, quer = f.equipamentos.indexOf(q.id) >= 0;
-    let treinId = q.treinId; if (quer && !treinId) { treinId = n11TreinSug(q.tipo); if (!treinId) semT++; }
+    let treinId = q.treinId; if (quer && !treinId) { treinId = n11TreinSug(q.tipo, matDe(q.empresaId)); if (!treinId) semT++; }
     if (tem === quer && treinId === q.treinId) return;
     const ops = quer ? Array.from(new Set((q.operadores || []).concat([pe.id]))) : (q.operadores || []).filter((x) => x !== pe.id);
     n10Rec('nr11eq', Object.assign(clone(q), { operadores: ops, treinId: treinId || '' }));
@@ -10382,20 +10670,21 @@ function viewN13Param() {
 function viewTreins() {
   if (!S.loaded.treinamentos || !S.loaded.afp) return '<div class="pane">' + loadingBox() + '</div>';
   if (S.trForm) return viewTreinForm();
+  const TRS = trsCat();
   const nk = (t) => keyOf(t).normalize('NFD').replace(/[̀-ͯ]/g, '');
   const q = nk(S.trQ);
-  const L = S.treinamentos.filter((t) => (!S.trNorma || t.norma === S.trNorma) && (S.trInat || t.situacao !== 'inativo') && (!q || [t.nome, t.codigo, t.norma, t.publico].some((x) => nk(x).indexOf(q) >= 0)))
+  const L = TRS.filter((t) => (!S.trNorma || t.norma === S.trNorma) && (S.trInat || t.situacao !== 'inativo') && (!q || [t.nome, t.codigo, t.norma, t.publico].some((x) => nk(x).indexOf(q) >= 0)))
     .sort((a, b) => (a.situacao === 'inativo' ? 1 : 0) - (b.situacao === 'inativo' ? 1 : 0) || String(a.norma).localeCompare(String(b.norma), 'pt-BR', { numeric: true }) || a.nome.localeCompare(b.nome, 'pt-BR'));
-  const ativos = S.treinamentos.filter((t) => t.situacao !== 'inativo');
+  const ativos = TRS.filter((t) => t.situacao !== 'inativo');
   let h = '<div class="pane lg"><div class="cd-head"><div><span class="cap" style="margin:0">Treinamentos</span><h2 style="margin:4px 0 0;font-size:26px">Catálogo de Treinamentos</h2></div>' +
-    '<button class="btn btn-primary" data-act="trNew">' + I.plus + 'Novo treinamento</button></div>';
+    '<button class="btn btn-primary" data-act="trNew">' + I.plus + 'Novo treinamento</button></div>' + catMatSel();
   const tile = (v, label, cls) => '<div class="n25-kpi ' + (cls || '') + '"><span class="n25-n num">' + v + '</span><span>' + label + '</span></div>';
   const usados = ativos.filter((t) => trUso(t.id)).length;
   h += '<div class="n25-kpis ep-kpis">' + tile(ativos.length, 'Treinamentos ativos', 'hero') + tile(ativos.filter((t) => Number(t.validadeMeses) > 0).length, 'Com reciclagem periódica', '') + tile(usados, 'Usados como controle no mapeamento', 'ok') + tile(ativos.length - usados, 'Ainda não vinculados a perigos', '') + '</div>';
   h += '<div class="toolbar"><div class="search">' + I.search + '<input id="tr-q" class="inp" type="search" aria-label="Buscar treinamento" placeholder="Buscar por treinamento, código, norma ou público" value="' + esc(S.trQ) + '" data-bind="trQ" data-live="1"></div>' +
     '<select id="tr-nf" class="inp" style="flex:0 1 220px" aria-label="Norma" data-bind="trNorma"><option value="">Todas as normas</option>' + TR_NORMAS.map((n) => '<option' + (S.trNorma === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>' +
     '<label class="ep-chk" style="min-height:0"><input type="checkbox" data-trinat="1"' + (S.trInat ? ' checked' : '') + '> Mostrar inativos</label></div>';
-  if (!S.treinamentos.length) return h + '<div class="empty"><h2>Nenhum treinamento cadastrado</h2><p>Cadastre os treinamentos da empresa (NRs e procedimentos internos). Eles aparecem como controle administrativo no Inventário de Riscos HRN.</p><button class="btn btn-primary" data-act="trNew">' + I.plus + 'Novo treinamento</button></div></div>';
+  if (!TRS.length) return h + '<div class="empty"><h2>Nenhum treinamento cadastrado</h2><p>Cadastre os treinamentos da empresa (NRs e procedimentos internos). Eles aparecem como controle administrativo no Inventário de Riscos HRN.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" data-act="trPadrao">' + I.plus + 'Carregar lista padrão das NRs</button><button class="btn btn-ghost" data-act="trNew">Novo treinamento</button></div><p class="small" style="margin-top:10px">A lista padrão traz os treinamentos com carga horária e periodicidade definidas nas NRs (NR-05, NR-10, NR-20, NR-33 e NR-35), que você ajusta depois.</p></div></div>';
   if (!L.length) return h + '<p class="p">Nenhum treinamento encontrado com estes filtros.</p></div>';
   h += '<div class="tblbox"><table class="tbl ep-tbl"><thead><tr><th>Treinamento</th><th>Norma</th><th class="c">Carga horária</th><th class="ep-hm">Reciclagem</th><th class="ep-hm">Modalidade</th><th class="ep-hm c">Perigos controlados</th><th></th></tr></thead><tbody>' +
     L.map((t) => { const u = trUso(t.id); return '<tr' + (t.situacao === 'inativo' ? ' class="ep-off"' : '') + '><td><b>' + esc(t.nome) + '</b><div class="small">' + esc([t.codigo ? 'Cód. ' + t.codigo : '', t.publico].filter(Boolean).join(' · ')) + (t.situacao === 'inativo' ? ' · <b>Inativo</b>' : '') + '</div></td>' +
@@ -10431,7 +10720,7 @@ function saveTrein() {
   const f = S.trForm, err = {};
   const nome = String(f.nome || '').trim();
   if (!nome) err.nome = 'Informe o nome do treinamento.';
-  else if (S.treinamentos.some((t) => t.id !== S.trEditId && keyOf(t.nome) === keyOf(nome))) err.nome = 'Já existe um treinamento com este nome.';
+  else if (S.treinamentos.some((t) => t.id !== S.trEditId && t.empresaId === (f.empresaId || CAT_MAT) && keyOf(t.nome) === keyOf(nome))) err.nome = 'Já existe um treinamento com este nome no catálogo desta empresa.';
   if (!f.norma) err.norma = 'Selecione a norma ou referência.';
   if (!(numBR(f.cargaHoraria) > 0)) err.cargaHoraria = 'Informe a carga horária.';
   if (String(f.validadeMeses || '').trim() && !/^\d+$/.test(String(f.validadeMeses).trim())) err.validadeMeses = 'Use um número inteiro de meses.';
@@ -10440,6 +10729,7 @@ function saveTrein() {
   const rec = clone(f);
   ['nome', 'codigo', 'cargaHoraria', 'cargaReciclagem', 'validadeMeses', 'publico', 'conteudo', 'instrutor', 'obs'].forEach((k) => { rec[k] = String(rec[k] || '').trim(); });
   rec.id = S.trEditId || uid();
+  if (!rec.empresaId) rec.empresaId = CAT_MAT;
   if (!rec.criadoPor) rec.criadoPor = S.myId || '';
   if (!rec.criadoEm) rec.criadoEm = new Date().toISOString();
   upsert('treinamentos', rec);
@@ -10467,8 +10757,8 @@ function afMulti(p, m, bad) {
   const sel = ids ? (p[f] || []) : ctlItens(p[f]);
   const nome = (v) => { if (!ids) return v; const x = m.id === 'epi' ? epiById(v) : trById(v); return x ? x.nome : '(removido)'; };
   let opts;
-  if (m.id === 'epi') opts = S.epis.filter((x) => x.situacao !== 'inativo' && sel.indexOf(x.id) < 0).map((x) => [x.id, x.nome + ' · CA ' + x.ca]);
-  else if (m.id === 'adm') opts = S.treinamentos.filter((x) => x.situacao !== 'inativo' && sel.indexOf(x.id) < 0).map((x) => [x.id, x.nome]);
+  if (m.id === 'epi') opts = episCat().filter((x) => x.situacao !== 'inativo' && sel.indexOf(x.id) < 0).map((x) => [x.id, x.nome + ' · CA ' + x.ca]);
+  else if (m.id === 'adm') opts = trsCat().filter((x) => x.situacao !== 'inativo' && sel.indexOf(x.id) < 0).map((x) => [x.id, x.nome]);
   else { const ks = sel.map(keyOf); opts = ctlOpcoes(m.id).filter((x) => ks.indexOf(keyOf(x)) < 0).map((x) => [x, x]); }
   const vazio = m.id === 'epi' ? 'Sem EPIs no catálogo' : (m.id === 'adm' ? 'Sem treinamentos' : 'Selecione');
   const ph = sel.length ? '+ Adicionar' : (opts.length || !ids ? 'Selecione' : vazio);
@@ -11108,7 +11398,7 @@ function viewEntregaForm() {
   const fe = (k) => (er[k] ? '<span class="ferr">' + esc(er[k]) + '</span>' : '');
   const obr = f.empregadoId ? obrigacoesEpi().filter((o) => o.emp.id === f.empregadoId && (o.obrig || enIsento(o.epi))) : [];
   const ids = Array.from(new Set(obr.map((o) => o.epi.id).concat(Object.keys(f.itens))));
-  const ativos = S.epis.filter((p) => p.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const ativos = episCat(matDe(f.empresaId) || CAT_MAT).filter((p) => p.situacao !== 'inativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   let h = '<div class="pane lg"><div class="hdr"><button class="act" aria-label="Voltar" data-act="enBack">' + I.back + '</button><div><h2>Registrar entrega de EPI</h2><div class="small">NR-06 · o empregado deve receber gratuitamente o EPI adequado ao risco, com CA válido</div></div></div>';
   if (Object.keys(er).length) h += '<div role="alert" class="alert">' + esc(er.itens || er.sig || 'Revise os campos destacados antes de salvar.') + '</div>';
   h += '<fieldset><legend>Entrega</legend><div class="fgrid">' +
@@ -11224,23 +11514,24 @@ function viewFichas() {
 function viewEpis() {
   if (!S.loaded.epis) return '<div class="pane">' + loadingBox() + '</div>';
   if (S.epForm) return viewEpiForm();
+  const EPS = episCat();
   const nk = (t) => keyOf(t).normalize('NFD').replace(/[̀-ͯ]/g, '');
   const q = nk(S.epQ);
-  const ativos = S.epis.filter((p) => p.situacao !== 'inativo');
+  const ativos = EPS.filter((p) => p.situacao !== 'inativo');
   const n = (k) => ativos.filter((p) => caSt(p).k === k).length;
-  const L = S.epis.filter((p) => (!S.epCat || p.cat === S.epCat) && (!q || [p.nome, p.fabricante, p.modelo, p.codigo, p.ca, p.descricao].some((t) => nk(t).indexOf(q) >= 0)))
+  const L = EPS.filter((p) => (!S.epCat || p.cat === S.epCat) && (!q || [p.nome, p.fabricante, p.modelo, p.codigo, p.ca, p.descricao].some((t) => nk(t).indexOf(q) >= 0)))
     .map((p) => ({ p, st: caSt(p) }))
     .filter((o) => (S.epF === 'inativos' ? o.p.situacao === 'inativo' : o.p.situacao !== 'inativo' && (S.epF === 'todos' || (S.epF === 'validos' ? o.st.k === 'ok' : (S.epF === 'avencer' ? o.st.k === 'avencer' : o.st.k === 'venc')))))
     .sort((a, b) => ({ venc: 0, avencer: 1, ok: 2, na: 3 }[a.st.k] - { venc: 0, avencer: 1, ok: 2, na: 3 }[b.st.k]) || a.p.nome.localeCompare(b.p.nome, 'pt-BR'));
   let h = '<div class="pane lg"><div class="cd-head"><div><span class="cap" style="margin:0">NR-06 · Equipamentos de Proteção Individual</span><h2 style="margin:4px 0 0;font-size:26px">Catálogo de EPIs e CA</h2></div>' +
-    '<button class="btn btn-primary" data-act="epNew">' + I.plus + 'Novo EPI</button></div>';
+    '<button class="btn btn-primary" data-act="epNew">' + I.plus + 'Novo EPI</button></div>' + catMatSel();
   const tile = (v, label, cls) => '<div class="n25-kpi ' + (cls || '') + '"><span class="n25-n num">' + v + '</span><span>' + label + '</span></div>';
   h += '<div class="n25-kpis ep-kpis">' + tile(ativos.length, 'EPIs ativos no catálogo', 'hero') + tile(n('ok'), 'CAs válidos', 'ok') +
     tile(n('avencer'), 'CAs vencem em até ' + EP_AVENCER + ' dias', n('avencer') ? 'warn' : 'ok') + tile(n('venc'), 'CAs vencidos', n('venc') ? 'bad' : 'ok') + '</div>';
   h += '<div class="toolbar"><div class="search">' + I.search + '<input id="ep-q" class="inp" type="search" aria-label="Buscar EPI" placeholder="Buscar por EPI, CA, fabricante, modelo ou código" value="' + esc(S.epQ) + '" data-bind="epQ" data-live="1"></div>' +
     '<select id="ep-cat" class="inp" style="flex:0 1 270px" aria-label="Categoria" data-bind="epCat"><option value="">Todas as categorias</option>' + EPI_CATS.map(([v, t]) => '<option value="' + v + '"' + (S.epCat === v ? ' selected' : '') + '>' + v + ' – ' + esc(t) + '</option>').join('') + '</select>' +
-    '<div class="seg-group" role="group" aria-label="Situação do CA">' + [['todos', 'Todos', ativos.length], ['validos', 'Válidos', n('ok')], ['avencer', 'A vencer', n('avencer')], ['vencidos', 'Vencidos', n('venc')], ['inativos', 'Inativos', S.epis.length - ativos.length]].map(([k, t, c]) => '<button class="seg pill' + (S.epF === k ? ' on' : '') + '" data-act="epF" data-f="' + k + '" aria-pressed="' + (S.epF === k) + '">' + t + (c ? ' <span class="pill-n">' + c + '</span>' : '') + '</button>').join('') + '</div></div>';
-  if (!S.epis.length) return h + '<div class="empty"><h2>Nenhum EPI cadastrado</h2><p>Cadastre os EPIs utilizados com o número e a validade do CA. O catálogo avisa quando um CA está perto de vencer ou vencido.</p><button class="btn btn-primary" data-act="epNew">' + I.plus + 'Novo EPI</button></div></div>';
+    '<div class="seg-group" role="group" aria-label="Situação do CA">' + [['todos', 'Todos', ativos.length], ['validos', 'Válidos', n('ok')], ['avencer', 'A vencer', n('avencer')], ['vencidos', 'Vencidos', n('venc')], ['inativos', 'Inativos', EPS.length - ativos.length]].map(([k, t, c]) => '<button class="seg pill' + (S.epF === k ? ' on' : '') + '" data-act="epF" data-f="' + k + '" aria-pressed="' + (S.epF === k) + '">' + t + (c ? ' <span class="pill-n">' + c + '</span>' : '') + '</button>').join('') + '</div></div>';
+  if (!EPS.length) return h + '<div class="empty"><h2>Nenhum EPI cadastrado</h2><p>Cadastre os EPIs utilizados com o número e a validade do CA. O catálogo avisa quando um CA está perto de vencer ou vencido.</p><button class="btn btn-primary" data-act="epNew">' + I.plus + 'Novo EPI</button></div></div>';
   if (!L.length) return h + '<p class="p">Nenhum EPI encontrado com estes filtros.</p></div>';
   h += '<div class="tblbox"><table class="tbl ep-tbl"><thead><tr><th class="ep-ph"><span class="sr">Foto</span></th><th>EPI</th><th class="ep-hm">Categoria</th><th>CA</th><th>Validade do CA</th><th class="ep-hm">Troca</th><th></th></tr></thead><tbody>' +
     L.map(({ p, st }) => '<tr' + (p.situacao === 'inativo' ? ' class="ep-off"' : '') + '><td class="ep-ph">' + (p.foto ? '<button class="ep-thumb" data-act="phOpen" data-id="' + esc(p.foto) + '" aria-label="Ampliar foto"><img src="' + esc(phSrc(p.foto)) + '" alt="" loading="lazy"></button>' : '<span class="ep-thumb ep-cat">' + esc(p.cat || '?') + '</span>') + '</td>' +
@@ -11466,7 +11757,7 @@ function saveEpi() {
   if (!f.cat) err.cat = 'Selecione a categoria.';
   if (!String(f.fabricante || '').trim()) err.fabricante = 'Informe o fabricante.';
   if (!ca) err.ca = 'Informe o número do CA.';
-  else { const d = S.epis.find((p) => p.id !== S.epEditId && caDigits(p.ca) === ca && keyOf(p.nome) === keyOf(nome)); if (d) err.ca = 'O EPI "' + d.nome + '" com o CA ' + ca + ' já está cadastrado. Use um cadastro só e informe os tamanhos.'; }
+  else { const d = S.epis.find((p) => p.id !== S.epEditId && p.empresaId === (f.empresaId || CAT_MAT) && caDigits(p.ca) === ca && keyOf(p.nome) === keyOf(nome)); if (d) err.ca = 'O EPI "' + d.nome + '" com o CA ' + ca + ' já está cadastrado. Use um cadastro só e informe os tamanhos.'; }
   if (!f.caValidade) err.caValidade = 'Informe a validade do CA.';
   ['trocaDias', 'estoqueMin'].forEach((k) => { if (String(f[k] || '').trim() && !/^\d+$/.test(String(f[k]).trim())) err[k] = 'Use um número inteiro.'; });
   ['custo', 'nrr', 'fpa'].forEach((k) => { if (String(f[k] || '').trim() && !(numBR(f[k]) >= 0) ) err[k] = 'Valor inválido.'; });
@@ -11475,6 +11766,7 @@ function saveEpi() {
   ['nome', 'descricao', 'fabricante', 'modelo', 'codigo', 'tamanhos', 'caNormas', 'caRestricoes', 'conservacao', 'obs', 'trocaDias', 'estoqueMin', 'custo', 'nrr', 'fpa'].forEach((k) => { rec[k] = String(rec[k] || '').trim(); });
   rec.ca = ca;
   rec.id = S.epEditId || uid();
+  if (!rec.empresaId) rec.empresaId = CAT_MAT;
   if (!rec.criadoPor) rec.criadoPor = S.myId || '';
   if (!rec.criadoEm) rec.criadoEm = new Date().toISOString();
   rec.atualizadoEm = new Date().toISOString();
@@ -13509,16 +13801,15 @@ function view() {
     '<div class="brand">' + LOGO + '<div><small>Super Gerenciador</small><b>My Safety</b></div></div><div class="grow"></div>' +
     '<span class="sync ' + syncCls + '" role="status"><span class="dot"></span><span class="sync-txt">' + syncTxt + '</span></span></header>';
   h += '<div class="body"><nav class="side' + (S.menu ? ' open' : '') + '" aria-label="Menu principal">' + (() => { const tb = (id) => TABS.find((t) => t.id === id), vis = (id) => !PERM || PERM.has(id), grupos = [];
-      if (adminOk()) grupos.push(['Administrador', navBtn(tb('afiliados'), I.users || I.badge) + navBtn(tb('backup'), I.db)]);
       if (vis('painel')) grupos.push(['Indicadores', navBtn(tb('painel'), I.chart)]);
-      if (vis('empresas') || vis('empregados')) grupos.push(['Geral', navBtn(tb('empresas'), I.bldg) + navBtn(tb('empregados'), I.badge)]);
+      if (vis('empresas') || vis('empregados') || vis('usuarios')) grupos.push(['Geral', navBtn(tb('empresas'), I.bldg) + navBtn(tb('empregados'), I.badge) + navBtn(tb('usuarios'), I.users || I.badge)]);
       return grupos.map(([g, b], i) => '<div class="nav-h' + (i ? ' mt' : '') + '">' + g + '</div>' + b).join(''); })() +
     (!PERM || TABS.some((t) => t.code && PERM.has(t.id)) ? '<div class="nav-h mt">Gestão Normativa</div>' : '') +
-    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 26/12/2026 · Local (este computador)</div></nav>';
+    TABS.filter((t) => t.code && (!PERM || PERM.has(t.id))).map((t) => '<button class="nav-item' + (t.id === S.tab ? ' on' : '') + '" data-act="nav" data-id="' + t.id + '"><span class="code">' + t.code + '</span><span>' + t.short + '</span></button>').join('') + (adminOk() ? '<div class="nav-h mt">Administrador</div>' + navBtn(TABS.find((t) => t.id === 'afiliados'), I.users || I.badge) : '') + '<div class="nav-h mt" style="font-size:11px;letter-spacing:.04em;text-transform:none;opacity:.8">Versão 28/12/2026 · Local (este computador)</div></nav>';
   h += '<main><div class="wrap"><div style="display:flex;flex-direction:column;gap:8px"><div class="crumb">Início / ' + esc(cur.code || cur.label) + ' / <b>' + esc(cur.subs[si]) + '</b></div>' +
     '<div class="ttl">' + (cur.code ? '<span class="nr-code">' + cur.code + '</span>' : '') + '<h1>' + esc(cur.title) + '</h1></div></div>';
   if (S.sync === 'local') h += '<div role="alert" class="flash warn">' + I.info + '<span>O banco de dados não respondeu nesta visualização. Os cadastros feitos agora não serão gravados.</span></div>';
-  if (S.sync === 'error') h += '<div role="alert" class="flash warn">' + I.info + '<span>Não foi possível gravar no banco de dados (código: ' + esc(S.syncErr) + '). Faça um backup em Backup dos dados.</span></div>';
+  if (S.sync === 'error') h += '<div role="alert" class="flash warn">' + I.info + '<span>Não foi possível gravar no banco de dados (código: ' + esc(S.syncErr) + '). Aguarde alguns instantes e tente de novo.</span></div>';
   if (S.flash) h += '<div role="status" class="flash ' + S.flashKind + '">' + I.info + '<span>' + esc(S.flash) + '</span></div>';
   if (S.simula) { const gs = (RAW.gestores || []).find((x) => x.id === S.simula); h += '<div role="status" class="flash warn">' + I.info + '<span style="flex:1">Você está vendo o sistema como <b>' + esc(gs ? gs.nome : 'gestor') + '</b>: somente as empresas liberadas para ele aparecem. ' + (gs && !gestorSt(gs).ativo ? 'O acesso dele está bloqueado (' + esc(gestorSt(gs).t) + ').' : '') + '</span><button class="btn btn-ghost btn-sm" data-act="gSimSair">Sair da visualização</button></div>'; }
   h += '<section class="card"><div class="subtabs" role="tablist" aria-label="Sub-abas">' +
@@ -13536,7 +13827,6 @@ function view() {
   else if (cur.id === 'nr01' && si === 3) h += viewN01Planos();
   else if (cur.id === 'nr01' && si === 4) h += viewN01Pgr();
   else if (cur.id === 'nr01' && si === 5) h += viewHrnParams();
-  else if (cur.id === 'backup') h += adminOk() ? viewBackup() : '';
   else if (cur.id === 'nr04' && si === 0) h += viewSesmtInd();
   else if (cur.id === 'nr04' && si === 2) h += viewA2();
   else if (cur.id === 'nr04' && si === 1) h += viewSesmtProf();
@@ -13578,7 +13868,7 @@ function view() {
   else if (cur.id === 'nr05' && si === 5) h += viewQ1();
   else if (cur.id === 'nr05' && si === 2) h += viewReunioes();
   else if (cur.id === 'empregados' && si === 0) h += S.pView === 'form' ? viewEmpregadoForm() : viewEmpregados();
-  else if (cur.id === 'empregados' && si === 1) h += S.uView === 'form' ? viewUserForm() : viewUserList();
+  else if (cur.id === 'usuarios') h += S.uView === 'form' ? viewUserForm() : viewUserList();
   else if (cur.id === 'afiliados') h += adminOk() ? viewPerfis() : '';
   else h += '<div class="empty"><div class="ic">' + I.doc + '</div><h2>' + esc(cur.subs[si]) + '</h2><p>Tela a ser construída nas próximas etapas.</p></div>';
   h += '</section></div></main></div>';
@@ -13605,6 +13895,9 @@ function lockParams() {
   }
 }
 function render() {
+  fgSync();
+  CAT_MAT = catMatAtual();
+  catLimparLegado();
   const a = document.activeElement;
   const keep = a && a.id && root.contains(a) ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
   if (S.voteMode) { root.innerHTML = viewVoto(); return; }
@@ -13906,6 +14199,7 @@ root.addEventListener('change', (ev) => {
   if (S.epForm && el.dataset.eps) { S.epForm[el.dataset.eps] = el.value; delete S.epErr[el.dataset.eps]; render(); return; }
   if (S.epForm && el.dataset.epc) { S.epForm[el.dataset.epc] = !!el.checked; return; }
   if (S.epForm && el.dataset.eprisco) { if (el.value && S.epForm.riscos.indexOf(el.value) < 0) S.epForm.riscos.push(el.value); render(); return; }
+  if (el.dataset.pximp) { const fl = (el.files || [])[0]; el.value = ''; if (fl) pxImportar(fl); return; }
   if (S.pForm && el.dataset.pfup) { const fl = (el.files || [])[0]; el.value = ''; if (fl) uploadEmpFoto(fl); return; }
   if (S.epForm && el.dataset.epup) { const fl = (el.files || [])[0]; el.value = ''; if (fl) uploadEpiFoto(fl); return; }
   if (S.cdForm && (el.dataset.cdf || el.dataset.cdr)) return;
@@ -14057,9 +14351,9 @@ root.addEventListener('change', (ev) => {
   if (el.dataset.x16la && S.x10Form) { const L = S.x10Form.agentes || (S.x10Form.agentes = []), id = el.dataset.x16la, i = L.indexOf(id); if (el.checked && i < 0) L.push(id); if (!el.checked && i >= 0) L.splice(i, 1); return; }
   if (el.dataset.x16p) { if (!S.isOwner || !S.x16Edit) return; const [i, k] = el.dataset.x16p.split('|'); if (S.x16Edit[i]) S.x16Edit[i][k] = el.value; return; }
   if (el.dataset.x15p) { if (!S.isOwner || !S.x15Edit) return; const [i, k] = el.dataset.x15p.split('|'); if (S.x15Edit[i]) S.x15Edit[i][k] = el.value; if (k === 'tipo' || k === 'grau') render(); return; }
-  if (el.dataset.x20cfg || el.dataset.x20cl) { if (!S.isOwner) return; const t = clone(N20C); delete t.atualizadoEm; if (el.dataset.x20cfg) t.treinos[el.dataset.x20cfg] = el.value; else { if (el.value) t.classes[el.dataset.x20cl] = el.value; else delete t.classes[el.dataset.x20cl]; } const rec = Object.assign({ id: 'nr20', atualizadoEm: new Date().toISOString() }, t); N20C = normN20C(rec); writeDoc('config', rec); showFlash(el.dataset.x20cfg ? 'Curso da NR-20 atualizado.' : 'Classe da instalação atualizada.'); render(); return; }
-  if (el.dataset.x35cfg) { if (!S.isOwner) return; const t = clone(N35C.treinos); t[el.dataset.x35cfg] = el.value; const rec = { id: 'nr35', treinos: t, atualizadoEm: new Date().toISOString() }; N35C = normN35C(rec); writeDoc('config', rec); showFlash('Treinamento exigido de ' + N35_PAPEL_T[el.dataset.x35cfg].toLowerCase() + ' atualizado.'); render(); return; }
-  if (el.dataset.x33cfg) { if (!S.isOwner) return; const t = clone(N33C.treinos); t[el.dataset.x33cfg] = el.value; const rec = { id: 'nr33', treinos: t, atualizadoEm: new Date().toISOString() }; N33C = normN33C(rec); writeDoc('config', rec); showFlash('Treinamento exigido de ' + N33_PAPEL_T[el.dataset.x33cfg].toLowerCase() + ' atualizado.'); render(); return; }
+  if (el.dataset.x20cfg || el.dataset.x20cl) { if (!S.isOwner) return; const t = clone(N20C); delete t.atualizadoEm; if (el.dataset.x20cfg) t.treinos[(CAT_MAT ? CAT_MAT + ':' : '') + el.dataset.x20cfg] = el.value; else { if (el.value) t.classes[el.dataset.x20cl] = el.value; else delete t.classes[el.dataset.x20cl]; } const rec = Object.assign({ id: 'nr20', atualizadoEm: new Date().toISOString() }, t); N20C = normN20C(rec); writeDoc('config', rec); showFlash(el.dataset.x20cfg ? 'Curso da NR-20 atualizado.' : 'Classe da instalação atualizada.'); render(); return; }
+  if (el.dataset.x35cfg) { if (!S.isOwner) return; const t = clone(N35C.treinos); t[(CAT_MAT ? CAT_MAT + ':' : '') + el.dataset.x35cfg] = el.value; const rec = { id: 'nr35', treinos: t, atualizadoEm: new Date().toISOString() }; N35C = normN35C(rec); writeDoc('config', rec); showFlash('Treinamento exigido de ' + N35_PAPEL_T[el.dataset.x35cfg].toLowerCase() + ' atualizado.'); render(); return; }
+  if (el.dataset.x33cfg) { if (!S.isOwner) return; const t = clone(N33C.treinos); t[(CAT_MAT ? CAT_MAT + ':' : '') + el.dataset.x33cfg] = el.value; const rec = { id: 'nr33', treinos: t, atualizadoEm: new Date().toISOString() }; N33C = normN33C(rec); writeDoc('config', rec); showFlash('Treinamento exigido de ' + N33_PAPEL_T[el.dataset.x33cfg].toLowerCase() + ' atualizado.'); render(); return; }
   if (S.x10Form && n10Change(el)) return;
   if (el.dataset.p7 && S.p7Form) {
     const f = S.p7Form, k = el.dataset.p7; f[k] = el.type === 'checkbox' ? el.checked : el.value;

@@ -228,6 +228,7 @@
   };
   var urls = {};
   window.__MS_ASSET_URLS = urls;
+  window.__MS_SERVIDOR = true; /* no servidor não há limite de 1.000 documentos por leitura */
   var assetsApi = {
     upload: function (blob, o) {
       var b = (o && o.type && blob.type !== o.type) ? new Blob([blob], { type: o.type }) : blob;
