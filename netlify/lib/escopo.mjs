@@ -29,8 +29,10 @@ export function montarContexto(conta, empresas, gestores, usuarios) {
   empresas.forEach((e) => { if (e && e.gestorConta === uid) { if (e.tipo === 'filial' && e.matrizId) ids.add(e.id); else mats.add(e.id); } });
   empresas.forEach((e) => { if (e && (mats.has(e.id) || (e.matrizId && mats.has(e.matrizId)))) ids.add(e.id); });
   usuarios.filter((u) => u && u.situacao !== 'inativo' && u.contaId === uid).forEach((u) => (Array.isArray(u.empresas) ? u.empresas : []).forEach((id) => ids.add(id)));
+  /* matrizes das empresas liberadas: os catálogos de EPIs e Treinamentos são da matriz e valem para as filiais */
+  const matsCat = new Set(); empresas.forEach((e) => { if (e && ids.has(e.id) && e.matrizId) matsCat.add(e.matrizId); });
   const gestor = meus.length > 0;
-  return { uid, owner: false, gestor, ids, liberado: gestor || ids.size > 0 };
+  return { uid, owner: false, gestor, ids, matsCat, liberado: gestor || ids.size > 0 };
 }
 
 export function chaveEscopo(ctx) {
@@ -48,7 +50,7 @@ export function podeLer(ctx, col, id, d) {
   if (col === 'usuarios') return (Array.isArray(d.empresas) && d.empresas.some((x) => ids.has(x))) || d.contaId === ctx.uid;
   if (col === 'riscos') return ids.has(d.filialId || d.matrizId);
   if (col === 'cadris' || col === 'mtrs') return ids.has(d.geradorId);
-  if (CATALOGOS.has(col)) return !d.empresaId || ids.has(d.empresaId);
+  if (CATALOGOS.has(col)) return !d.empresaId || ids.has(d.empresaId) || !!(ctx.matsCat && ctx.matsCat.has(d.empresaId));
   return ids.has(d.empresaId);
 }
 
